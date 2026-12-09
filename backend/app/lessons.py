@@ -848,6 +848,14 @@ def get_personalized_exercises(
         if not snapshot.exists:
             return {"status": "missing", "job_id": job_id}
         data = snapshot.to_dict() or {}
+        if data.get("level") and data.get("unitId") and data.get("moduleId"):
+            _assert_learning_access(
+                database,
+                uid,
+                str(data["level"]),
+                str(data["unitId"]),
+                str(data["moduleId"]),
+            )
         return {
             "status": data.get("status", "queued"),
             "job_id": job_id,
