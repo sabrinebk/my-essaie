@@ -30,7 +30,7 @@ class ModuleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool showStartButton = canStart && !isCompleted;
+    final bool showStartButton = canStart;
 
     final Color bgColor =
         isLocked && !showStartButton
@@ -223,7 +223,7 @@ class ModuleCard extends StatelessWidget {
                       elevation: 0,
                     ),
                     child: Text(
-                      'Commencer',
+                      isCompleted ? 'Réviser' : 'Commencer',
                       style: AppTextStyles.button.copyWith(
                         fontSize: 12,
                       ),
