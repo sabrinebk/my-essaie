@@ -35,7 +35,7 @@ class ApiService {
 
   Future<void> _ensureOnline() async {
     final result = await Connectivity().checkConnectivity();
-    if (result == ConnectivityResult.none) {
+    if (result.contains(ConnectivityResult.none)) {
       throw ApiException('Pas de connexion (Wi-Fi / 4G). Réessaie plus tard.');
     }
   }
