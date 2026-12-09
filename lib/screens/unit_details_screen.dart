@@ -51,6 +51,9 @@ class _UnitDetailsScreenState extends State<UnitDetailsScreen> {
         level: widget.levelId,
         unitId: widget.unitId,
       );
+      if (mounted) {
+        setState(_loadModules);
+      }
     } catch (_) {
       // Prefetch is an optimization: opening a module still triggers its own job.
     }
