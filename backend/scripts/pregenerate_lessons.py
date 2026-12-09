@@ -21,7 +21,7 @@ from app.config import settings
 from app.lessons import LessonReq, _generate_shared_lesson, _shared_ready
 from app.services.lesson_store import db as firestore_db, module_ref
 
-LEVELS = ("A1", "A2", "B1", "B2", "C1")
+LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
 
 
 def main() -> int:
