@@ -20,11 +20,19 @@ class ShadowingScreen extends StatefulWidget {
   final List<ShadowText> texts;
   final Set<String> doneIds;
   final String title;
+  final String? levelId;
+  final String? unitId;
+  final String? moduleId;
+  final String? topic;
   const ShadowingScreen({
     super.key,
-    required this.texts,
+    this.texts = const [],
     this.doneIds = const {},
     this.title = 'Voice Shadowing',
+    this.levelId,
+    this.unitId,
+    this.moduleId,
+    this.topic,
   });
 
   @override
@@ -39,6 +47,9 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   late final Set<String> _done = {...widget.doneIds};
   final DateTime _start = DateTime.now();
   final List<int> _scores = [];
+  List<ShadowText> _texts = [];
+  bool _loadingTexts = false;
+  String? _loadError;
 
   // Sans backend : reconnaissance vocale de l'appareil. Avec backend : Whisper (au choix).
   _Engine _engine = kApiConfigured ? _Engine.server : _Engine.device;
@@ -51,7 +62,60 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   String? _error;
   ShadowingResult? _result;
 
-  ShadowText get _t => widget.texts[_i];
+  ShadowText get _t => _texts[_i];
+
+  @override
+  void initState() {
+    super.initState();
+    _texts = List<ShadowText>.from(_texts);
+    if (_texts.isEmpty &&
+        widget.levelId != null && widget.unitId != null &&
+        widget.moduleId != null && widget.topic != null) {
+      _loadGeneratedTexts();
+    }
+  }
+
+  Future<void> _loadGeneratedTexts() async {
+    setState(() {
+      _loadingTexts = true;
+      _loadError = null;
+    });
+    try {
+      final content = await ApiService.instance.generateLesson(
+        level: widget.levelId!,
+        unitId: widget.unitId!,
+        moduleId: widget.moduleId!,
+        moduleType: 'speaking',
+        topic: widget.topic!,
+      );
+      final raw = content['texts'];
+      final generated = <ShadowText>[];
+      if (raw is List) {
+        for (var i = 0; i < raw.length; i++) {
+          final item = raw[i];
+          if (item is! Map) continue;
+          final text = item['text']?.toString().trim() ?? '';
+          if (text.isEmpty) continue;
+          generated.add(ShadowText(
+            id: '${widget.unitId}-${widget.moduleId}-s${i + 1}',
+            unitId: widget.unitId!,
+            level: widget.levelId!,
+            genre: 'school',
+            title: item['title']?.toString() ?? 'Phrase ${i + 1}',
+            text: text,
+          ));
+        }
+      }
+      if (generated.isEmpty) throw Exception('Aucune phrase de shadowing valide reçue.');
+      if (!mounted) return;
+      setState(() => _texts = generated);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _loadError = error.toString());
+    } finally {
+      if (mounted) setState(() => _loadingTexts = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -216,7 +280,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   }
 
   void _next() {
-    if (_i >= widget.texts.length - 1) {
+    if (_i >= _texts.length - 1) {
       _showSummary();
       return;
     }
@@ -272,6 +336,36 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loadingTexts) {
+      return Scaffold(
+        appBar: AppBar(title: Text(widget.title)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (_texts.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text(widget.title)),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_loadError ?? 'Aucune phrase disponible pour ce module.',
+                    textAlign: TextAlign.center, style: AppTextStyles.body),
+                const SizedBox(height: 16),
+                if (widget.levelId != null && widget.unitId != null &&
+                    widget.moduleId != null && widget.topic != null)
+                  ElevatedButton(
+                    onPressed: _loadGeneratedTexts,
+                    child: const Text('Réessayer'),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final g = genreOf(_t.genre);
     final listening = _phase == _Phase.listening;
     return Scaffold(
