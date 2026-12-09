@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 
 import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
@@ -44,7 +46,12 @@ class UnitCard extends StatelessWidget {
         ? AppColors.success
         : AppColors.primary;
 
-    return Container(
+    return ImageFiltered(
+      imageFilter: ImageFilter.blur(
+        sigmaX: isLocked ? 2.5 : 0,
+        sigmaY: isLocked ? 2.5 : 0,
+      ),
+      child: Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: AppDimensions.spaceM),
       padding: EdgeInsets.all(
@@ -223,7 +230,7 @@ class UnitCard extends StatelessWidget {
           ],
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildActivityTag({
