@@ -337,15 +337,38 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
 
     if (!mounted) return;
 
+    final duration = DateTime.now().difference(_start);
+    final xpEarned = _done.length * kXpPerCorrect;
     await showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (_) => AlertDialog(
-        title: const Text('Série terminée 🎉'),
-        content: Text('Score moyen : $avg %\nTextes réussis : ${_done.length}/${_texts.length}'),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+        title: const Text('Leçon terminée !'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.check_circle, color: AppColors.success, size: 56),
+            const SizedBox(height: 12),
+            Text('Score moyen : $avg %'),
+            Text('Textes réussis : ${_done.length}/${_texts.length}'),
+            Text('Temps passé : ${_formatDuration(duration)}'),
+            Text('+$xpEarned XP'),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Continuer')),
+        ],
       ),
     );
     if (mounted) Navigator.pop(context);
+  }
+
+  String _formatDuration(Duration duration) {
+    final minutes = duration.inMinutes;
+    final seconds = duration.inSeconds.remainder(60);
+    return minutes > 0
+        ? '${minutes} min ${seconds.toString().padLeft(2, '0')} s'
+        : '${seconds} s';
   }
 
   // ───────────────────────── Affichage ─────────────────────────
