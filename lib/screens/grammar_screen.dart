@@ -140,8 +140,15 @@ class _GrammarScreenState extends State<GrammarScreen> {
         : (_correctCount * 100 / _exercises.length).round();
     try {
       await FirestoreService.instance.updateSkill('grammar', percentage);
+      if (percentage >= 60) {
+        await FirestoreService.instance.completeModule(
+          levelId: widget.levelId,
+          unitId: widget.unitId,
+          moduleId: widget.moduleId,
+        );
+      }
     } catch (error) {
-      debugPrint('GRAMMAR: sauvegarde du score impossible ($error)');
+      debugPrint('GRAMMAR: sauvegarde de la progression impossible ($error)');
     }
   }
 
