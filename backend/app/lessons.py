@@ -1,57 +1,204 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from firebase_admin import firestore
+from pydantic import BaseModel, Field, field_validator
 
 from .auth import current_user
+from .config import settings
 from .services import llm
+from .services.lesson_store import db as firestore_db, module_ref, private_exercise_ref
 
 
-router = APIRouter(
-    prefix="/generate-lesson",
-    tags=["lessons"],
-)
+router = APIRouter(prefix="/generate-lesson", tags=["lessons"])
 
 
 class LessonReq(BaseModel):
-    level: str = Field(min_length=1, max_length=10)
+    level: Literal["A1", "A2", "B1", "B2", "C1", "C2"]
     unit_id: str = Field(min_length=1, max_length=150)
     module_id: str = Field(min_length=1, max_length=150)
-    type: Literal["grammar", "listening", "speaking"]
+    type: Literal["grammar", "listening", "speaking", "vocabulary"]
     topic: str = Field(min_length=1, max_length=300)
 
+    @field_validator("unit_id", "module_id")
+    @classmethod
+    def safe_document_id(cls, value: str) -> str:
+        if "/" in value or value in {".", ".."}:
+            raise ValueError("Invalid Firestore document ID")
+        return value.strip()
 
-def _build_prompt(req: LessonReq) -> tuple[str, str]:
+
+class PrefetchUnitReq(BaseModel):
+    level: Literal["A1", "A2", "B1", "B2", "C1", "C2"]
+    unit_id: str = Field(min_length=1, max_length=150)
+
+    @field_validator("unit_id")
+    @classmethod
+    def safe_document_id(cls, value: str) -> str:
+        if "/" in value or value in {".", ".."}:
+            raise ValueError("Invalid Firestore document ID")
+        return value.strip()
+
+
+class PersonalizedExercisesReq(BaseModel):
+    level: Literal["A1", "A2", "B1", "B2", "C1", "C2"]
+    unit_id: str = Field(min_length=1, max_length=150)
+    module_id: str = Field(min_length=1, max_length=150)
+    type: Literal["grammar", "vocabulary", "listening"]
+    topic: str = Field(min_length=1, max_length=300)
+    lesson: dict = Field(default_factory=dict)
+
+    @field_validator("unit_id", "module_id")
+    @classmethod
+    def safe_document_id(cls, value: str) -> str:
+        if "/" in value or value in {".", ".."}:
+            raise ValueError("Invalid Firestore document ID")
+        return value.strip()
+
+
+def _is_fresh(timestamp) -> bool:
+    if timestamp is None:
+        return False
+    try:
+        age = datetime.now(timezone.utc).timestamp() - timestamp.timestamp()
+        return age < settings.lesson_job_stale_seconds
+    except (AttributeError, TypeError, ValueError):
+        return False
+
+
+def _claim_job(ref, status_field: str, updated_field: str, is_ready) -> tuple[str, bool]:
+    """Atomically claim a queued job so two students do not generate the same shared lesson."""
+    database = firestore_db()
+    transaction = database.transaction()
+
+    @firestore.transactional
+    def claim(transaction):
+        snapshot = ref.get(transaction=transaction)
+        data = snapshot.to_dict() or {}
+
+        if is_ready(data):
+            return "ready", False
+
+        status = data.get(status_field)
+        updated = data.get(updated_field)
+        if status in {"queued", "processing"} and _is_fresh(updated):
+            return status, False
+
+        transaction.set(
+            ref,
+            {
+                status_field: "queued",
+                updated_field: firestore.SERVER_TIMESTAMP,
+                "generationError": None,
+            },
+            merge=True,
+        )
+        return "queued", True
+
+    return claim(transaction)
+
+
+def _unit_context(database, req: LessonReq) -> dict:
+    unit_ref = (
+        database.collection("levels")
+        .document(req.level)
+        .collection("units")
+        .document(req.unit_id)
+    )
+    unit_snapshot = unit_ref.get()
+    unit_data = unit_snapshot.to_dict() or {}
+
+    module_docs = list(unit_ref.collection("modules").stream())
+    module_docs.sort(key=lambda doc: (doc.to_dict() or {}).get("order", 999))
+    outline = []
+    for doc in module_docs:
+        data = doc.to_dict() or {}
+        outline.append({
+            "title": str(data.get("title") or doc.id),
+            "type": str(data.get("type") or "").strip().lower(),
+        })
+
+    title = str(unit_data.get("title") or req.unit_id)
+    description = str(unit_data.get("description") or "")
+    search_text = f"{title} {description} {req.topic}".casefold()
+
+    guide = None
+    hello_terms = (
+        "hello", "greeting", "introducing yourself", "introduction",
+        "first contact", "salutation", "se présenter",
+    )
+    if req.level == "A1" and any(term in search_text for term in hello_terms):
+        guide = {
+            "theme": "First contact: greetings and simple personal information",
+            "core_vocabulary": [
+                "hello", "hi", "good morning", "good afternoon", "goodbye",
+                "please", "thank you", "my name is", "what is your name",
+                "how are you", "I am fine", "numbers 0–20",
+                "Monday to Sunday", "January to December",
+            ],
+            "grammar_focus": [
+                "personal pronouns I/you/he/she",
+                "the verb to be in short affirmative and question forms",
+                "simple introductions and basic questions",
+            ],
+            "shared_scenario": (
+                "A beginner meets a classmate on the first day of class, "
+                "exchanges names, gives a simple number or date, and says goodbye."
+            ),
+        }
+
+    return {
+        "unit_title": title,
+        "unit_description": description,
+        "module_outline": outline,
+        "unit_guide": guide,
+    }
+
+
+def _build_prompt(req: LessonReq, context: dict) -> tuple[str, str]:
     system = """
 You are an expert English teacher and educational content designer.
+Create original, accurate English-learning content for French-speaking CEFR learners.
 
-Generate original English-learning lessons for a CEFR-based application.
-
-STRICT RULES:
-- Respect the learner's CEFR level.
-- The supplied topic is fixed.
-- Never invent, replace, broaden, or change the topic.
-- Every example and exercise must directly relate to that topic.
-- Explanations and translations must be in French.
-- Learning examples and exercise questions must be in English.
-- Return only valid JSON, without Markdown.
+PEDAGOGICAL RULES:
+- Respect the exact CEFR level and the unit theme.
+- All modules in one unit form one coherent learning sequence.
+- Reuse the same core words, names, phrases and scenario across Grammar, Vocabulary,
+  Listening and Shadowing whenever they are relevant.
+- Do not introduce advanced grammar or unrelated vocabulary.
+- Explanations and translations are in French; learner-facing English examples are in English.
+- Exercises in this shared lesson are common reference examples. Personalized practice
+  is generated separately for each learner.
+- Return only valid JSON, with no Markdown or surrounding text.
 """
 
     common = f"""
-LEARNER LEVEL: {req.level}
+LEVEL: {req.level}
 UNIT ID: {req.unit_id}
 MODULE ID: {req.module_id}
 MODULE TYPE: {req.type}
-REQUIRED TOPIC: {req.topic}
+MODULE TOPIC: {req.topic}
 
-The returned "topic" field must exactly match REQUIRED TOPIC.
+SHARED UNIT CONTEXT:
+{json.dumps(context, ensure_ascii=False)}
+
+Use the unit title, description, module outline and optional unit guide as one curriculum plan.
+The returned topic must exactly equal: {req.topic}
+Keep names and vocabulary consistent with sibling modules. A Listening script should use
+the same expressions introduced by Vocabulary and Grammar. Speaking/Shadowing sentences
+should be drawn from the same scenario or its key phrases.
 """
 
     if req.type == "grammar":
         instructions = """
-Generate a complete grammar lesson.
-
-Return this JSON structure:
+Return:
 {
   "title": "Short lesson title",
   "topic": "Exact required topic",
@@ -59,262 +206,549 @@ Return this JSON structure:
   "rule_title": "Grammar rule title",
   "explanation": "Clear explanation in French",
   "examples": [
-    {
-      "sentence": "English example",
-      "translation": "French translation",
-      "explanation": "Short explanation in French"
-    }
+    {"sentence": "English example", "translation": "French translation",
+     "explanation": "Short explanation in French"}
   ],
   "exercises": [
-    {
-      "question": "English exercise question",
-      "options": ["Option A", "Option B", "Option C"],
-      "answer": "One exact option",
-      "explanation": "Explanation in French"
-    }
+    {"question": "Question in English", "options": ["A", "B", "C"],
+     "answer": "One exact option", "explanation": "Explanation in French"}
   ]
 }
-
-Requirements:
-- Generate 3 to 5 examples.
-- Generate exactly 5 exercises.
-- Each exercise must have exactly 3 options.
-- Exactly one option must be correct.
-- The answer must exactly match one of the options.
-- Do not reveal the answer in the question.
-- Use varied exercise formats where appropriate.
+Requirements: 3–5 examples and exactly 5 common practice questions. Each question has exactly
+3 distinct options and the answer must exactly match one option. No unrelated grammar.
 """
-
-    elif req.type == "listening":
-        instructions = """
-Generate a listening comprehension lesson.
-
-Return this JSON structure:
-{
-  "title": "Short title",
-  "topic": "Exact required topic",
-  "audio_text": "Natural English listening script",
-  "translation": "French translation",
-  "questions": [
-    {
-      "question": "Question in English",
-      "options": ["Option A", "Option B", "Option C"],
-      "correct_index": 0,
-      "explanation": "Explanation in French"
-    }
-  ]
-}
-
-Requirements:
-- Generate a natural listening script suitable for the CEFR level.
-- Generate exactly 5 questions.
-- Each question must have exactly 3 options.
-- Only one option must be correct.
-- correct_index must be 0, 1, or 2.
-"""
-
     elif req.type == "vocabulary":
         instructions = """
-Generate a vocabulary lesson with exercises.
-
-Return this JSON structure:
+Return:
 {
   "title": "Short lesson title",
   "topic": "Exact required topic",
   "introduction": "One short sentence in French",
   "words": [
-    {
-      "en": "English word or expression",
-      "fr": "French translation",
-      "ipa": "IPA transcription between slashes",
-      "example": "English example sentence containing the exact word",
-      "example_fr": "French translation of the example"
-    }
+    {"en": "English word or expression", "fr": "French translation",
+     "ipa": "/IPA/", "example": "English example", "example_fr": "French translation"}
   ],
   "exercises": [
-    {
-      "type": "fill_blank",
-      "question": "English sentence with ___ in place of the target word",
-      "hint": "French translation of the complete sentence",
-      "options": ["word 1", "word 2", "word 3", "word 4"],
-      "answer": "One exact option",
-      "explanation": "Explanation in French",
-      "audio": "The complete English sentence"
-    }
+    {"type": "fill_blank", "question": "English sentence with exactly one ___",
+     "hint": "French translation of the complete sentence",
+     "options": ["word 1", "word 2", "word 3", "word 4"],
+     "answer": "One exact option", "explanation": "French explanation",
+     "audio": "Complete English sentence"}
   ]
 }
-
-Requirements:
-- Generate exactly 8 words, all directly related to the required topic and suited to the CEFR level.
-- Generate exactly 8 exercises: 4 of type "fill_blank", 2 of type "meaning" and 2 of type "translate".
-- "fill_blank": "question" is an English sentence containing exactly one "___"; options are 4 English words from the lesson; "hint" translates the complete sentence into French.
-- "meaning": "question" is in French ("Que signifie « ... » ?"); options are 4 French translations; "hint" is an empty string; "audio" is the English word.
-- "translate": "question" is in French ("Comment dit-on « ... » en anglais ?"); options are 4 English words from the lesson; "hint" and "audio" are empty strings.
-- Each exercise must have exactly 4 different options, exactly one correct, and "answer" must exactly match one option.
-- Only the correct option may fit the sentence given its French "hint".
+Requirements: exactly 8 words and exactly 8 common practice exercises: 4 fill_blank, 2 meaning,
+2 translate. Each exercise has exactly 4 distinct options and one exact answer. Use only words
+from this unit and keep them consistent with sibling modules.
 """
-
+    elif req.type == "listening":
+        instructions = """
+Return:
+{
+  "title": "Short title",
+  "topic": "Exact required topic",
+  "audio_text": "Natural English listening script",
+  "translation": "French translation",
+  "vocab": [{"en": "English word", "fr": "French translation"}],
+  "reorder_sentences": ["A sentence from the script", "Another sentence", "A third sentence"],
+  "questions": [
+    {"question": "Question in English", "options": ["A", "B", "C"],
+     "correct_index": 0, "explanation": "French explanation"}
+  ]
+}
+Requirements: 100–150 words maximum for A1/A2 and shorter for beginner units. Exactly 5
+comprehension questions, 3 distinct options each and correct_index 0, 1 or 2. Include 4–8
+useful words in vocab and 3 exact sentences from audio_text in reorder_sentences.
+"""
     else:
         instructions = """
-Generate a speaking and shadowing lesson.
-
-Return this JSON structure:
+Return:
 {
   "title": "Short title",
   "topic": "Exact required topic",
   "introduction": "Short instruction in English",
   "texts": [
-    {
-      "text": "English sentence to repeat",
-      "translation": "French translation",
-      "difficulty": "easy"
-    }
+    {"text": "English sentence to repeat", "translation": "French translation",
+     "difficulty": "easy"}
   ]
 }
-
-Requirements:
-- Generate exactly 5 original English sentences.
-- All sentences must directly relate to the required topic.
-- Use natural expressions suitable for the CEFR level.
-- Use difficulty values such as easy, medium, or hard.
+Requirements: exactly 5 original, natural English phrases/sentences that fit the unit scenario.
+Use the same vocabulary and names as the other modules. Difficulty should be easy, medium or hard.
 """
 
     return system, common + instructions
 
 
 def _validate_content(content: dict, req: LessonReq) -> None:
-    if not isinstance(content, dict):
-        raise ValueError("The AI response is not a JSON object.")
+    if not isinstance(content, dict) or not content.get("title"):
+        raise ValueError("The AI response must contain a lesson title.")
 
-    if not content.get("title"):
-        raise ValueError("Missing lesson title.")
-
-    if content.get("topic", "").strip().casefold() != req.topic.strip().casefold():
+    if str(content.get("topic", "")).strip().casefold() != req.topic.strip().casefold():
         raise ValueError("The generated topic does not match the required topic.")
 
     if req.type == "grammar":
-        if not content.get("rule_title") or not content.get("explanation"):
-            raise ValueError("Incomplete grammar lesson.")
-
         examples = content.get("examples")
         exercises = content.get("exercises")
-
+        if not content.get("rule_title") or not content.get("explanation"):
+            raise ValueError("Incomplete grammar lesson.")
         if not isinstance(examples, list) or not 3 <= len(examples) <= 5:
             raise ValueError("Grammar lesson must contain 3 to 5 examples.")
-
         if not isinstance(exercises, list) or len(exercises) != 5:
             raise ValueError("Grammar lesson must contain exactly 5 exercises.")
-
-        for example in examples:
-            if not all(example.get(k) for k in ("sentence", "translation", "explanation")):
+        for item in examples:
+            if not isinstance(item, dict) or not all(item.get(k) for k in ("sentence", "translation")):
                 raise ValueError("Invalid grammar example.")
-
-        for exercise in exercises:
-            options = exercise.get("options")
-
+        for item in exercises:
+            options = item.get("options") if isinstance(item, dict) else None
             if (
-                not exercise.get("question")
-                or not exercise.get("answer")
-                or not exercise.get("explanation")
-                or not isinstance(options, list)
-                or len(options) != 3
-                or exercise["answer"] not in options
+                not item.get("question") or not item.get("answer")
+                or not item.get("explanation") or not isinstance(options, list)
+                or len(options) != 3 or len(set(options)) != 3
+                or item["answer"] not in options
             ):
                 raise ValueError("Invalid grammar exercise.")
-
-    elif req.type == "listening":
-        if not content.get("audio_text"):
-            raise ValueError("Missing listening audio text.")
-
-        questions = content.get("questions")
-
-        if not isinstance(questions, list) or len(questions) != 5:
-            raise ValueError("Listening lesson must contain exactly 5 questions.")
-
-        for question in questions:
-            options = question.get("options", [])
-            correct_index = question.get("correct_index")
-
-            if (
-                not question.get("question")
-                or len(options) != 3
-                or not isinstance(correct_index, int)
-                or isinstance(correct_index, bool)
-                or correct_index not in range(3)
-            ):
-                raise ValueError("Invalid listening question.")
 
     elif req.type == "vocabulary":
         words = content.get("words")
         exercises = content.get("exercises")
-
         if not isinstance(words, list) or len(words) != 8:
             raise ValueError("Vocabulary lesson must contain exactly 8 words.")
-
-        for word in words:
-            if not word.get("en") or not word.get("fr") or not word.get("example"):
-                raise ValueError("Invalid vocabulary word.")
-
         if not isinstance(exercises, list) or len(exercises) != 8:
             raise ValueError("Vocabulary lesson must contain exactly 8 exercises.")
-
-        for exercise in exercises:
-            options = exercise.get("options")
-
+        for word in words:
+            if not isinstance(word, dict) or not word.get("en") or not word.get("fr"):
+                raise ValueError("Invalid vocabulary word.")
+        types = [item.get("type") for item in exercises if isinstance(item, dict)]
+        if sorted(types) != sorted(["fill_blank"] * 4 + ["meaning"] * 2 + ["translate"] * 2):
+            raise ValueError("Vocabulary exercise types are incomplete.")
+        for item in exercises:
+            options = item.get("options")
             if (
-                exercise.get("type") not in ("fill_blank", "meaning", "translate")
-                or not exercise.get("question")
-                or not exercise.get("answer")
-                or not exercise.get("explanation")
-                or not isinstance(options, list)
-                or len(options) != 4
-                or len(set(options)) != 4
-                or exercise["answer"] not in options
+                not item.get("question") or not item.get("answer")
+                or not item.get("explanation") or not isinstance(options, list)
+                or len(options) != 4 or len(set(options)) != 4
+                or item["answer"] not in options
             ):
                 raise ValueError("Invalid vocabulary exercise.")
+            if item["type"] == "fill_blank" and item["question"].count("___") != 1:
+                raise ValueError("Fill-in-the-blank exercise must contain one blank.")
 
-            if exercise["type"] == "fill_blank" and "___" not in exercise["question"]:
-                raise ValueError("Fill-in-the-blank exercise without a blank.")
+    elif req.type == "listening":
+        if not content.get("audio_text"):
+            raise ValueError("Missing listening audio text.")
+        questions = content.get("questions")
+        if not isinstance(questions, list) or len(questions) != 5:
+            raise ValueError("Listening lesson must contain exactly 5 questions.")
+        for item in questions:
+            options = item.get("options", []) if isinstance(item, dict) else []
+            correct_index = item.get("correct_index") if isinstance(item, dict) else None
+            if (
+                not item.get("question") or len(options) != 3
+                or len(set(options)) != 3 or not isinstance(correct_index, int)
+                or isinstance(correct_index, bool) or correct_index not in range(3)
+            ):
+                raise ValueError("Invalid listening question.")
+        if not isinstance(content.get("vocab"), list) or not 4 <= len(content["vocab"]) <= 8:
+            raise ValueError("Listening lesson must contain 4 to 8 vocabulary items.")
+        if not isinstance(content.get("reorder_sentences"), list) or len(content["reorder_sentences"]) != 3:
+            raise ValueError("Listening lesson must contain 3 reorder sentences.")
 
-    elif req.type == "speaking":
+    else:
         texts = content.get("texts")
-
         if not isinstance(texts, list) or len(texts) != 5:
             raise ValueError("Speaking lesson must contain exactly 5 sentences.")
-
         for item in texts:
-            if not item.get("text") or not item.get("translation"):
+            if not isinstance(item, dict) or not item.get("text") or not item.get("translation"):
                 raise ValueError("Invalid speaking sentence.")
 
 
-@router.post("")
-async def generate_lesson(
-    req: LessonReq,
-    user=Depends(current_user),
-):
+def _shared_ready(data: dict, req: LessonReq) -> bool:
+    content = data.get("content")
+    if (
+        data.get("contentVersion") != settings.lesson_content_version
+        or data.get("contentType") != req.type
+        or data.get("contentTopic") != req.topic
+        or not isinstance(content, dict)
+    ):
+        return False
     try:
-        system, user_prompt = _build_prompt(req)
+        _validate_content(content, req)
+        return True
+    except (ValueError, TypeError, AttributeError):
+        return False
 
+
+def _generate_shared_lesson(payload: dict) -> None:
+    req = LessonReq(**payload)
+    database = firestore_db()
+    ref = module_ref(database, req.level, req.unit_id, req.module_id)
+
+    ref.set({
+        "generationStatus": "processing",
+        "generationUpdatedAt": firestore.SERVER_TIMESTAMP,
+        "generationError": None,
+    }, merge=True)
+
+    try:
+        context = _unit_context(database, req)
+        system, user_prompt = _build_prompt(req, context)
         content = llm.ask_json(
             system=system,
             user=user_prompt,
-            max_tokens=4000 if req.type == "vocabulary" else 2500,
+            max_tokens=2500 if req.type == "vocabulary" else 1600,
         )
-
         _validate_content(content, req)
 
-        # Return the lesson directly: Flutter expects rule_title,
-        # explanation, examples and exercises at the top level.
-        return content
+        ref.set({
+            "content": content,
+            "contentVersion": settings.lesson_content_version,
+            "contentType": req.type,
+            "contentTopic": req.topic,
+            "generationStatus": "ready",
+            "generationError": None,
+            "generationUpdatedAt": firestore.SERVER_TIMESTAMP,
+        }, merge=True)
 
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=f"Invalid AI lesson: {str(exc)}",
+    except Exception as exc:  # noqa: BLE001
+        ref.set({
+            "generationStatus": "failed",
+            "generationError": str(exc)[:500],
+            "generationUpdatedAt": firestore.SERVER_TIMESTAMP,
+        }, merge=True)
+
+
+def _generate_many(payloads: list[dict]) -> None:
+    if not payloads:
+        return
+    # Two concurrent generations speed up unit prefetch without a large burst to Gemini.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(_generate_shared_lesson, payloads))
+
+
+def _queue_shared(req: LessonReq, background_tasks: BackgroundTasks) -> dict:
+    database = firestore_db()
+    ref = module_ref(database, req.level, req.unit_id, req.module_id)
+    status, should_start = _claim_job(
+        ref,
+        "generationStatus",
+        "generationUpdatedAt",
+        lambda data: _shared_ready(data, req),
+    )
+
+    if status == "ready":
+        data = ref.get().to_dict() or {}
+        return {"status": "ready", "content": data.get("content")}
+
+    if should_start:
+        background_tasks.add_task(_generate_shared_lesson, req.model_dump())
+
+    return {"status": status, "module_id": req.module_id}
+
+
+def _personalized_prompt(req: PersonalizedExercisesReq, skills: dict) -> tuple[str, str, int]:
+    system = """
+You are an expert English teacher creating a private practice set for one learner.
+Base every exercise only on the supplied shared lesson. Never change the lesson topic,
+teach an unrelated rule, or contradict the lesson. Adapt difficulty to the CEFR level and
+the learner skill profile. When a skill score is low, give it more practice; otherwise vary
+the question forms. Return one valid JSON object and no Markdown.
+"""
+    if req.type == "grammar":
+        source = {
+            "rule_title": req.lesson.get("rule_title"),
+            "explanation": req.lesson.get("explanation"),
+            "examples": req.lesson.get("examples"),
+        }
+        instructions = """
+Return {"exercises":[{"question":"English question","options":["A","B","C"],
+"answer":"Exact option","explanation":"French explanation"}]}.
+Create exactly 5 questions. Each has 3 distinct options and one correct answer.
+"""
+        tokens = 1400
+    elif req.type == "vocabulary":
+        source = {"words": req.lesson.get("words")}
+        instructions = """
+Return {"exercises":[{"type":"fill_blank","question":"English with one ___",
+"hint":"French translation","options":["A","B","C","D"],"answer":"Exact option",
+"explanation":"French explanation","audio":"English sentence"}]}.
+Create exactly 8 exercises: 4 fill_blank, 2 meaning and 2 translate. Each has 4
+distinct options and the answer must exactly match one option. Use only the lesson words.
+For meaning, question is in French and options are French; for translate, question is in
+French and options are English.
+"""
+        tokens = 2200
+    else:
+        source = {
+            "audio_text": req.lesson.get("audio_text"),
+            "translation": req.lesson.get("translation"),
+            "vocab": req.lesson.get("vocab"),
+        }
+        instructions = """
+Return {"questions":[{"question":"Question in English","options":["A","B","C"],
+"correct_index":0,"explanation":"French explanation"}]}.
+Create exactly 5 new comprehension questions whose answers are explicitly supported by
+the listening text. Each has 3 distinct options and correct_index 0, 1 or 2.
+"""
+        tokens = 1500
+
+    user = f"""
+LEVEL: {req.level}
+UNIT: {req.unit_id}
+TOPIC: {req.topic}
+LEARNER SKILL PROFILE (scores from 0 to 100 when available):
+{json.dumps(skills, ensure_ascii=False)}
+REFERENCE LESSON:
+{json.dumps(source, ensure_ascii=False)}
+{instructions}
+"""
+    return system, user, tokens
+
+
+def _validate_personalized(data: dict, req: PersonalizedExercisesReq) -> None:
+    key = "exercises" if req.type in {"grammar", "vocabulary"} else "questions"
+    values = data.get(key)
+    expected = 8 if req.type == "vocabulary" else 5
+    if not isinstance(values, list) or len(values) != expected:
+        raise ValueError(f"Personalized set must contain exactly {expected} items.")
+
+    for item in values:
+        if not isinstance(item, dict) or not item.get("question"):
+            raise ValueError("Invalid personalized exercise.")
+        options = item.get("options")
+        required_options = 4 if req.type == "vocabulary" else 3
+        if not isinstance(options, list) or len(options) != required_options or len(set(options)) != required_options:
+            raise ValueError("Invalid personalized exercise options.")
+
+        if req.type == "listening":
+            index = item.get("correct_index")
+            if not isinstance(index, int) or isinstance(index, bool) or index not in range(3):
+                raise ValueError("Invalid personalized listening answer.")
+        else:
+            if not item.get("answer") or item["answer"] not in options or not item.get("explanation"):
+                raise ValueError("Invalid personalized answer.")
+            if req.type == "vocabulary" and item.get("type") not in {"fill_blank", "meaning", "translate"}:
+                raise ValueError("Invalid personalized vocabulary exercise type.")
+
+
+def _generate_personalized(payload: dict, uid: str, job_id: str, skills: dict) -> None:
+    req = PersonalizedExercisesReq(**payload)
+    database = firestore_db()
+    ref = private_exercise_ref(database, uid, job_id)
+    ref.set({
+        "status": "processing",
+        "updatedAt": firestore.SERVER_TIMESTAMP,
+    }, merge=True)
+
+    try:
+        system, user_prompt, tokens = _personalized_prompt(req, skills)
+        result = llm.ask_json(system=system, user=user_prompt, max_tokens=tokens)
+        _validate_personalized(result, req)
+        ref.set({
+            "status": "ready",
+            "type": req.type,
+            "level": req.level,
+            "unitId": req.unit_id,
+            "moduleId": req.module_id,
+            "topic": req.topic,
+            "data": result,
+            "error": None,
+            "updatedAt": firestore.SERVER_TIMESTAMP,
+        }, merge=True)
+    except Exception as exc:  # noqa: BLE001
+        ref.set({
+            "status": "failed",
+            "error": str(exc)[:500],
+            "updatedAt": firestore.SERVER_TIMESTAMP,
+        }, merge=True)
+
+
+def _personalized_job_id(uid: str, req: PersonalizedExercisesReq, skills: dict) -> str:
+    signature = {
+        "uid": uid,
+        "level": req.level,
+        "unit": req.unit_id,
+        "module": req.module_id,
+        "type": req.type,
+        "topic": req.topic,
+        "version": settings.lesson_content_version,
+        "skills": skills,
+    }
+    encoded = json.dumps(signature, sort_keys=True, ensure_ascii=False, default=str)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()[:40]
+
+
+@router.post("/prefetch-unit")
+def prefetch_unit(
+    req: PrefetchUnitReq,
+    background_tasks: BackgroundTasks,
+    user=Depends(current_user),
+):
+    """Start generating every known module in a unit before the learner opens it."""
+    try:
+        database = firestore_db()
+        unit_ref = (
+            database.collection("levels").document(req.level)
+            .collection("units").document(req.unit_id)
         )
+        unit_snapshot = unit_ref.get()
+        if not unit_snapshot.exists:
+            raise HTTPException(status_code=404, detail="Unit not found.")
 
+        module_docs = list(unit_ref.collection("modules").stream())
+        module_docs.sort(key=lambda doc: (doc.to_dict() or {}).get("order", 999))
+        payloads = []
+        queued = []
+        cached = []
+        for doc in module_docs[:12]:
+            data = doc.to_dict() or {}
+            raw_type = str(data.get("type") or "").strip().lower()
+            lesson_type = "speaking" if raw_type in {"speaking", "shadowing"} else raw_type
+            if lesson_type not in {"grammar", "listening", "speaking", "vocabulary"}:
+                continue
+            topic = str(data.get("topic") or data.get("title") or doc.id).strip()
+            lesson_req = LessonReq(
+                level=req.level,
+                unit_id=req.unit_id,
+                module_id=doc.id,
+                type=lesson_type,
+                topic=topic,
+            )
+            ref = module_ref(database, req.level, req.unit_id, doc.id)
+            status, should_start = _claim_job(
+                ref,
+                "generationStatus",
+                "generationUpdatedAt",
+                lambda current, r=lesson_req: _shared_ready(current, r),
+            )
+            if status == "ready":
+                cached.append(doc.id)
+            elif should_start:
+                payloads.append(lesson_req.model_dump())
+                queued.append(doc.id)
+            else:
+                queued.append(doc.id)
+
+        if payloads:
+            background_tasks.add_task(_generate_many, payloads)
+
+        return {
+            "status": "accepted",
+            "queued_modules": queued,
+            "cached_modules": cached,
+            "message": "Unit content is being prepared in the background.",
+        }
+    except HTTPException:
+        raise
     except Exception as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=f"Lesson generation service unavailable: {str(exc)}",
+        raise HTTPException(status_code=503, detail=f"Could not prefetch unit: {str(exc)}")
+
+
+@router.post("/personalized-exercises")
+def personalized_exercises(
+    req: PersonalizedExercisesReq,
+    background_tasks: BackgroundTasks,
+    user=Depends(current_user),
+):
+    """Return a learner-specific exercise job without changing the shared lesson."""
+    uid = str(user.get("uid") or user.get("user_id") or "")
+    if not uid:
+        raise HTTPException(status_code=401, detail="Authenticated user ID is missing.")
+
+    try:
+        database = firestore_db()
+        profile_snapshot = database.collection("users").document(uid).get()
+        profile = profile_snapshot.to_dict() or {}
+        skills = profile.get("skills") if isinstance(profile.get("skills"), dict) else {}
+        job_id = _personalized_job_id(uid, req, skills)
+        ref = private_exercise_ref(database, uid, job_id)
+
+        status, should_start = _claim_job(
+            ref,
+            "status",
+            "updatedAt",
+            lambda data: data.get("status") == "ready" and isinstance(data.get("data"), dict),
         )
+
+        if status == "ready":
+            return {"status": "ready", "job_id": job_id, "data": ref.get().to_dict().get("data")}
+
+        if should_start:
+            background_tasks.add_task(
+                _generate_personalized,
+                req.model_dump(),
+                uid,
+                job_id,
+                skills,
+            )
+
+        return {"status": status, "job_id": job_id}
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Could not prepare personalized exercises: {str(exc)}")
+
+
+@router.get("/personalized-exercises/{job_id}")
+def get_personalized_exercises(
+    job_id: str,
+    user=Depends(current_user),
+):
+    uid = str(user.get("uid") or user.get("user_id") or "")
+    if not uid:
+        raise HTTPException(status_code=401, detail="Authenticated user ID is missing.")
+    if not re.fullmatch(r"[a-f0-9]{40}", job_id):
+        raise HTTPException(status_code=400, detail="Invalid job ID.")
+
+    try:
+        database = firestore_db()
+        ref = private_exercise_ref(database, uid, job_id)
+        snapshot = ref.get()
+        if not snapshot.exists:
+            return {"status": "missing", "job_id": job_id}
+        data = snapshot.to_dict() or {}
+        return {
+            "status": data.get("status", "queued"),
+            "job_id": job_id,
+            "data": data.get("data") if data.get("status") == "ready" else None,
+            "error": data.get("error"),
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Could not read exercise status: {str(exc)}")
+
+
+@router.post("")
+def generate_lesson(
+    req: LessonReq,
+    background_tasks: BackgroundTasks,
+    user=Depends(current_user),
+):
+    """Return a cached common lesson immediately or queue a generation job."""
+    try:
+        return _queue_shared(req, background_tasks)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Could not request lesson: {str(exc)}")
+
+
+@router.get("/{level}/{unit_id}/{module_id}/status")
+def lesson_status(
+    level: str,
+    unit_id: str,
+    module_id: str,
+    user=Depends(current_user),
+):
+    try:
+        if level not in {"A1", "A2", "B1", "B2", "C1", "C2"}:
+            raise HTTPException(status_code=400, detail="Invalid CEFR level.")
+        if any("/" in item or item in {"", ".", ".."} for item in (unit_id, module_id)):
+            raise HTTPException(status_code=400, detail="Invalid module path.")
+
+        database = firestore_db()
+        ref = module_ref(database, level, unit_id, module_id)
+        data = ref.get().to_dict() or {}
+        status = data.get("generationStatus", "missing")
+        return {
+            "status": status,
+            "content": data.get("content") if status == "ready" else None,
+            "error": data.get("generationError") if status == "failed" else None,
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Could not read lesson status: {str(exc)}")
