@@ -48,6 +48,7 @@ class FirestoreService {
       'shadowingDone': {},
       'completedModules': [],
       'completedUnits': [],
+      'completedLevelQuizzes': [],
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
@@ -147,9 +148,14 @@ class FirestoreService {
     final snapshot = await _db.collection('levels')
         .doc(previousLevel).collection('units').get();
     if (snapshot.docs.isEmpty) return false;
-    return snapshot.docs.every(
+    final allUnitsDone = snapshot.docs.every(
       (doc) => completedUnits.contains(_unitKey(previousLevel, doc.id)),
     );
+    if (!allUnitsDone) return false;
+    final profile = await _userDoc(_currentUid!).get();
+    final completedQuizzes = (profile.data()?['completedLevelQuizzes'] as List? ?? [])
+        .map((value) => value.toString()).toSet();
+    return completedQuizzes.contains(previousLevel);
   }
 
   Future<void> saveLevel(String level) async {
