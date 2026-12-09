@@ -47,7 +47,7 @@ class VocabularyService {
     if (VocabularyLesson.tryParse(sharedContent ?? const {}) == null) {
       try {
         sharedContent = await ApiService.instance.generateLesson(
-          level: levelId == 'C2' ? 'C1' : levelId,
+          level: levelId,
           unitId: unitId,
           moduleId: moduleId,
           moduleType: 'vocabulary',
@@ -69,7 +69,7 @@ class VocabularyService {
     // Failure or timeout falls back to the common reference exercises.
     try {
       final personalized = await ApiService.instance.generatePersonalizedExercises(
-        level: levelId == 'C2' ? 'C1' : levelId,
+        level: levelId,
         unitId: unitId,
         moduleId: moduleId,
         moduleType: 'vocabulary',
