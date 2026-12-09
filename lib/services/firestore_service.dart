@@ -102,157 +102,117 @@ class FirestoreService {
   }
 
   // ==========================================
-  // SAVE PLACEMENT LEVEL + UNLOCK CONTENT
+  // SAVE PLACEMENT LEVEL (USER-SCOPED ACCESS)
   // ==========================================
 
-
-Future<void> saveLevel(String level) async {
-  final uid = _currentUid;
-
-  if (uid == null) {
-    throw Exception('Utilisateur non connecté.');
-  }
-
-  const levelOrder = {
-    'A1': 1,
-    'A2': 2,
-    'B1': 3,
-    'B2': 4,
-    'C1': 5,
-    'C2': 6,
+  static const Map<String, int> _levelOrder = {
+    'A1': 1, 'A2': 2, 'B1': 3, 'B2': 4, 'C1': 5, 'C2': 6,
   };
 
-  final selectedLevel = level.trim().toUpperCase();
-  final selectedRank = levelOrder[selectedLevel];
+  String _unitKey(String levelId, String unitId) =>
+      '${levelId.toUpperCase()}/$unitId';
 
-  if (selectedRank == null) {
-    throw Exception('Niveau invalide : $level');
+  String _moduleKey(String levelId, String unitId, String moduleId) =>
+      '${levelId.toUpperCase()}/$unitId/$moduleId';
+
+  Future<Map<String, dynamic>> _currentProgress() async {
+    final uid = _currentUid;
+    if (uid == null) throw Exception('Utilisateur non connecté.');
+    final snapshot = await _userDoc(uid).get();
+    final data = snapshot.data() ?? <String, dynamic>{};
+    final rawModules = data['completedModules'];
+    final rawUnits = data['completedUnits'];
+    return {
+      'level': (data['level'] as String? ?? 'A1').toUpperCase(),
+      'completedModules': rawModules is List
+          ? rawModules.map((e) => e.toString()).toSet()
+          : <String>{},
+      'completedUnits': rawUnits is List
+          ? rawUnits.map((e) => e.toString()).toSet()
+          : <String>{},
+    };
   }
 
-  final levelsSnapshot = await _db.collection('levels').get();
-
-  if (levelsSnapshot.docs.isEmpty) {
-    throw Exception('Aucun niveau trouvé dans Firestore.');
-  }
-
-  final updates = <
-      MapEntry<
-          DocumentReference<Map<String, dynamic>>,
-          Map<String, dynamic>>>[];
-
-  final foundLevels = <String>{};
-
-  for (final levelDoc in levelsSnapshot.docs) {
-    // Utiliser directement l'ID : A1, A2, B1, B2, C1, C2.
-    final levelId = levelDoc.id.trim().toUpperCase();
-    final rank = levelOrder[levelId];
-
-    if (rank == null) continue;
-
-    foundLevels.add(levelId);
-
-    final isPreviousLevel = rank < selectedRank;
-    final isPlacementLevel = rank == selectedRank;
-    final isFutureLevel = rank > selectedRank;
-
-    // Verrouillage du niveau.
-    updates.add(
-      MapEntry(levelDoc.reference, {
-        'isLocked': isFutureLevel,
-      }),
+  Future<bool> _isPreviousLevelCompleted(
+    String levelId,
+    Set<String> completedUnits,
+  ) async {
+    final rank = _levelOrder[levelId.toUpperCase()];
+    if (rank == null || rank <= 1) return false;
+    final previousLevel = _levelOrder.entries
+        .firstWhere((entry) => entry.value == rank - 1)
+        .key;
+    final snapshot = await _db.collection('levels')
+        .doc(previousLevel).collection('units').get();
+    if (snapshot.docs.isEmpty) return false;
+    return snapshot.docs.every(
+      (doc) => completedUnits.contains(_unitKey(previousLevel, doc.id)),
     );
+  }
 
-    final unitsSnapshot =
-        await levelDoc.reference.collection('units').get();
+  Future<void> saveLevel(String level) async {
+    final uid = _currentUid;
+    if (uid == null) throw Exception('Utilisateur non connecté.');
+    final selectedLevel = level.trim().toUpperCase();
+    if (!_levelOrder.containsKey(selectedLevel)) {
+      throw Exception('Niveau invalide : $level');
+    }
 
-    final units = unitsSnapshot.docs.toList()
-      ..sort((a, b) {
-        final orderA = (a.data()['order'] as num?)?.toInt() ?? 0;
-        final orderB = (b.data()['order'] as num?)?.toInt() ?? 0;
-        return orderA.compareTo(orderB);
+    // Les verrous sont calculés par apprenant à partir de son placement
+    // et de sa progression. Ne jamais modifier les documents partagés
+    // levels/* : cela affecterait tous les autres utilisateurs.
+    await _userDoc(uid).set({
+      'level': selectedLevel,
+      'placementCompleted': true,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  /// Niveaux accessibles pour l'utilisateur connecté.
+  /// Les niveaux jusqu'au placement sont accessibles; les suivants
+  /// s'ouvrent uniquement après validation complète du niveau précédent.
+  Future<List<Map<String, dynamic>>> getLevelsWithAccess() async {
+    final progress = await _currentProgress();
+    final placement = progress['level'] as String;
+    final placementRank = _levelOrder[placement] ?? 1;
+    final completedUnits = progress['completedUnits'] as Set<String>;
+    final snapshot = await _db.collection('levels').get();
+    final levels = <Map<String, dynamic>>[];
+
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+      final id = doc.id.toUpperCase();
+      final rank = _levelOrder[id];
+      if (rank == null) continue;
+      final unlocked = rank <= placementRank ||
+          await _isPreviousLevelCompleted(id, completedUnits);
+      levels.add({
+        'id': doc.id,
+        'name': data['name']?.toString() ?? doc.id,
+        'order': (data['order'] as num?)?.toInt() ?? rank,
+        'isLocked': !unlocked,
+        'isCompleted': rank < placementRank ||
+            (rank == placementRank &&
+                await _isLevelCompleted(id, completedUnits)),
       });
+    }
+    levels.sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
+    return levels;
+  }
 
-    for (var unitIndex = 0; unitIndex < units.length; unitIndex++) {
-      final unit = units[unitIndex];
-
-      // Niveaux précédents : toutes les unités ouvertes.
-      // Niveau obtenu : uniquement Unit 1.
-      // Niveaux suivants : tout verrouillé.
-      final unitUnlocked = isPreviousLevel ||
-          (isPlacementLevel && unitIndex == 0);
-
-      updates.add(
-        MapEntry(unit.reference, {
-          'isLocked': !unitUnlocked,
-        }),
-      );
-
-      final modulesSnapshot =
-          await unit.reference.collection('modules').get();
-
-      final modules = modulesSnapshot.docs.toList()
-        ..sort((a, b) {
-          final orderA = (a.data()['order'] as num?)?.toInt() ?? 0;
-          final orderB = (b.data()['order'] as num?)?.toInt() ?? 0;
-          return orderA.compareTo(orderB);
-        });
-
-      for (var moduleIndex = 0;
-          moduleIndex < modules.length;
-          moduleIndex++) {
-        // Niveaux précédents : tous les modules ouverts.
-        // Niveau obtenu : premier module de Unit 1 uniquement.
-        final moduleUnlocked = isPreviousLevel ||
-            (isPlacementLevel &&
-                unitIndex == 0 &&
-                moduleIndex == 0);
-
-        updates.add(
-          MapEntry(modules[moduleIndex].reference, {
-            'isLocked': !moduleUnlocked,
-          }),
+  Future<bool> _isLevelCompleted(
+    String levelId,
+    Set<String> completedUnits,
+  ) async {
+    final snapshot = await _db.collection('levels')
+        .doc(levelId).collection('units').get();
+    return snapshot.docs.isNotEmpty &&
+        snapshot.docs.every(
+          (doc) => completedUnits.contains(_unitKey(levelId, doc.id)),
         );
-      }
-    }
   }
 
-  // Vérifier que tous les niveaux attendus existent.
-  for (final id in levelOrder.keys) {
-    if (!foundLevels.contains(id)) {
-      throw Exception('Le document du niveau $id est introuvable.');
-    }
-  }
-
-  // Firestore : maximum 500 opérations par batch.
-  for (var start = 0; start < updates.length; start += 450) {
-    final end = (start + 450 < updates.length)
-        ? start + 450
-        : updates.length;
-
-    final batch = _db.batch();
-
-    for (final update in updates.sublist(start, end)) {
-      batch.set(
-        update.key,
-        update.value,
-        SetOptions(merge: true),
-      );
-    }
-
-    await batch.commit();
-  }
-
-  // Enregistrer le résultat dans le profil.
-  await _userDoc(uid).set({
-    'level': selectedLevel,
-    'placementCompleted': true,
-    'updatedAt': FieldValue.serverTimestamp(),
-  }, SetOptions(merge: true));
-}
-
-
-  // ==========================================
-  // STUDY TIME
+// STUDY TIME
   // ==========================================
 
   Future<void> addStudyTime(Duration duration) async {
@@ -358,52 +318,138 @@ Future<void> saveLevel(String level) async {
   // ==========================================
 
   Future<List<UnitModel>> getUnits(String levelId) async {
-    final snapshot = await _db
-        .collection('levels')
-        .doc(levelId)
-        .collection('units')
-        .get();
+    final progress = await _currentProgress();
+    final placement = progress['level'] as String;
+    final placementRank = _levelOrder[placement] ?? 1;
+    final rank = _levelOrder[levelId.toUpperCase()] ?? 99;
+    final completedUnits = progress['completedUnits'] as Set<String>;
 
-    final units = snapshot.docs
-        .map((doc) => UnitModel.fromFirestore(doc.data(), doc.id))
-        .toList();
+    final snapshot = await _db.collection('levels')
+        .doc(levelId).collection('units').get();
+    final docs = snapshot.docs.toList()
+      ..sort((a, b) => ((a.data()['order'] as num?)?.toInt() ?? 0)
+          .compareTo((b.data()['order'] as num?)?.toInt() ?? 0));
 
-    units.sort((a, b) => a.order.compareTo(b.order));
-
+    final levelUnlocked = rank <= placementRank ||
+        await _isPreviousLevelCompleted(levelId, completedUnits);
+    final units = <UnitModel>[];
+    for (var i = 0; i < docs.length; i++) {
+      final doc = docs[i];
+      final key = _unitKey(levelId, doc.id);
+      final completed = completedUnits.contains(key);
+      final previousCompleted = i == 0 ||
+          completedUnits.contains(_unitKey(levelId, docs[i - 1].id));
+      final unlocked = levelUnlocked &&
+          (rank < placementRank || previousCompleted);
+      units.add(UnitModel.fromFirestore({
+        ...doc.data(),
+        'isLocked': !unlocked,
+        'isCompleted': completed,
+      }, doc.id));
+    }
     return units;
   }
 
   // ==========================================
-  // GET MODULES
+  // GET MODULES (progression individuelle)
   // ==========================================
 
   Future<List<module.ModuleModel>> getModules(
     String levelId,
     String unitId,
   ) async {
-    final snapshot = await _db
-        .collection('levels')
-        .doc(levelId)
-        .collection('units')
-        .doc(unitId)
-        .collection('modules')
-        .get();
+    final progress = await _currentProgress();
+    final placement = progress['level'] as String;
+    final placementRank = _levelOrder[placement] ?? 1;
+    final rank = _levelOrder[levelId.toUpperCase()] ?? 99;
+    final completedModules = progress['completedModules'] as Set<String>;
+    final completedUnits = progress['completedUnits'] as Set<String>;
 
-    final modules = snapshot.docs
-        .map(
-          (doc) => module.ModuleModel.fromFirestore(
-            doc.data(),
-            doc.id,
-          ),
-        )
-        .toList();
+    final unitsSnapshot = await _db.collection('levels')
+        .doc(levelId).collection('units').get();
+    final units = unitsSnapshot.docs.toList()
+      ..sort((a, b) => ((a.data()['order'] as num?)?.toInt() ?? 0)
+          .compareTo((b.data()['order'] as num?)?.toInt() ?? 0));
+    final unitIndex = units.indexWhere((doc) => doc.id == unitId);
+    final levelUnlocked = rank <= placementRank ||
+        await _isPreviousLevelCompleted(levelId, completedUnits);
+    final unitUnlocked = levelUnlocked &&
+        (rank < placementRank ||
+            unitIndex <= 0 ||
+            (unitIndex > 0 && completedUnits.contains(
+              _unitKey(levelId, units[unitIndex - 1].id),
+            )));
 
-    modules.sort((a, b) => a.order.compareTo(b.order));
+    final snapshot = await _db.collection('levels')
+        .doc(levelId).collection('units').doc(unitId)
+        .collection('modules').get();
+    final docs = snapshot.docs.toList()
+      ..sort((a, b) => ((a.data()['order'] as num?)?.toInt() ?? 0)
+          .compareTo((b.data()['order'] as num?)?.toInt() ?? 0));
 
-    return modules;
+    final result = <module.ModuleModel>[];
+    for (var i = 0; i < docs.length; i++) {
+      final doc = docs[i];
+      final key = _moduleKey(levelId, unitId, doc.id);
+      final completed = completedModules.contains(key);
+      final previousCompleted = i == 0 ||
+          completedModules.contains(_moduleKey(levelId, unitId, docs[i - 1].id));
+      final unlocked = unitUnlocked &&
+          (rank < placementRank || previousCompleted || completed);
+      result.add(module.ModuleModel.fromFirestore({
+        ...doc.data(),
+        'isLocked': !unlocked,
+        'isCompleted': completed,
+      }, doc.id));
+    }
+    return result;
   }
 
   // ==========================================
+  // COMPLETE MODULE (progression individuelle)
+  // ==========================================
+
+  Future<void> completeModule({
+    required String levelId,
+    required String unitId,
+    required String moduleId,
+  }) async {
+    final uid = _currentUid;
+    if (uid == null) throw Exception('Utilisateur non connecté.');
+
+    final modules = await getModules(levelId, unitId);
+    final index = modules.indexWhere((item) => item.id == moduleId);
+    if (index == -1) throw Exception('Module introuvable.');
+    if (modules[index].isLocked) {
+      throw Exception('Ce module est verrouillé. Termine le précédent.');
+    }
+
+    final moduleKey = _moduleKey(levelId, unitId, moduleId);
+    final unitKey = _unitKey(levelId, unitId);
+    final userRef = _userDoc(uid);
+
+    await userRef.set({
+      'completedModules': FieldValue.arrayUnion([moduleKey]),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+
+    // Après l'enregistrement du module, déterminer si toute l'unité est finie.
+    final refreshed = await _currentProgress();
+    final completedModules = refreshed['completedModules'] as Set<String>;
+    final allModulesCompleted = modules.every(
+      (item) => completedModules.contains(
+        _moduleKey(levelId, unitId, item.id),
+      ) || item.id == moduleId,
+    );
+
+    if (allModulesCompleted) {
+      await userRef.set({
+        'completedUnits': FieldValue.arrayUnion([unitKey]),
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    }
+  }
+
   // COMPLETE MODULE + UNLOCK NEXT CONTENT
   // ==========================================
 
