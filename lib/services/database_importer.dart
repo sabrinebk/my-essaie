@@ -43,13 +43,18 @@ class DatabaseImporter {
           List<dynamic> modules = unit['modules'] ?? [];
           for (var module in modules) {
             String moduleId = module['id'];
+            // Merge metadata so importing the curriculum never deletes cached lesson content.
             await _db.collection('levels').doc(levelId).collection('units').doc(unitId).collection('modules').doc(moduleId).set({
               'title': module['title'],
+              'topic': module['topic'] ?? module['title'],
               'type': module['type'],
               'duration': module['duration'],
+              'estimatedDurationMinutes': int.tryParse(
+                    (module['duration'] ?? '').toString().replaceAll(RegExp(r'[^0-9]'), ''),
+                  ) ?? 5,
               'order': module['order'],
               'isLocked': module['isLocked'],
-            });
+            }, SetOptions(merge: true));
           }
         }
         debugPrint("✅ Niveau $levelId importé.");
