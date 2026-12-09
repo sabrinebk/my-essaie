@@ -199,7 +199,7 @@ class _UnitDetailsScreenState extends State<UnitDetailsScreen> {
             final modules = snapshot.data ?? [];
 
             final currentIndex = modules.indexWhere(
-              (item) => !item.isLocked,
+              (item) => !item.isLocked && !item.isCompleted,
             );
 
             return SingleChildScrollView(
