@@ -157,8 +157,8 @@ class _UnitListScreenState extends State<UnitListScreen> {
                               'Commencer l’Unité ${unit.order}',
                           onContinue: isLocked
                               ? null
-                              : () {
-                                  Navigator.of(context).push(
+                              : () async {
+                                  await Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder: (_) => UnitDetailsScreen(
                                         unitTitle: unit.title,
@@ -170,6 +170,7 @@ class _UnitListScreenState extends State<UnitListScreen> {
                                       ),
                                     ),
                                   );
+                                  if (mounted) setState(_loadUnits);
                                 },
                         );
                       }),
