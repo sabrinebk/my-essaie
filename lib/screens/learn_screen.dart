@@ -117,9 +117,8 @@ class LearnScreen extends StatelessWidget {
                       const SizedBox(height: AppDimensions.spaceXL),
 
                       // ALL LEVELS
-                      FutureBuilder<
-                          QuerySnapshot<Map<String, dynamic>>>(
-                        future: firestoreService.getLevels(),
+                      FutureBuilder<List<Map<String, dynamic>>>(
+                        future: firestoreService.getLevelsWithAccess(),
                         builder: (context, snapshot) {
                           if (snapshot.connectionState ==
                               ConnectionState.waiting) {
@@ -147,19 +146,7 @@ class LearnScreen extends StatelessWidget {
                             );
                           }
 
-                          final levels = snapshot.data!.docs.toList();
-
-                          levels.sort((a, b) {
-                            final aOrder = a.data()['order'] is num
-                                ? (a.data()['order'] as num)
-                                : 999;
-
-                            final bOrder = b.data()['order'] is num
-                                ? (b.data()['order'] as num)
-                                : 999;
-
-                            return aOrder.compareTo(bOrder);
-                          });
+                          final levels = snapshot.data!;
 
                           final alignments = [
                             const Alignment(-0.7, -0.85),
@@ -184,15 +171,11 @@ class LearnScreen extends StatelessWidget {
 
                                 ...levels.asMap().entries.map((entry) {
                                   final index = entry.key;
-                                  final document = entry.value;
-                                  final levelData = document.data();
-
-                                  final levelId =
-                                      document.id.toUpperCase();
-
-                                  final levelName =
-                                      levelData['name']?.toString() ??
-                                      levelId;
+                                  final levelData = entry.value;
+                                  final levelDocumentId = levelData['id'] as String;
+                                  final levelId = levelDocumentId.toUpperCase();
+                                  final levelName = levelData['name']?.toString() ?? levelId;
+                                  final bool isLocked = levelData['isLocked'] == true;
 
                                   
                                   final bool isCurrent =
@@ -208,11 +191,16 @@ class LearnScreen extends StatelessWidget {
                                     alignment: alignment,
                                     child: GestureDetector(
                                       onTap: () {
+                                        if (isLocked) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(content: Text('Ce niveau est verrouillé. Termine le niveau précédent pour le débloquer.')),
+                                          );
+                                          return;
+                                        }
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
-                                            builder: (_) =>
-                                                UnitListScreen(
-                                              levelId: document.id,
+                                            builder: (_) => UnitListScreen(
+                                              levelId: levelDocumentId,
                                               levelName: levelName,
                                             ),
                                           ),
@@ -221,7 +209,12 @@ class LearnScreen extends StatelessWidget {
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Container(
+                                          ImageFiltered(
+                                            imageFilter: ImageFilter.blur(
+                                              sigmaX: isLocked ? 3 : 0,
+                                              sigmaY: isLocked ? 3 : 0,
+                                            ),
+                                            child: Container(
                                             width: 80,
                                             height: 80,
                                             decoration: BoxDecoration(
@@ -257,14 +250,15 @@ class LearnScreen extends StatelessWidget {
                                                           .textPrimary,
                                                     ),
                                                   ),
-                                                  const Icon(
-                                                    Icons.lock_open_rounded,
+                                                  Icon(
+                                                    isLocked ? Icons.lock_rounded : Icons.lock_open_rounded,
                                                     size: 14,
-                                                    color: AppColors.success,
+                                                    color: isLocked ? AppColors.lockedText : AppColors.success,
                                                   ),
                                                 ],
                                               ),
                                             ),
+                                          ),
                                           ),
 
                                           if (isCurrent) ...[
