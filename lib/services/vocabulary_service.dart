@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../models/vocabulary_lesson.dart';
 import 'api_service.dart';
+import 'firestore_service.dart';
 
 /// Loads the common vocabulary lesson, then overlays private adaptive exercises.
 class VocabularyService {
@@ -95,21 +96,12 @@ class VocabularyService {
     required String levelId,
     required String unitId,
     required String moduleId,
-  }) async {
-    try {
-      final snapshot = await FirebaseFirestore.instance
-          .collection('levels')
-          .doc(levelId)
-          .collection('units')
-          .doc(unitId)
-          .collection('modules')
-          .doc(moduleId)
-          .get();
-
-      return snapshot.data()?['isCompleted'] == true;
-    } catch (_) {
-      return false;
-    }
+  }) {
+    return FirestoreService.instance.isModuleCompleted(
+      levelId: levelId,
+      unitId: unitId,
+      moduleId: moduleId,
+    );
   }
 
   Future<VocabularyLesson?> _loadLocal(String moduleId) async {
