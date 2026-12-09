@@ -129,6 +129,31 @@ def _unit_context(database, req: LessonReq) -> dict:
     description = str(unit_data.get("description") or "")
     search_text = f"{title} {description} {req.topic}".casefold()
 
+    # One deterministic curriculum plan is stored on the unit document and reused
+    # by every module request. This gives parallel generations the same theme,
+    # scenario, characters and module sequence without an extra Gemini call.
+    plan = unit_data.get("curriculumPlan")
+    if not isinstance(plan, dict) or plan.get("version") != settings.lesson_content_version:
+        plan = {
+            "version": settings.lesson_content_version,
+            "theme": title,
+            "description": description,
+            "scenario": (
+                f"Build every module around one consistent everyday situation related to "
+                f"the unit theme '{title}'. Keep the same two characters, Alex and Sam, "
+                "and the same setting and communicative goal across modules."
+            ),
+            "characters": ["Alex", "Sam"],
+            "module_sequence": outline,
+            "consistency_rules": [
+                "Reuse key expressions and names across modules.",
+                "Listening uses expressions taught in Grammar and Vocabulary.",
+                "Speaking uses short phrases from the same scenario.",
+                "Do not introduce a second unrelated context.",
+            ],
+        }
+        unit_ref.set({"curriculumPlan": plan}, merge=True)
+
     guide = None
     hello_terms = (
         "hello", "greeting", "introducing yourself", "introduction",
@@ -153,11 +178,15 @@ def _unit_context(database, req: LessonReq) -> dict:
                 "exchanges names, gives a simple number or date, and says goodbye."
             ),
         }
+        plan["scenario"] = guide["shared_scenario"]
+        plan["core_vocabulary"] = guide["core_vocabulary"]
+        plan["grammar_focus"] = guide["grammar_focus"]
 
     return {
         "unit_title": title,
         "unit_description": description,
         "module_outline": outline,
+        "curriculum_plan": plan,
         "unit_guide": guide,
     }
 
@@ -189,7 +218,9 @@ MODULE TOPIC: {req.topic}
 SHARED UNIT CONTEXT:
 {json.dumps(context, ensure_ascii=False)}
 
-Use the unit title, description, module outline and optional unit guide as one curriculum plan.
+Follow the stored curriculum_plan as the source of truth for this unit. Keep its theme,
+scenario, characters and sequence identical across every module. Reuse the same core
+expressions wherever they apply; do not invent a different setting or new main characters.
 The returned topic must exactly equal: {req.topic}
 Keep names and vocabulary consistent with sibling modules. A Listening script should use
 the same expressions introduced by Vocabulary and Grammar. Speaking/Shadowing sentences
