@@ -898,12 +898,13 @@ class _ListeningScreenState extends State<ListeningScreen> {
           const SizedBox(height: 20),
 
           // Passage visibility.
-          Container(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
+          Material(
+            color: AppColors.surface,
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
+              side: BorderSide(color: AppColors.border),
             ),
+            clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
                 ListTile(
