@@ -612,6 +612,53 @@ def _generate_shared_lesson(payload: dict) -> None:
         }, merge=True)
 
 
+
+def _apply_a1_curriculum_migration(database, level: str, unit_id: str) -> None:
+    """Update shared A1 module metadata without deleting already cached lesson content."""
+    if level != "A1" or unit_id not in {"A1_U1", "A1_U2"}:
+        return
+
+    curriculum = {
+        "A1_U1": {
+            "title": "English Foundations",
+            "description": "Les pronoms personnels, les nombres, les jours de la semaine et les mois.",
+            "modules": [
+                ("A1_U1_M1", "Les pronoms personnels (I, you, he, she…)", "grammar", "6 min", 1),
+                ("A1_U1_M2", "Les nombres de 1 à 10 000", "vocabulary", "8 min", 2),
+                ("A1_U1_M3", "Les jours et les 12 mois", "listening", "7 min", 3),
+            ],
+        },
+        "A1_U2": {
+            "title": "First Contacts",
+            "description": "Saluer, prendre congé et faire connaissance lors d'une première rencontre.",
+            "modules": [
+                ("A1_U2_M1", "Les salutations et les présentations", "grammar", "6 min", 1),
+                ("A1_U2_M2", "Le verbe to be", "grammar", "5 min", 2),
+                ("A1_U2_M3", "Pays et nationalités", "vocabulary", "5 min", 3),
+            ],
+        },
+    }
+    config = curriculum[unit_id]
+    unit_ref = database.collection("levels").document(level).collection("units").document(unit_id)
+    unit_ref.set({
+        "title": config["title"],
+        "description": config["description"],
+        "order": 1 if unit_id == "A1_U1" else 2,
+        "isLocked": unit_id != "A1_U1",
+    }, merge=True)
+
+    for module_id, title, lesson_type, duration, order in config["modules"]:
+        unit_ref.collection("modules").document(module_id).set({
+            "title": title,
+            "topic": title,
+            "type": lesson_type,
+            "duration": duration,
+            "estimatedDurationMinutes": int(duration.split()[0]),
+            "order": order,
+            "isLocked": order > 1 or unit_id != "A1_U1",
+        }, merge=True)
+
+
 def _generate_many(payloads: list[dict]) -> None:
     if not payloads:
         return
@@ -785,6 +832,7 @@ def prefetch_unit(
         if not uid:
             raise HTTPException(status_code=401, detail="Authenticated user ID is missing.")
         _assert_learning_access(database, uid, req.level, req.unit_id)
+        _apply_a1_curriculum_migration(database, req.level, req.unit_id)
         unit_ref = (
             database.collection("levels").document(req.level)
             .collection("units").document(req.unit_id)
