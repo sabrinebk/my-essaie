@@ -236,6 +236,34 @@ def _unit_context(database, req: LessonReq) -> dict:
         unit_ref.set({"curriculumPlan": plan}, merge=True)
 
     guide = None
+    if req.level == "A1" and req.unit_id == "A1_U1":
+        topic = req.topic.casefold()
+        if "pronoun" in topic or "pronom" in topic:
+            guide = {
+                "theme": "Personal pronouns",
+                "core_vocabulary": ["I", "you", "he", "she", "it", "we", "they"],
+                "grammar_focus": ["subject personal pronouns", "choosing the correct pronoun for a person or thing"],
+                "shared_scenario": "Beginner classmates introduce themselves and talk about people in their class.",
+            }
+        elif "number" in topic or "nombre" in topic:
+            guide = {
+                "theme": "Numbers from 1 to 10,000",
+                "core_vocabulary": ["one", "two", "three", "four", "five", "ten", "eleven", "twelve", "twenty", "thirty", "one hundred", "one thousand", "ten thousand"],
+                "grammar_focus": ["numbers 1–20", "tens and units", "forming 25 as twenty-five and 150 as one hundred and fifty"],
+                "shared_scenario": "Learners exchange ages, quantities and simple numbers in class.",
+            }
+        elif "day" in topic or "month" in topic or "jour" in topic or "mois" in topic:
+            guide = {
+                "theme": "Days of the week and months",
+                "core_vocabulary": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+                "grammar_focus": ["the seven days of the week", "the twelve months", "simple dates and calendar expressions"],
+                "shared_scenario": "Classmates talk about the weekly timetable, birthdays and dates.",
+            }
+        if guide:
+            plan["scenario"] = guide["shared_scenario"]
+            plan["core_vocabulary"] = guide["core_vocabulary"]
+            plan["grammar_focus"] = guide["grammar_focus"]
+
     hello_terms = (
         "hello", "greeting", "introducing yourself", "introduction",
         "first contact", "salutation", "se présenter",
