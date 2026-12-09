@@ -22,6 +22,7 @@ class VocabularyCorrectionScreen extends StatefulWidget {
   final List<VocabAttempt> attempts;
   final int xpEarned;
   final bool passed;
+  final Duration duration;
 
   const VocabularyCorrectionScreen({
     super.key,
@@ -33,6 +34,7 @@ class VocabularyCorrectionScreen extends StatefulWidget {
     required this.attempts,
     required this.xpEarned,
     required this.passed,
+    required this.duration,
   });
 
   @override
@@ -282,6 +284,14 @@ class _VocabularyCorrectionScreenState
               const SizedBox(width: AppDimensions.spaceS),
               Expanded(
                 child: _StatBox(
+                  label: 'TEMPS',
+                  value: _formatDuration(widget.duration),
+                  detail: 'durée de la leçon',
+                ),
+              ),
+              const SizedBox(width: AppDimensions.spaceS),
+              Expanded(
+                child: _StatBox(
                   label: 'XP GAGNÉS',
                   value: '+${widget.xpEarned}',
                   detail: widget.xpEarned == 0 && widget.attempts.isNotEmpty
@@ -294,6 +304,12 @@ class _VocabularyCorrectionScreenState
         ],
       ),
     );
+  }
+
+  String _formatDuration(Duration duration) {
+    final minutes = duration.inMinutes;
+    final seconds = duration.inSeconds.remainder(60);
+    return minutes > 0 ? '${minutes}m ${seconds.toString().padLeft(2, '0')}s' : '${seconds}s';
   }
 
   Widget _buildAttemptCard(AppPalette c, int index) {
