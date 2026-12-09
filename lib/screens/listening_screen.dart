@@ -605,7 +605,7 @@ class _ListeningScreenState extends State<ListeningScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  '$_correctCount / ${_sentences.length} bonnes réponses',
+                  '$totalCorrect / $totalItems bonnes réponses',
                   style: AppTextStyles.h2,
                   textAlign: TextAlign.center,
                 ),
