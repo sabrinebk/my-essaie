@@ -23,6 +23,7 @@ class GrammarScreen extends StatefulWidget {
 }
 
 class _GrammarScreenState extends State<GrammarScreen> {
+  final DateTime _startedAt = DateTime.now();
   bool _isLoading = true;
   String? _error;
   Map<String, dynamic>? _content;
@@ -138,8 +139,13 @@ class _GrammarScreenState extends State<GrammarScreen> {
     final percentage = _exercises.isEmpty
         ? 0
         : (_correctCount * 100 / _exercises.length).round();
+    final duration = DateTime.now().difference(_startedAt);
+    final xp = percentage >= 60 ? _correctCount * 5 : 0;
     try {
       await FirestoreService.instance.updateSkill('grammar', percentage);
+      await FirestoreService.instance.addStudyTime(duration);
+      await FirestoreService.instance.addXp(xp);
+      await FirestoreService.instance.touchStreak();
       if (percentage >= 60) {
         await FirestoreService.instance.completeModule(
           levelId: widget.levelId,
@@ -150,6 +156,12 @@ class _GrammarScreenState extends State<GrammarScreen> {
     } catch (error) {
       debugPrint('GRAMMAR: sauvegarde de la progression impossible ($error)');
     }
+  }
+
+  String _formatLessonDuration(Duration duration) {
+    final minutes = duration.inMinutes;
+    final seconds = duration.inSeconds.remainder(60);
+    return minutes > 0 ? '${minutes} min ${seconds.toString().padLeft(2, '0')} s' : '${seconds} s';
   }
 
   @override
@@ -263,7 +275,9 @@ class _GrammarScreenState extends State<GrammarScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    'Série terminée : $_correctCount / ${_exercises.length} bonnes réponses.',
+                    'Série terminée : $_correctCount / ${_exercises.length} bonnes réponses.\\n'
+                    'Résultat : $percentage% • Durée : ${_formatLessonDuration(duration)}\\n'
+                    '+$xp XP',
                     style: AppTextStyles.label,
                   ),
                 )
