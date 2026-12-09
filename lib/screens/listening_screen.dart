@@ -614,6 +614,11 @@ class _ListeningScreenState extends State<ListeningScreen> {
                   'Résultat : $percentage%',
                   style: AppTextStyles.body,
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  'Temps passé : ${_formatLessonDuration(DateTime.now().difference(_start))}',
+                  style: AppTextStyles.body,
+                ),
                 const SizedBox(height: 12),
                 Text(
                   '+$xp XP',
@@ -654,6 +659,12 @@ class _ListeningScreenState extends State<ListeningScreen> {
         ),
       );
     }
+  }
+
+  String _formatLessonDuration(Duration duration) {
+    final minutes = duration.inMinutes;
+    final seconds = duration.inSeconds.remainder(60);
+    return minutes > 0 ? '${minutes} min ${seconds.toString().padLeft(2, '0')} s' : '${seconds} s';
   }
 
   // =========================================================
