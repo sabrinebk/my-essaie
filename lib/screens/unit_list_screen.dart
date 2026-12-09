@@ -150,7 +150,9 @@ class _UnitListScreenState extends State<UnitListScreen> {
                           subtitle: unit.description,
                           status: isLocked
                               ? UnitStatus.locked
-                              : UnitStatus.current,
+                              : unit.isCompleted
+                                  ? UnitStatus.completed
+                                  : UnitStatus.current,
                           buttonLabel:
                               'Commencer l’Unité ${unit.order}',
                           onContinue: isLocked
