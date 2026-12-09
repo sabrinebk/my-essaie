@@ -1,0 +1,186 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
+import '../theme/app_dimensions.dart';
+import 'signup_screen.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  bool isLoading = false;
+  bool obscurePassword = true;
+
+  Future<void> login() async {
+    if (emailController.text.trim().isEmpty || passwordController.text.isEmpty) return;
+
+    setState(() => isLoading = true);
+
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text,
+      );
+      
+      if (!mounted) return;
+      
+      // 👇 L'ASTUCE EST ICI : On dépile tout pour revenir à l'AuthGate 
+      // qui va automatiquement afficher le Dashboard !
+      Navigator.popUntil(context, (route) => route.isFirst);
+      
+    } on FirebaseAuthException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? 'Erreur')));
+      }
+    } finally {
+      if (mounted) setState(() => isLoading = false);
+    }
+  }
+
+  Future<void> _resetPassword() async {
+    final email = emailController.text.trim();
+    if (email.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Saisis ton e-mail puis réessaie.')));
+      return;
+    }
+    await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('E-mail de réinitialisation envoyé.')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppDimensions.padding),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: AppDimensions.spaceXL),
+              
+              // Logo
+              Center(
+                child: Container(
+                  width: AppDimensions.avatarSize,
+                  height: AppDimensions.avatarSize,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primaryLight,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Image.asset(
+                      'assets/images/fox_logo_without_background.png',
+                      width: AppDimensions.avatarSize * 0.7,
+                      errorBuilder: (context, error, stackTrace) => const Icon(Icons.pets, color: AppColors.primary, size: 40),
+                    ),
+                  ),
+                ),
+              ),
+              
+              const SizedBox(height: AppDimensions.spaceL),
+              
+              // Badge
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppDimensions.spaceM, vertical: AppDimensions.spaceS),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.circular(AppDimensions.buttonBorderRadius),
+                  ),
+                  child: const Text('BON RETOUR !', style: AppTextStyles.badge),
+                ),
+              ),
+              
+              const SizedBox(height: AppDimensions.spaceM),
+              
+              // Titres
+              const Text('Ravi de te revoir', textAlign: TextAlign.center, style: AppTextStyles.h1),
+              const SizedBox(height: AppDimensions.spaceS),
+              const Text('Continue là où tu t\'étais arrêté.', textAlign: TextAlign.center, style: AppTextStyles.bodySecondary),
+              const SizedBox(height: AppDimensions.spaceXL),
+
+              // Inputs
+              const Text('Adresse e-mail', style: AppTextStyles.label),
+              const SizedBox(height: AppDimensions.spaceS),
+              TextField(
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  hintText: 'Camelia@gmail.com',
+                  prefixIcon: Icon(Icons.email_outlined, color: AppColors.textHint),
+                ),
+              ),
+              const SizedBox(height: AppDimensions.spaceM),
+              
+              const Text('Mot de passe', style: AppTextStyles.label),
+              const SizedBox(height: AppDimensions.spaceS),
+              TextField(
+                controller: passwordController,
+                obscureText: obscurePassword,
+                decoration: InputDecoration(
+                  hintText: '8 caractères minimum',
+                  prefixIcon: const Icon(Icons.lock_outline, color: AppColors.textHint),
+                  suffixIcon: IconButton(
+                    icon: Icon(obscurePassword ? Icons.visibility_off : Icons.visibility, color: AppColors.textHint),
+                    onPressed: () => setState(() => obscurePassword = !obscurePassword),
+                  ),
+                ),
+              ),
+
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _resetPassword,
+                  child: Text('Mot de passe oublié ?', style: AppTextStyles.label.copyWith(color: AppColors.primary)),
+                ),
+              ),
+              
+              const SizedBox(height: AppDimensions.spaceM),
+
+              // Bouton
+              SizedBox(
+                height: AppDimensions.buttonHeight,
+                child: ElevatedButton(
+                  onPressed: isLoading ? null : login,
+                  child: isLoading
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text('Se connecter'),
+                ),
+              ),
+
+              const SizedBox(height: AppDimensions.spaceL),
+              
+              // Navigation vers Signup
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text('Pas encore de compte ? ', style: AppTextStyles.bodySecondary),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (context) => const SignupScreen()),
+                      );
+                    },
+                    child: Text('S\'inscrire', style: AppTextStyles.label.copyWith(color: AppColors.primary)),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

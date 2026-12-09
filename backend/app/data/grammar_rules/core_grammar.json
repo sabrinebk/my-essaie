@@ -1,0 +1,212 @@
+[
+  {
+    "id": "present-simple-be",
+    "level": "A1",
+    "title": "Verbe BE au présent",
+    "rule": "I am, you are, he/she/it is, we/you/they are. Négation : am not / is not / are not. Question : inversion (Are you ready?).",
+    "examples": [
+      "She is a student.",
+      "They are not at home.",
+      "Are you ready?"
+    ]
+  },
+  {
+    "id": "present-simple-3s",
+    "level": "A1",
+    "title": "Présent simple : 3e personne",
+    "rule": "À he/she/it, on ajoute -s ou -es au verbe (works, watches). Négation/question avec does + verbe de base : She does not work. Does she work?",
+    "examples": [
+      "He plays football.",
+      "She doesn't like tea.",
+      "Does he live here?"
+    ]
+  },
+  {
+    "id": "articles-a-an",
+    "level": "A1",
+    "title": "Articles a / an",
+    "rule": "a devant un son consonne (a book), an devant un son voyelle (an apple, an hour). On regarde le SON, pas la lettre.",
+    "examples": [
+      "a university",
+      "an umbrella",
+      "an hour"
+    ]
+  },
+  {
+    "id": "plural-nouns",
+    "level": "A1",
+    "title": "Pluriel des noms",
+    "rule": "Règle générale : +s. Mots en -s/-x/-ch/-sh : +es. Consonne+y : -ies. Irréguliers : man→men, child→children, person→people.",
+    "examples": [
+      "two boxes",
+      "three babies",
+      "many children"
+    ]
+  },
+  {
+    "id": "there-is-are",
+    "level": "A1",
+    "title": "There is / There are",
+    "rule": "there is + singulier ou indénombrable ; there are + pluriel.",
+    "examples": [
+      "There is a cat.",
+      "There are two cats."
+    ]
+  },
+  {
+    "id": "past-simple-regular",
+    "level": "A2",
+    "title": "Prétérit : verbes réguliers",
+    "rule": "Base + -ed (worked). Négation et question avec did + base : She didn't work. Did she work? Jamais -ed après did.",
+    "examples": [
+      "I watched TV.",
+      "Did you watch it?"
+    ]
+  },
+  {
+    "id": "past-simple-irregular",
+    "level": "A2",
+    "title": "Prétérit : verbes irréguliers",
+    "rule": "Formes à apprendre : go→went, see→saw, have→had, buy→bought. Après did/didn't, verbe à la base : I didn't go.",
+    "examples": [
+      "She went home.",
+      "I didn't see him."
+    ]
+  },
+  {
+    "id": "present-continuous",
+    "level": "A2",
+    "title": "Présent continu",
+    "rule": "am/is/are + verbe-ing pour une action en cours ou un projet proche. Pas pour les verbes d'état (know, like, want).",
+    "examples": [
+      "I am reading.",
+      "They are not working."
+    ]
+  },
+  {
+    "id": "comparatives",
+    "level": "A2",
+    "title": "Comparatifs et superlatifs",
+    "rule": "Court : -er / the -est (taller, the tallest). Long : more / the most + adj. Irréguliers : good→better→best, bad→worse→worst.",
+    "examples": [
+      "She is taller than me.",
+      "It is the most expensive."
+    ]
+  },
+  {
+    "id": "much-many",
+    "level": "A2",
+    "title": "Much / many",
+    "rule": "many + dénombrable pluriel ; much + indénombrable (surtout en négation/question). a lot of marche partout.",
+    "examples": [
+      "How many books?",
+      "How much water?"
+    ]
+  },
+  {
+    "id": "present-perfect",
+    "level": "B1",
+    "title": "Present perfect",
+    "rule": "have/has + participe passé. Pour une expérience, un résultat présent ou une durée avec for/since. On n'utilise pas avec un moment fini (yesterday, in 2010) : prétérit.",
+    "examples": [
+      "I have lived here for 5 years.",
+      "She has never been to Paris.",
+      "I saw him yesterday."
+    ]
+  },
+  {
+    "id": "first-conditional",
+    "level": "B1",
+    "title": "Conditionnel type 1",
+    "rule": "If + présent simple, will + base. Jamais will dans la proposition en if.",
+    "examples": [
+      "If it rains, we will stay home."
+    ]
+  },
+  {
+    "id": "modals-obligation",
+    "level": "B1",
+    "title": "Modaux : must / have to / should",
+    "rule": "must = obligation forte ; have to = obligation externe ; should = conseil. Négation : mustn't = interdit, don't have to = pas nécessaire.",
+    "examples": [
+      "You must stop.",
+      "You don't have to come."
+    ]
+  },
+  {
+    "id": "gerund-infinitive",
+    "level": "B1",
+    "title": "Gérondif ou infinitif",
+    "rule": "enjoy, avoid, finish + -ing ; want, hope, decide + to + base ; after prepositions : -ing.",
+    "examples": [
+      "I enjoy swimming.",
+      "I want to go."
+    ]
+  },
+  {
+    "id": "second-conditional",
+    "level": "B2",
+    "title": "Conditionnel type 2",
+    "rule": "If + prétérit, would + base (situation irréelle). Avec be : If I were you.",
+    "examples": [
+      "If I had money, I would travel."
+    ]
+  },
+  {
+    "id": "passive-voice",
+    "level": "B2",
+    "title": "Voix passive",
+    "rule": "be + participe passé. Le complément d'agent (by ...) est facultatif.",
+    "examples": [
+      "The book was written by Orwell.",
+      "English is spoken here."
+    ]
+  },
+  {
+    "id": "reported-speech",
+    "level": "B2",
+    "title": "Discours indirect",
+    "rule": "On recule d'un temps : present→past, will→would. Pronoms et repères de temps changent (today→that day).",
+    "examples": [
+      "She said she was tired."
+    ]
+  },
+  {
+    "id": "relative-clauses",
+    "level": "B2",
+    "title": "Propositions relatives",
+    "rule": "who (personnes), which (choses), that (les deux, défini), whose (possession). Pas de virgule si défini.",
+    "examples": [
+      "The man who called is here."
+    ]
+  },
+  {
+    "id": "third-conditional",
+    "level": "C1",
+    "title": "Conditionnel type 3",
+    "rule": "If + past perfect, would have + participe passé (regret/passé irréel).",
+    "examples": [
+      "If I had known, I would have come."
+    ]
+  },
+  {
+    "id": "inversion",
+    "level": "C1",
+    "title": "Inversion emphatique",
+    "rule": "Après never, rarely, hardly ... when, not only : inversion auxiliaire-sujet.",
+    "examples": [
+      "Never have I seen such a view.",
+      "Not only did he win, he broke the record."
+    ]
+  },
+  {
+    "id": "subjunctive-wish",
+    "level": "C1",
+    "title": "Wish / if only",
+    "rule": "wish + prétérit (présent irréel) ; wish + past perfect (regret) ; wish + would (agacement).",
+    "examples": [
+      "I wish I were taller.",
+      "If only I had listened."
+    ]
+  }
+]

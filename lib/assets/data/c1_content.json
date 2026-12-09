@@ -1,0 +1,44 @@
+{
+  "level": {
+    "id": "C1",
+    "name": "Level 5 : C1",
+    "description": "S'exprimer avec aisance sur des sujets complexes.",
+    "order": 5,
+    "isLocked": true,
+    "units": [
+      {
+        "id": "C1_U1",
+        "title": "Advanced Communication",
+        "description": "Maîtriser les registres de langue.",
+        "order": 1,
+        "isLocked": true,
+        "modules": [
+          { "id": "C1_U1_M1", "title": "Les connecteurs logiques", "type": "grammar", "duration": "8 min", "order": 1, "isLocked": true },
+          { "id": "C1_U1_M2", "title": "Le Monde du Travail", "type": "vocabulary", "duration": "7 min", "order": 2, "isLocked": true }
+        ]
+      },
+      {
+        "id": "C1_U2",
+        "title": "Complex Narratives",
+        "description": "Raconter des histoires complexes.",
+        "order": 2,
+        "isLocked": true,
+        "modules": [
+          { "id": "C1_U2_M1", "title": "Les temps narratifs", "type": "grammar", "duration": "8 min", "order": 1, "isLocked": true },
+          { "id": "C1_U2_M2", "title": "Les Sentiments", "type": "vocabulary", "duration": "7 min", "order": 2, "isLocked": true }
+        ]
+      },
+      {
+        "id": "C1_U3",
+        "title": "Debate and Argumentation",
+        "description": "Débattre et nuancer ses propos.",
+        "order": 3,
+        "isLocked": true,
+        "modules": [
+          { "id": "C1_U3_M1", "title": "Hypothèses avancées", "type": "grammar", "duration": "8 min", "order": 1, "isLocked": true },
+          { "id": "C1_U3_M2", "title": "Vocabulaire du Débat", "type": "vocabulary", "duration": "7 min", "order": 2, "isLocked": true }
+        ]
+      }
+    ]
+  }
+}

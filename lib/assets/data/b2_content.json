@@ -1,0 +1,44 @@
+{
+  "level": {
+    "id": "B2",
+    "name": "Level 4 : B2",
+    "description": "Communiquer de manière fluide et spontanée.",
+    "order": 4,
+    "isLocked": true,
+    "units": [
+      {
+        "id": "B2_U1",
+        "title": "Global Challenges",
+        "description": "Discuter des problèmes mondiaux.",
+        "order": 1,
+        "isLocked": true,
+        "modules": [
+          { "id": "B2_U1_M1", "title": "La voix passive", "type": "grammar", "duration": "7 min", "order": 1, "isLocked": true },
+          { "id": "B2_U1_M2", "title": "L'Environnement", "type": "vocabulary", "duration": "6 min", "order": 2, "isLocked": true }
+        ]
+      },
+      {
+        "id": "B2_U2",
+        "title": "Media and Technology",
+        "description": "Analyser les médias et les nouvelles technologies.",
+        "order": 2,
+        "isLocked": true,
+        "modules": [
+          { "id": "B2_U2_M1", "title": "Le discours rapporté", "type": "grammar", "duration": "7 min", "order": 1, "isLocked": true },
+          { "id": "B2_U2_M2", "title": "Les Médias", "type": "vocabulary", "duration": "6 min", "order": 2, "isLocked": true }
+        ]
+      },
+      {
+        "id": "B2_U3",
+        "title": "Culture and Arts",
+        "description": "Parler de films, de livres et d'arts.",
+        "order": 3,
+        "isLocked": true,
+        "modules": [
+          { "id": "B2_U3_M1", "title": "Les propositions relatives", "type": "grammar", "duration": "6 min", "order": 1, "isLocked": true },
+          { "id": "B2_U3_M2", "title": "Le Vocabulaire des Arts", "type": "vocabulary", "duration": "6 min", "order": 2, "isLocked": true }
+        ]
+      }
+    ]
+  }
+}

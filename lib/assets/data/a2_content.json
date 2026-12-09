@@ -1,0 +1,44 @@
+{
+  "level": {
+    "id": "A2",
+    "name": "Level 2 : A2",
+    "description": "Communiquer dans des situations simples du quotidien.",
+    "order": 2,
+    "isLocked": true,
+    "units": [
+      {
+        "id": "A2_U1",
+        "title": "Personal Identification",
+        "description": "Se présenter et exprimer la possession.",
+        "order": 1,
+        "isLocked": true,
+        "modules": [
+          { "id": "A2_U1_M1", "title": "Le présent simple", "type": "grammar", "duration": "5 min", "order": 1, "isLocked": true },
+          { "id": "A2_U1_M2", "title": "Objets et Sentiments", "type": "vocabulary", "duration": "4 min", "order": 2, "isLocked": true }
+        ]
+      },
+      {
+        "id": "A2_U2",
+        "title": "Daily Life",
+        "description": "Parler de sa routine et de ses habitudes.",
+        "order": 2,
+        "isLocked": true,
+        "modules": [
+          { "id": "A2_U2_M1", "title": "Le présent simple (négatif)", "type": "grammar", "duration": "5 min", "order": 1, "isLocked": true },
+          { "id": "A2_U2_M2", "title": "Les Activités Quotidiennes", "type": "vocabulary", "duration": "4 min", "order": 2, "isLocked": true }
+        ]
+      },
+      {
+        "id": "A2_U3",
+        "title": "Past Experiences",
+        "description": "Raconter des expériences passées.",
+        "order": 3,
+        "isLocked": true,
+        "modules": [
+          { "id": "A2_U3_M1", "title": "Le passé simple", "type": "grammar", "duration": "5 min", "order": 1, "isLocked": true },
+          { "id": "A2_U3_M2", "title": "Les Vacances", "type": "vocabulary", "duration": "4 min", "order": 2, "isLocked": true }
+        ]
+      }
+    ]
+  }
+}

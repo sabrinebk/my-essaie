@@ -1,0 +1,44 @@
+{
+  "level": {
+    "id": "B1",
+    "name": "Level 3 : B1",
+    "description": "Communiquer avec plus d'aisance dans des situations variées.",
+    "order": 3,
+    "isLocked": true,
+    "units": [
+      {
+        "id": "B1_U1",
+        "title": "Making Connections",
+        "description": "Parler de ses relations et donner son opinion.",
+        "order": 1,
+        "isLocked": true,
+        "modules": [
+          { "id": "B1_U1_M1", "title": "Présent simple vs Continu", "type": "grammar", "duration": "6 min", "order": 1, "isLocked": true },
+          { "id": "B1_U1_M2", "title": "Adjectifs de Personnalité", "type": "vocabulary", "duration": "5 min", "order": 2, "isLocked": true }
+        ]
+      },
+      {
+        "id": "B1_U2",
+        "title": "Life Experiences",
+        "description": "Parler de ses expériences de vie.",
+        "order": 2,
+        "isLocked": true,
+        "modules": [
+          { "id": "B1_U2_M1", "title": "Le présent perfect", "type": "grammar", "duration": "6 min", "order": 1, "isLocked": true },
+          { "id": "B1_U2_M2", "title": "Les Étapes de la Vie", "type": "vocabulary", "duration": "5 min", "order": 2, "isLocked": true }
+        ]
+      },
+      {
+        "id": "B1_U3",
+        "title": "The World of Work",
+        "description": "Parler de son travail et de ses ambitions.",
+        "order": 3,
+        "isLocked": true,
+        "modules": [
+          { "id": "B1_U3_M1", "title": "Les modaux", "type": "grammar", "duration": "6 min", "order": 1, "isLocked": true },
+          { "id": "B1_U3_M2", "title": "Le Vocabulaire du Travail", "type": "vocabulary", "duration": "5 min", "order": 2, "isLocked": true }
+        ]
+      }
+    ]
+  }
+}

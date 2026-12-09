@@ -1,0 +1,45 @@
+{
+  "level": {
+    "id": "A1",
+    "name": "Level 1 : A1",
+    "description": "Les bases de l'anglais pour communiquer au quotidien.",
+    "order": 1,
+    "isLocked": false,
+    "units": [
+      {
+        "id": "A1_U1",
+        "title": "Hello!",
+        "description": "Apprendre à saluer, se présenter et identifier des objets.",
+        "order": 1,
+        "isLocked": false,
+        "modules": [
+          { "id": "A1_U1_M1", "title": "Les Salutations", "type": "grammar", "duration": "4 min", "order": 1, "isLocked": false },
+          { "id": "A1_U1_M2", "title": "Nombres et Jours", "type": "vocabulary", "duration": "3 min", "order": 2, "isLocked": true },
+          { "id": "A1_U1_M3", "title": "Au premier jour de classe", "type": "listening", "duration": "3 min", "order": 3, "isLocked": true }
+        ]
+      },
+      {
+        "id": "A1_U2",
+        "title": "Your World",
+        "description": "Parler des pays, des nationalités et des origines.",
+        "order": 2,
+        "isLocked": true,
+        "modules": [
+          { "id": "A1_U2_M1", "title": "Le verbe 'to be'", "type": "grammar", "duration": "4 min", "order": 1, "isLocked": true },
+          { "id": "A1_U2_M2", "title": "Pays et Nationalités", "type": "vocabulary", "duration": "4 min", "order": 2, "isLocked": true }
+        ]
+      },
+      {
+        "id": "A1_U3",
+        "title": "All About You",
+        "description": "Donner des informations personnelles.",
+        "order": 3,
+        "isLocked": true,
+        "modules": [
+          { "id": "A1_U3_M1", "title": "Questions personnelles", "type": "grammar", "duration": "5 min", "order": 1, "isLocked": true },
+          { "id": "A1_U3_M2", "title": "Les Métiers", "type": "vocabulary", "duration": "3 min", "order": 2, "isLocked": true }
+        ]
+      }
+    ]
+  }
+}

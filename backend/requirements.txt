@@ -1,0 +1,10 @@
+
+fastapi==0.115.5
+uvicorn[standard]==0.32.0
+python-multipart==0.0.17
+pydantic-settings==2.6.1
+firebase-admin==6.5.0
+faster-whisper==1.1.0
+azure-cognitiveservices-speech==1.41.1
+anthropic==0.39.0
+google-genai==3.8.0

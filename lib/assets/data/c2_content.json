@@ -1,0 +1,44 @@
+{
+  "level": {
+    "id": "C2",
+    "name": "Level 6 : C2",
+    "description": "Maîtriser la langue avec précision, nuance et une aisance quasi-native.",
+    "order": 6,
+    "isLocked": true,
+    "units": [
+      {
+        "id": "C2_U1",
+        "title": "Nuanced Expression",
+        "description": "Maîtriser les subtilités de la langue, les nuances et l'expression idiomatique.",
+        "order": 1,
+        "isLocked": true,
+        "modules": [
+          { "id": "C2_U1_M1", "title": "Cleft Sentences & Inversion", "type": "grammar", "duration": "8 min", "order": 1, "isLocked": true },
+          { "id": "C2_U1_M2", "title": "Idiomes et Collocations Avancées", "type": "vocabulary", "duration": "7 min", "order": 2, "isLocked": true }
+        ]
+      },
+      {
+        "id": "C2_U2",
+        "title": "Academic & Professional Discourse",
+        "description": "Communiquer avec une précision académique et professionnelle.",
+        "order": 2,
+        "isLocked": true,
+        "modules": [
+          { "id": "C2_U2_M1", "title": "Hedging et Modalité Avancée", "type": "grammar", "duration": "8 min", "order": 1, "isLocked": true },
+          { "id": "C2_U2_M2", "title": "Vocabulaire Académique et Formel", "type": "vocabulary", "duration": "7 min", "order": 2, "isLocked": true }
+        ]
+      },
+      {
+        "id": "C2_U3",
+        "title": "Cultural Mastery",
+        "description": "Comprendre l'humour, l'ironie et les références culturelles complexes.",
+        "order": 3,
+        "isLocked": true,
+        "modules": [
+          { "id": "C2_U3_M1", "title": "Ellipsis et Substitution", "type": "grammar", "duration": "8 min", "order": 1, "isLocked": true },
+          { "id": "C2_U3_M2", "title": "Nuances et Formation des Mots", "type": "vocabulary", "duration": "7 min", "order": 2, "isLocked": true }
+        ]
+      }
+    ]
+  }
+}

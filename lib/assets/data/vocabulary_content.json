@@ -1,0 +1,3188 @@
+{
+  "A1_U1_M2": {
+    "title": "Nombres et Jours",
+    "topic": "Nombres et Jours",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Nombres et Jours », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "Monday",
+        "fr": "lundi",
+        "ipa": "",
+        "example": "We have a test on Monday.",
+        "example_fr": "Nous avons un test lundi."
+      },
+      {
+        "en": "Friday",
+        "fr": "vendredi",
+        "ipa": "",
+        "example": "I see my friends on Friday.",
+        "example_fr": "Je vois mes amis le vendredi."
+      },
+      {
+        "en": "Sunday",
+        "fr": "dimanche",
+        "ipa": "",
+        "example": "My family eats together on Sunday.",
+        "example_fr": "Ma famille mange ensemble le dimanche."
+      },
+      {
+        "en": "today",
+        "fr": "aujourd'hui",
+        "ipa": "",
+        "example": "It is sunny today.",
+        "example_fr": "Il fait beau aujourd'hui."
+      },
+      {
+        "en": "tomorrow",
+        "fr": "demain",
+        "ipa": "",
+        "example": "I work tomorrow.",
+        "example_fr": "Je travaille demain."
+      },
+      {
+        "en": "five",
+        "fr": "cinq",
+        "ipa": "",
+        "example": "I have five books.",
+        "example_fr": "J'ai cinq livres."
+      },
+      {
+        "en": "twelve",
+        "fr": "douze",
+        "ipa": "",
+        "example": "There are twelve students in the class.",
+        "example_fr": "Il y a douze étudiants dans la classe."
+      },
+      {
+        "en": "twenty",
+        "fr": "vingt",
+        "ipa": "",
+        "example": "My brother is twenty years old.",
+        "example_fr": "Mon frère a vingt ans."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "I see my friends on ___.",
+        "hint": "Je vois mes amis le vendredi.",
+        "options": [
+          "tomorrow",
+          "Friday",
+          "Sunday",
+          "twelve"
+        ],
+        "answer": "Friday",
+        "explanation": "La bonne réponse est « Friday » (vendredi). Phrase complète : I see my friends on Friday.",
+        "audio": "I see my friends on Friday."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « Monday » ?",
+        "hint": "",
+        "options": [
+          "douze",
+          "vendredi",
+          "lundi",
+          "dimanche"
+        ],
+        "answer": "lundi",
+        "explanation": "« Monday » signifie « lundi ». Exemple : We have a test on Monday. (Nous avons un test lundi.)",
+        "audio": "Monday"
+      },
+      {
+        "type": "fill_blank",
+        "question": "My brother is ___ years old.",
+        "hint": "Mon frère a vingt ans.",
+        "options": [
+          "Monday",
+          "Sunday",
+          "twelve",
+          "twenty"
+        ],
+        "answer": "twenty",
+        "explanation": "La bonne réponse est « twenty » (vingt). Phrase complète : My brother is twenty years old.",
+        "audio": "My brother is twenty years old."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « dimanche » en anglais ?",
+        "hint": "",
+        "options": [
+          "Sunday",
+          "today",
+          "twenty",
+          "tomorrow"
+        ],
+        "answer": "Sunday",
+        "explanation": "« dimanche » se dit « Sunday ». Exemple : My family eats together on Sunday. (Ma famille mange ensemble le dimanche.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "It is sunny ___.",
+        "hint": "Il fait beau aujourd'hui.",
+        "options": [
+          "five",
+          "today",
+          "tomorrow",
+          "twenty"
+        ],
+        "answer": "today",
+        "explanation": "La bonne réponse est « today » (aujourd'hui). Phrase complète : It is sunny today.",
+        "audio": "It is sunny today."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « twelve » ?",
+        "hint": "",
+        "options": [
+          "douze",
+          "lundi",
+          "dimanche",
+          "vendredi"
+        ],
+        "answer": "douze",
+        "explanation": "« twelve » signifie « douze ». Exemple : There are twelve students in the class. (Il y a douze étudiants dans la classe.)",
+        "audio": "twelve"
+      },
+      {
+        "type": "fill_blank",
+        "question": "I have ___ books.",
+        "hint": "J'ai cinq livres.",
+        "options": [
+          "tomorrow",
+          "Monday",
+          "twelve",
+          "five"
+        ],
+        "answer": "five",
+        "explanation": "La bonne réponse est « five » (cinq). Phrase complète : I have five books.",
+        "audio": "I have five books."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « demain » en anglais ?",
+        "hint": "",
+        "options": [
+          "five",
+          "tomorrow",
+          "Monday",
+          "today"
+        ],
+        "answer": "tomorrow",
+        "explanation": "« demain » se dit « tomorrow ». Exemple : I work tomorrow. (Je travaille demain.)",
+        "audio": ""
+      }
+    ]
+  },
+  "A1_U2_M2": {
+    "title": "Pays et Nationalités",
+    "topic": "Pays et Nationalités",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Pays et Nationalités », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "country",
+        "fr": "pays",
+        "ipa": "",
+        "example": "My country is very beautiful.",
+        "example_fr": "Mon pays est très beau."
+      },
+      {
+        "en": "France",
+        "fr": "la France",
+        "ipa": "",
+        "example": "I live in France.",
+        "example_fr": "J'habite en France."
+      },
+      {
+        "en": "Spain",
+        "fr": "l'Espagne",
+        "ipa": "",
+        "example": "Madrid is in Spain.",
+        "example_fr": "Madrid est en Espagne."
+      },
+      {
+        "en": "Canada",
+        "fr": "le Canada",
+        "ipa": "",
+        "example": "She is from Canada.",
+        "example_fr": "Elle vient du Canada."
+      },
+      {
+        "en": "French",
+        "fr": "français",
+        "ipa": "",
+        "example": "My teacher is French.",
+        "example_fr": "Mon professeur est français."
+      },
+      {
+        "en": "Spanish",
+        "fr": "espagnol",
+        "ipa": "",
+        "example": "He speaks Spanish at home.",
+        "example_fr": "Il parle espagnol à la maison."
+      },
+      {
+        "en": "American",
+        "fr": "américain",
+        "ipa": "",
+        "example": "My neighbor is American.",
+        "example_fr": "Mon voisin est américain."
+      },
+      {
+        "en": "nationality",
+        "fr": "nationalité",
+        "ipa": "",
+        "example": "What is your nationality?",
+        "example_fr": "Quelle est ta nationalité ?"
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "I live in ___.",
+        "hint": "J'habite en France.",
+        "options": [
+          "France",
+          "French",
+          "Spanish",
+          "country"
+        ],
+        "answer": "France",
+        "explanation": "La bonne réponse est « France » (la France). Phrase complète : I live in France.",
+        "audio": "I live in France."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « Canada » ?",
+        "hint": "",
+        "options": [
+          "américain",
+          "le Canada",
+          "pays",
+          "nationalité"
+        ],
+        "answer": "le Canada",
+        "explanation": "« Canada » signifie « le Canada ». Exemple : She is from Canada. (Elle vient du Canada.)",
+        "audio": "Canada"
+      },
+      {
+        "type": "fill_blank",
+        "question": "My neighbor is ___.",
+        "hint": "Mon voisin est américain.",
+        "options": [
+          "nationality",
+          "French",
+          "Spain",
+          "American"
+        ],
+        "answer": "American",
+        "explanation": "La bonne réponse est « American » (américain). Phrase complète : My neighbor is American.",
+        "audio": "My neighbor is American."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « espagnol » en anglais ?",
+        "hint": "",
+        "options": [
+          "Spanish",
+          "nationality",
+          "American",
+          "France"
+        ],
+        "answer": "Spanish",
+        "explanation": "« espagnol » se dit « Spanish ». Exemple : He speaks Spanish at home. (Il parle espagnol à la maison.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "Madrid is in ___.",
+        "hint": "Madrid est en Espagne.",
+        "options": [
+          "France",
+          "country",
+          "Spain",
+          "American"
+        ],
+        "answer": "Spain",
+        "explanation": "La bonne réponse est « Spain » (l'Espagne). Phrase complète : Madrid is in Spain.",
+        "audio": "Madrid is in Spain."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « country » ?",
+        "hint": "",
+        "options": [
+          "pays",
+          "la France",
+          "l'Espagne",
+          "le Canada"
+        ],
+        "answer": "pays",
+        "explanation": "« country » signifie « pays ». Exemple : My country is very beautiful. (Mon pays est très beau.)",
+        "audio": "country"
+      },
+      {
+        "type": "fill_blank",
+        "question": "My teacher is ___.",
+        "hint": "Mon professeur est français.",
+        "options": [
+          "American",
+          "French",
+          "Canada",
+          "France"
+        ],
+        "answer": "French",
+        "explanation": "La bonne réponse est « French » (français). Phrase complète : My teacher is French.",
+        "audio": "My teacher is French."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « nationalité » en anglais ?",
+        "hint": "",
+        "options": [
+          "Canada",
+          "nationality",
+          "France",
+          "French"
+        ],
+        "answer": "nationality",
+        "explanation": "« nationalité » se dit « nationality ». Exemple : What is your nationality? (Quelle est ta nationalité ?)",
+        "audio": ""
+      }
+    ]
+  },
+  "A1_U3_M2": {
+    "title": "Les Métiers",
+    "topic": "Les Métiers",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Les Métiers », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "teacher",
+        "fr": "professeur",
+        "ipa": "",
+        "example": "My teacher gives us homework every day.",
+        "example_fr": "Mon professeur nous donne des devoirs tous les jours."
+      },
+      {
+        "en": "doctor",
+        "fr": "médecin",
+        "ipa": "",
+        "example": "The doctor helps sick people.",
+        "example_fr": "Le médecin aide les malades."
+      },
+      {
+        "en": "nurse",
+        "fr": "infirmière",
+        "ipa": "",
+        "example": "The nurse works at night.",
+        "example_fr": "L'infirmière travaille la nuit."
+      },
+      {
+        "en": "engineer",
+        "fr": "ingénieur",
+        "ipa": "",
+        "example": "The engineer builds bridges.",
+        "example_fr": "L'ingénieur construit des ponts."
+      },
+      {
+        "en": "driver",
+        "fr": "chauffeur",
+        "ipa": "",
+        "example": "The driver stops at the school.",
+        "example_fr": "Le chauffeur s'arrête devant l'école."
+      },
+      {
+        "en": "waiter",
+        "fr": "serveur",
+        "ipa": "",
+        "example": "The waiter brings our food.",
+        "example_fr": "Le serveur apporte notre repas."
+      },
+      {
+        "en": "farmer",
+        "fr": "agriculteur",
+        "ipa": "",
+        "example": "The farmer has many cows.",
+        "example_fr": "L'agriculteur a beaucoup de vaches."
+      },
+      {
+        "en": "lawyer",
+        "fr": "avocat",
+        "ipa": "",
+        "example": "My lawyer explains the contract.",
+        "example_fr": "Mon avocat explique le contrat."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "My ___ explains the contract.",
+        "hint": "Mon avocat explique le contrat.",
+        "options": [
+          "driver",
+          "farmer",
+          "lawyer",
+          "engineer"
+        ],
+        "answer": "lawyer",
+        "explanation": "La bonne réponse est « lawyer » (avocat). Phrase complète : My lawyer explains the contract.",
+        "audio": "My lawyer explains the contract."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « nurse » ?",
+        "hint": "",
+        "options": [
+          "avocat",
+          "infirmière",
+          "serveur",
+          "professeur"
+        ],
+        "answer": "infirmière",
+        "explanation": "« nurse » signifie « infirmière ». Exemple : The nurse works at night. (L'infirmière travaille la nuit.)",
+        "audio": "nurse"
+      },
+      {
+        "type": "fill_blank",
+        "question": "The ___ brings our food.",
+        "hint": "Le serveur apporte notre repas.",
+        "options": [
+          "farmer",
+          "waiter",
+          "engineer",
+          "lawyer"
+        ],
+        "answer": "waiter",
+        "explanation": "La bonne réponse est « waiter » (serveur). Phrase complète : The waiter brings our food.",
+        "audio": "The waiter brings our food."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « professeur » en anglais ?",
+        "hint": "",
+        "options": [
+          "nurse",
+          "lawyer",
+          "teacher",
+          "engineer"
+        ],
+        "answer": "teacher",
+        "explanation": "« professeur » se dit « teacher ». Exemple : My teacher gives us homework every day. (Mon professeur nous donne des devoirs tous les jours.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "The ___ helps sick people.",
+        "hint": "Le médecin aide les malades.",
+        "options": [
+          "doctor",
+          "waiter",
+          "teacher",
+          "driver"
+        ],
+        "answer": "doctor",
+        "explanation": "La bonne réponse est « doctor » (médecin). Phrase complète : The doctor helps sick people.",
+        "audio": "The doctor helps sick people."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « engineer » ?",
+        "hint": "",
+        "options": [
+          "ingénieur",
+          "infirmière",
+          "serveur",
+          "professeur"
+        ],
+        "answer": "ingénieur",
+        "explanation": "« engineer » signifie « ingénieur ». Exemple : The engineer builds bridges. (L'ingénieur construit des ponts.)",
+        "audio": "engineer"
+      },
+      {
+        "type": "fill_blank",
+        "question": "The ___ stops at the school.",
+        "hint": "Le chauffeur s'arrête devant l'école.",
+        "options": [
+          "driver",
+          "engineer",
+          "nurse",
+          "teacher"
+        ],
+        "answer": "driver",
+        "explanation": "La bonne réponse est « driver » (chauffeur). Phrase complète : The driver stops at the school.",
+        "audio": "The driver stops at the school."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « agriculteur » en anglais ?",
+        "hint": "",
+        "options": [
+          "doctor",
+          "farmer",
+          "lawyer",
+          "nurse"
+        ],
+        "answer": "farmer",
+        "explanation": "« agriculteur » se dit « farmer ». Exemple : The farmer has many cows. (L'agriculteur a beaucoup de vaches.)",
+        "audio": ""
+      }
+    ]
+  },
+  "A2_U1_M2": {
+    "title": "Objets et Sentiments",
+    "topic": "Objets et Sentiments",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Objets et Sentiments », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "backpack",
+        "fr": "sac à dos",
+        "ipa": "",
+        "example": "My backpack is very heavy today.",
+        "example_fr": "Mon sac à dos est très lourd aujourd'hui."
+      },
+      {
+        "en": "umbrella",
+        "fr": "parapluie",
+        "ipa": "",
+        "example": "Take your umbrella, it is raining.",
+        "example_fr": "Prends ton parapluie, il pleut."
+      },
+      {
+        "en": "wallet",
+        "fr": "portefeuille",
+        "ipa": "",
+        "example": "I lost my wallet on the bus.",
+        "example_fr": "J'ai perdu mon portefeuille dans le bus."
+      },
+      {
+        "en": "keys",
+        "fr": "clés",
+        "ipa": "",
+        "example": "Where are my keys?",
+        "example_fr": "Où sont mes clés ?"
+      },
+      {
+        "en": "happy",
+        "fr": "heureux",
+        "ipa": "",
+        "example": "She is happy because it is her birthday.",
+        "example_fr": "Elle est heureuse parce que c'est son anniversaire."
+      },
+      {
+        "en": "angry",
+        "fr": "en colère",
+        "ipa": "",
+        "example": "He is angry because the train is late.",
+        "example_fr": "Il est en colère parce que le train est en retard."
+      },
+      {
+        "en": "tired",
+        "fr": "fatigué",
+        "ipa": "",
+        "example": "I am tired after a long day.",
+        "example_fr": "Je suis fatigué après une longue journée."
+      },
+      {
+        "en": "nervous",
+        "fr": "nerveux",
+        "ipa": "",
+        "example": "I feel nervous before the exam.",
+        "example_fr": "Je me sens nerveux avant l'examen."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "I am ___ after a long day.",
+        "hint": "Je suis fatigué après une longue journée.",
+        "options": [
+          "tired",
+          "angry",
+          "keys",
+          "umbrella"
+        ],
+        "answer": "tired",
+        "explanation": "La bonne réponse est « tired » (fatigué). Phrase complète : I am tired after a long day.",
+        "audio": "I am tired after a long day."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « angry » ?",
+        "hint": "",
+        "options": [
+          "parapluie",
+          "portefeuille",
+          "nerveux",
+          "en colère"
+        ],
+        "answer": "en colère",
+        "explanation": "« angry » signifie « en colère ». Exemple : He is angry because the train is late. (Il est en colère parce que le train est en retard.)",
+        "audio": "angry"
+      },
+      {
+        "type": "fill_blank",
+        "question": "Take your ___, it is raining.",
+        "hint": "Prends ton parapluie, il pleut.",
+        "options": [
+          "umbrella",
+          "keys",
+          "nervous",
+          "tired"
+        ],
+        "answer": "umbrella",
+        "explanation": "La bonne réponse est « umbrella » (parapluie). Phrase complète : Take your umbrella, it is raining.",
+        "audio": "Take your umbrella, it is raining."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « sac à dos » en anglais ?",
+        "hint": "",
+        "options": [
+          "nervous",
+          "backpack",
+          "wallet",
+          "tired"
+        ],
+        "answer": "backpack",
+        "explanation": "« sac à dos » se dit « backpack ». Exemple : My backpack is very heavy today. (Mon sac à dos est très lourd aujourd'hui.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "I lost my ___ on the bus.",
+        "hint": "J'ai perdu mon portefeuille dans le bus.",
+        "options": [
+          "keys",
+          "wallet",
+          "happy",
+          "tired"
+        ],
+        "answer": "wallet",
+        "explanation": "La bonne réponse est « wallet » (portefeuille). Phrase complète : I lost my wallet on the bus.",
+        "audio": "I lost my wallet on the bus."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « keys » ?",
+        "hint": "",
+        "options": [
+          "nerveux",
+          "sac à dos",
+          "portefeuille",
+          "clés"
+        ],
+        "answer": "clés",
+        "explanation": "« keys » signifie « clés ». Exemple : Where are my keys? (Où sont mes clés ?)",
+        "audio": "keys"
+      },
+      {
+        "type": "fill_blank",
+        "question": "I feel ___ before the exam.",
+        "hint": "Je me sens nerveux avant l'examen.",
+        "options": [
+          "umbrella",
+          "tired",
+          "happy",
+          "nervous"
+        ],
+        "answer": "nervous",
+        "explanation": "La bonne réponse est « nervous » (nerveux). Phrase complète : I feel nervous before the exam.",
+        "audio": "I feel nervous before the exam."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « heureux » en anglais ?",
+        "hint": "",
+        "options": [
+          "tired",
+          "happy",
+          "angry",
+          "keys"
+        ],
+        "answer": "happy",
+        "explanation": "« heureux » se dit « happy ». Exemple : She is happy because it is her birthday. (Elle est heureuse parce que c'est son anniversaire.)",
+        "audio": ""
+      }
+    ]
+  },
+  "A2_U2_M2": {
+    "title": "Les Activités Quotidiennes",
+    "topic": "Les Activités Quotidiennes",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Les Activités Quotidiennes », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "wake up",
+        "fr": "se réveiller",
+        "ipa": "",
+        "example": "I wake up at seven every morning.",
+        "example_fr": "Je me réveille à sept heures chaque matin."
+      },
+      {
+        "en": "have breakfast",
+        "fr": "prendre le petit-déjeuner",
+        "ipa": "",
+        "example": "We have breakfast at eight.",
+        "example_fr": "Nous prenons le petit-déjeuner à huit heures."
+      },
+      {
+        "en": "go to work",
+        "fr": "aller au travail",
+        "ipa": "",
+        "example": "They go to work by bus.",
+        "example_fr": "Ils vont au travail en bus."
+      },
+      {
+        "en": "do homework",
+        "fr": "faire ses devoirs",
+        "ipa": "",
+        "example": "I do homework after school.",
+        "example_fr": "Je fais mes devoirs après l'école."
+      },
+      {
+        "en": "cook dinner",
+        "fr": "préparer le dîner",
+        "ipa": "",
+        "example": "I cook dinner for my family.",
+        "example_fr": "Je prépare le dîner pour ma famille."
+      },
+      {
+        "en": "take a shower",
+        "fr": "prendre une douche",
+        "ipa": "",
+        "example": "I take a shower in the evening.",
+        "example_fr": "Je prends une douche le soir."
+      },
+      {
+        "en": "watch TV",
+        "fr": "regarder la télé",
+        "ipa": "",
+        "example": "We watch TV after dinner.",
+        "example_fr": "Nous regardons la télé après le dîner."
+      },
+      {
+        "en": "go to bed",
+        "fr": "aller se coucher",
+        "ipa": "",
+        "example": "I go to bed at ten o'clock.",
+        "example_fr": "Je vais me coucher à dix heures."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "We ___ after dinner.",
+        "hint": "Nous regardons la télé après le dîner.",
+        "options": [
+          "go to bed",
+          "watch TV",
+          "go to work",
+          "take a shower"
+        ],
+        "answer": "watch TV",
+        "explanation": "La bonne réponse est « watch TV » (regarder la télé). Phrase complète : We watch TV after dinner.",
+        "audio": "We watch TV after dinner."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « wake up » ?",
+        "hint": "",
+        "options": [
+          "faire ses devoirs",
+          "prendre une douche",
+          "aller se coucher",
+          "se réveiller"
+        ],
+        "answer": "se réveiller",
+        "explanation": "« wake up » signifie « se réveiller ». Exemple : I wake up at seven every morning. (Je me réveille à sept heures chaque matin.)",
+        "audio": "wake up"
+      },
+      {
+        "type": "fill_blank",
+        "question": "I ___ for my family.",
+        "hint": "Je prépare le dîner pour ma famille.",
+        "options": [
+          "go to bed",
+          "have breakfast",
+          "do homework",
+          "cook dinner"
+        ],
+        "answer": "cook dinner",
+        "explanation": "La bonne réponse est « cook dinner » (préparer le dîner). Phrase complète : I cook dinner for my family.",
+        "audio": "I cook dinner for my family."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « faire ses devoirs » en anglais ?",
+        "hint": "",
+        "options": [
+          "do homework",
+          "wake up",
+          "go to bed",
+          "take a shower"
+        ],
+        "answer": "do homework",
+        "explanation": "« faire ses devoirs » se dit « do homework ». Exemple : I do homework after school. (Je fais mes devoirs après l'école.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "I ___ at ten o'clock.",
+        "hint": "Je vais me coucher à dix heures.",
+        "options": [
+          "watch TV",
+          "go to bed",
+          "have breakfast",
+          "wake up"
+        ],
+        "answer": "go to bed",
+        "explanation": "La bonne réponse est « go to bed » (aller se coucher). Phrase complète : I go to bed at ten o'clock.",
+        "audio": "I go to bed at ten o'clock."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « go to work » ?",
+        "hint": "",
+        "options": [
+          "aller au travail",
+          "prendre le petit-déjeuner",
+          "regarder la télé",
+          "se réveiller"
+        ],
+        "answer": "aller au travail",
+        "explanation": "« go to work » signifie « aller au travail ». Exemple : They go to work by bus. (Ils vont au travail en bus.)",
+        "audio": "go to work"
+      },
+      {
+        "type": "fill_blank",
+        "question": "I ___ in the evening.",
+        "hint": "Je prends une douche le soir.",
+        "options": [
+          "cook dinner",
+          "have breakfast",
+          "wake up",
+          "take a shower"
+        ],
+        "answer": "take a shower",
+        "explanation": "La bonne réponse est « take a shower » (prendre une douche). Phrase complète : I take a shower in the evening.",
+        "audio": "I take a shower in the evening."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « prendre le petit-déjeuner » en anglais ?",
+        "hint": "",
+        "options": [
+          "do homework",
+          "take a shower",
+          "watch TV",
+          "have breakfast"
+        ],
+        "answer": "have breakfast",
+        "explanation": "« prendre le petit-déjeuner » se dit « have breakfast ». Exemple : We have breakfast at eight. (Nous prenons le petit-déjeuner à huit heures.)",
+        "audio": ""
+      }
+    ]
+  },
+  "A2_U3_M2": {
+    "title": "Les Vacances",
+    "topic": "Les Vacances",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Les Vacances », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "beach",
+        "fr": "plage",
+        "ipa": "",
+        "example": "We walk on the beach every morning.",
+        "example_fr": "Nous marchons sur la plage tous les matins."
+      },
+      {
+        "en": "hotel",
+        "fr": "hôtel",
+        "ipa": "",
+        "example": "Our hotel is near the sea.",
+        "example_fr": "Notre hôtel est près de la mer."
+      },
+      {
+        "en": "suitcase",
+        "fr": "valise",
+        "ipa": "",
+        "example": "My suitcase is too heavy.",
+        "example_fr": "Ma valise est trop lourde."
+      },
+      {
+        "en": "passport",
+        "fr": "passeport",
+        "ipa": "",
+        "example": "Do not forget your passport.",
+        "example_fr": "N'oublie pas ton passeport."
+      },
+      {
+        "en": "ticket",
+        "fr": "billet",
+        "ipa": "",
+        "example": "I buy my ticket online.",
+        "example_fr": "J'achète mon billet en ligne."
+      },
+      {
+        "en": "tourist",
+        "fr": "touriste",
+        "ipa": "",
+        "example": "The tourist takes many photos.",
+        "example_fr": "Le touriste prend beaucoup de photos."
+      },
+      {
+        "en": "souvenir",
+        "fr": "souvenir (objet)",
+        "ipa": "",
+        "example": "I bring a souvenir for my sister.",
+        "example_fr": "Je ramène un souvenir pour ma sœur."
+      },
+      {
+        "en": "flight",
+        "fr": "vol",
+        "ipa": "",
+        "example": "Our flight leaves at nine.",
+        "example_fr": "Notre vol part à neuf heures."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "Our ___ leaves at nine.",
+        "hint": "Notre vol part à neuf heures.",
+        "options": [
+          "beach",
+          "suitcase",
+          "flight",
+          "hotel"
+        ],
+        "answer": "flight",
+        "explanation": "La bonne réponse est « flight » (vol). Phrase complète : Our flight leaves at nine.",
+        "audio": "Our flight leaves at nine."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « ticket » ?",
+        "hint": "",
+        "options": [
+          "billet",
+          "hôtel",
+          "vol",
+          "valise"
+        ],
+        "answer": "billet",
+        "explanation": "« ticket » signifie « billet ». Exemple : I buy my ticket online. (J'achète mon billet en ligne.)",
+        "audio": "ticket"
+      },
+      {
+        "type": "fill_blank",
+        "question": "My ___ is too heavy.",
+        "hint": "Ma valise est trop lourde.",
+        "options": [
+          "suitcase",
+          "hotel",
+          "ticket",
+          "beach"
+        ],
+        "answer": "suitcase",
+        "explanation": "La bonne réponse est « suitcase » (valise). Phrase complète : My suitcase is too heavy.",
+        "audio": "My suitcase is too heavy."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « passeport » en anglais ?",
+        "hint": "",
+        "options": [
+          "passport",
+          "hotel",
+          "beach",
+          "flight"
+        ],
+        "answer": "passport",
+        "explanation": "« passeport » se dit « passport ». Exemple : Do not forget your passport. (N'oublie pas ton passeport.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "We walk on the ___ every morning.",
+        "hint": "Nous marchons sur la plage tous les matins.",
+        "options": [
+          "souvenir",
+          "flight",
+          "beach",
+          "passport"
+        ],
+        "answer": "beach",
+        "explanation": "La bonne réponse est « beach » (plage). Phrase complète : We walk on the beach every morning.",
+        "audio": "We walk on the beach every morning."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « souvenir » ?",
+        "hint": "",
+        "options": [
+          "valise",
+          "plage",
+          "souvenir (objet)",
+          "hôtel"
+        ],
+        "answer": "souvenir (objet)",
+        "explanation": "« souvenir » signifie « souvenir (objet) ». Exemple : I bring a souvenir for my sister. (Je ramène un souvenir pour ma sœur.)",
+        "audio": "souvenir"
+      },
+      {
+        "type": "fill_blank",
+        "question": "The ___ takes many photos.",
+        "hint": "Le touriste prend beaucoup de photos.",
+        "options": [
+          "tourist",
+          "souvenir",
+          "suitcase",
+          "beach"
+        ],
+        "answer": "tourist",
+        "explanation": "La bonne réponse est « tourist » (touriste). Phrase complète : The tourist takes many photos.",
+        "audio": "The tourist takes many photos."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « hôtel » en anglais ?",
+        "hint": "",
+        "options": [
+          "flight",
+          "suitcase",
+          "hotel",
+          "tourist"
+        ],
+        "answer": "hotel",
+        "explanation": "« hôtel » se dit « hotel ». Exemple : Our hotel is near the sea. (Notre hôtel est près de la mer.)",
+        "audio": ""
+      }
+    ]
+  },
+  "B1_U1_M2": {
+    "title": "Adjectifs de Personnalité",
+    "topic": "Adjectifs de Personnalité",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Adjectifs de Personnalité », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "generous",
+        "fr": "généreux",
+        "ipa": "",
+        "example": "She is generous and always shares her lunch.",
+        "example_fr": "Elle est généreuse et partage toujours son déjeuner."
+      },
+      {
+        "en": "shy",
+        "fr": "timide",
+        "ipa": "",
+        "example": "He is shy and rarely speaks in class.",
+        "example_fr": "Il est timide et parle rarement en classe."
+      },
+      {
+        "en": "honest",
+        "fr": "honnête",
+        "ipa": "",
+        "example": "Be honest with me, please.",
+        "example_fr": "Sois honnête avec moi, s'il te plaît."
+      },
+      {
+        "en": "ambitious",
+        "fr": "ambitieux",
+        "ipa": "",
+        "example": "My sister is ambitious and wants to run a company.",
+        "example_fr": "Ma sœur est ambitieuse et veut diriger une entreprise."
+      },
+      {
+        "en": "patient",
+        "fr": "patient",
+        "ipa": "",
+        "example": "Teachers must be patient with beginners.",
+        "example_fr": "Les professeurs doivent être patients avec les débutants."
+      },
+      {
+        "en": "creative",
+        "fr": "créatif",
+        "ipa": "",
+        "example": "He is creative and paints beautiful pictures.",
+        "example_fr": "Il est créatif et peint de beaux tableaux."
+      },
+      {
+        "en": "stubborn",
+        "fr": "têtu",
+        "ipa": "",
+        "example": "My grandfather is stubborn and never changes his mind.",
+        "example_fr": "Mon grand-père est têtu et ne change jamais d'avis."
+      },
+      {
+        "en": "reliable",
+        "fr": "fiable",
+        "ipa": "",
+        "example": "She is reliable: she always arrives on time.",
+        "example_fr": "Elle est fiable : elle arrive toujours à l'heure."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "Be ___ with me, please.",
+        "hint": "Sois honnête avec moi, s'il te plaît.",
+        "options": [
+          "stubborn",
+          "reliable",
+          "honest",
+          "generous"
+        ],
+        "answer": "honest",
+        "explanation": "La bonne réponse est « honest » (honnête). Phrase complète : Be honest with me, please.",
+        "audio": "Be honest with me, please."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « generous » ?",
+        "hint": "",
+        "options": [
+          "timide",
+          "patient",
+          "généreux",
+          "créatif"
+        ],
+        "answer": "généreux",
+        "explanation": "« generous » signifie « généreux ». Exemple : She is generous and always shares her lunch. (Elle est généreuse et partage toujours son déjeuner.)",
+        "audio": "generous"
+      },
+      {
+        "type": "fill_blank",
+        "question": "He is ___ and rarely speaks in class.",
+        "hint": "Il est timide et parle rarement en classe.",
+        "options": [
+          "ambitious",
+          "creative",
+          "generous",
+          "shy"
+        ],
+        "answer": "shy",
+        "explanation": "La bonne réponse est « shy » (timide). Phrase complète : He is shy and rarely speaks in class.",
+        "audio": "He is shy and rarely speaks in class."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « têtu » en anglais ?",
+        "hint": "",
+        "options": [
+          "stubborn",
+          "shy",
+          "generous",
+          "ambitious"
+        ],
+        "answer": "stubborn",
+        "explanation": "« têtu » se dit « stubborn ». Exemple : My grandfather is stubborn and never changes his mind. (Mon grand-père est têtu et ne change jamais d'avis.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "He is ___ and paints beautiful pictures.",
+        "hint": "Il est créatif et peint de beaux tableaux.",
+        "options": [
+          "patient",
+          "stubborn",
+          "creative",
+          "ambitious"
+        ],
+        "answer": "creative",
+        "explanation": "La bonne réponse est « creative » (créatif). Phrase complète : He is creative and paints beautiful pictures.",
+        "audio": "He is creative and paints beautiful pictures."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « reliable » ?",
+        "hint": "",
+        "options": [
+          "ambitieux",
+          "timide",
+          "honnête",
+          "fiable"
+        ],
+        "answer": "fiable",
+        "explanation": "« reliable » signifie « fiable ». Exemple : She is reliable: she always arrives on time. (Elle est fiable : elle arrive toujours à l'heure.)",
+        "audio": "reliable"
+      },
+      {
+        "type": "fill_blank",
+        "question": "My sister is ___ and wants to run a company.",
+        "hint": "Ma sœur est ambitieuse et veut diriger une entreprise.",
+        "options": [
+          "patient",
+          "ambitious",
+          "shy",
+          "generous"
+        ],
+        "answer": "ambitious",
+        "explanation": "La bonne réponse est « ambitious » (ambitieux). Phrase complète : My sister is ambitious and wants to run a company.",
+        "audio": "My sister is ambitious and wants to run a company."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « patient » en anglais ?",
+        "hint": "",
+        "options": [
+          "honest",
+          "ambitious",
+          "patient",
+          "generous"
+        ],
+        "answer": "patient",
+        "explanation": "« patient » se dit « patient ». Exemple : Teachers must be patient with beginners. (Les professeurs doivent être patients avec les débutants.)",
+        "audio": ""
+      }
+    ]
+  },
+  "B1_U2_M2": {
+    "title": "Les Étapes de la Vie",
+    "topic": "Les Étapes de la Vie",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Les Étapes de la Vie », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "childhood",
+        "fr": "enfance",
+        "ipa": "",
+        "example": "I had a happy childhood in a small village.",
+        "example_fr": "J'ai eu une enfance heureuse dans un petit village."
+      },
+      {
+        "en": "teenager",
+        "fr": "adolescent",
+        "ipa": "",
+        "example": "My brother is a teenager and loves music.",
+        "example_fr": "Mon frère est adolescent et adore la musique."
+      },
+      {
+        "en": "graduate",
+        "fr": "obtenir son diplôme",
+        "ipa": "",
+        "example": "She will graduate from university in June.",
+        "example_fr": "Elle obtiendra son diplôme universitaire en juin."
+      },
+      {
+        "en": "get married",
+        "fr": "se marier",
+        "ipa": "",
+        "example": "They plan to get married next spring.",
+        "example_fr": "Ils prévoient de se marier au printemps prochain."
+      },
+      {
+        "en": "retire",
+        "fr": "prendre sa retraite",
+        "ipa": "",
+        "example": "My uncle will retire at sixty-five.",
+        "example_fr": "Mon oncle prendra sa retraite à soixante-cinq ans."
+      },
+      {
+        "en": "grow up",
+        "fr": "grandir",
+        "ipa": "",
+        "example": "Children grow up very fast.",
+        "example_fr": "Les enfants grandissent très vite."
+      },
+      {
+        "en": "move out",
+        "fr": "quitter le domicile familial",
+        "ipa": "",
+        "example": "Many young people move out at twenty.",
+        "example_fr": "Beaucoup de jeunes quittent le domicile familial à vingt ans."
+      },
+      {
+        "en": "have children",
+        "fr": "avoir des enfants",
+        "ipa": "",
+        "example": "They want to have children one day.",
+        "example_fr": "Ils veulent avoir des enfants un jour."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "I had a happy ___ in a small village.",
+        "hint": "J'ai eu une enfance heureuse dans un petit village.",
+        "options": [
+          "have children",
+          "get married",
+          "childhood",
+          "teenager"
+        ],
+        "answer": "childhood",
+        "explanation": "La bonne réponse est « childhood » (enfance). Phrase complète : I had a happy childhood in a small village.",
+        "audio": "I had a happy childhood in a small village."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « graduate » ?",
+        "hint": "",
+        "options": [
+          "avoir des enfants",
+          "obtenir son diplôme",
+          "se marier",
+          "enfance"
+        ],
+        "answer": "obtenir son diplôme",
+        "explanation": "« graduate » signifie « obtenir son diplôme ». Exemple : She will graduate from university in June. (Elle obtiendra son diplôme universitaire en juin.)",
+        "audio": "graduate"
+      },
+      {
+        "type": "fill_blank",
+        "question": "My brother is a ___ and loves music.",
+        "hint": "Mon frère est adolescent et adore la musique.",
+        "options": [
+          "move out",
+          "get married",
+          "teenager",
+          "graduate"
+        ],
+        "answer": "teenager",
+        "explanation": "La bonne réponse est « teenager » (adolescent). Phrase complète : My brother is a teenager and loves music.",
+        "audio": "My brother is a teenager and loves music."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « avoir des enfants » en anglais ?",
+        "hint": "",
+        "options": [
+          "graduate",
+          "childhood",
+          "retire",
+          "have children"
+        ],
+        "answer": "have children",
+        "explanation": "« avoir des enfants » se dit « have children ». Exemple : They want to have children one day. (Ils veulent avoir des enfants un jour.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "My uncle will ___ at sixty-five.",
+        "hint": "Mon oncle prendra sa retraite à soixante-cinq ans.",
+        "options": [
+          "retire",
+          "get married",
+          "have children",
+          "graduate"
+        ],
+        "answer": "retire",
+        "explanation": "La bonne réponse est « retire » (prendre sa retraite). Phrase complète : My uncle will retire at sixty-five.",
+        "audio": "My uncle will retire at sixty-five."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « get married » ?",
+        "hint": "",
+        "options": [
+          "quitter le domicile familial",
+          "obtenir son diplôme",
+          "grandir",
+          "se marier"
+        ],
+        "answer": "se marier",
+        "explanation": "« get married » signifie « se marier ». Exemple : They plan to get married next spring. (Ils prévoient de se marier au printemps prochain.)",
+        "audio": "get married"
+      },
+      {
+        "type": "fill_blank",
+        "question": "Many young people ___ at twenty.",
+        "hint": "Beaucoup de jeunes quittent le domicile familial à vingt ans.",
+        "options": [
+          "have children",
+          "get married",
+          "graduate",
+          "move out"
+        ],
+        "answer": "move out",
+        "explanation": "La bonne réponse est « move out » (quitter le domicile familial). Phrase complète : Many young people move out at twenty.",
+        "audio": "Many young people move out at twenty."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « grandir » en anglais ?",
+        "hint": "",
+        "options": [
+          "graduate",
+          "move out",
+          "retire",
+          "grow up"
+        ],
+        "answer": "grow up",
+        "explanation": "« grandir » se dit « grow up ». Exemple : Children grow up very fast. (Les enfants grandissent très vite.)",
+        "audio": ""
+      }
+    ]
+  },
+  "B1_U3_M2": {
+    "title": "Le Vocabulaire du Travail",
+    "topic": "Le Vocabulaire du Travail",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Le Vocabulaire du Travail », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "salary",
+        "fr": "salaire",
+        "ipa": "",
+        "example": "Her salary increases every year.",
+        "example_fr": "Son salaire augmente chaque année."
+      },
+      {
+        "en": "colleague",
+        "fr": "collègue",
+        "ipa": "",
+        "example": "My colleague helps me with the report.",
+        "example_fr": "Mon collègue m'aide avec le rapport."
+      },
+      {
+        "en": "deadline",
+        "fr": "date limite",
+        "ipa": "",
+        "example": "The deadline for the project is Friday.",
+        "example_fr": "La date limite du projet est vendredi."
+      },
+      {
+        "en": "interview",
+        "fr": "entretien",
+        "ipa": "",
+        "example": "I have a job interview tomorrow morning.",
+        "example_fr": "J'ai un entretien d'embauche demain matin."
+      },
+      {
+        "en": "promotion",
+        "fr": "promotion",
+        "ipa": "",
+        "example": "He worked hard and got a promotion.",
+        "example_fr": "Il a travaillé dur et a obtenu une promotion."
+      },
+      {
+        "en": "meeting",
+        "fr": "réunion",
+        "ipa": "",
+        "example": "The meeting starts at nine o'clock.",
+        "example_fr": "La réunion commence à neuf heures."
+      },
+      {
+        "en": "employer",
+        "fr": "employeur",
+        "ipa": "",
+        "example": "My employer offers free training.",
+        "example_fr": "Mon employeur offre des formations gratuites."
+      },
+      {
+        "en": "career",
+        "fr": "carrière",
+        "ipa": "",
+        "example": "She wants a successful career in medicine.",
+        "example_fr": "Elle veut une carrière réussie en médecine."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "My ___ offers free training.",
+        "hint": "Mon employeur offre des formations gratuites.",
+        "options": [
+          "employer",
+          "promotion",
+          "interview",
+          "deadline"
+        ],
+        "answer": "employer",
+        "explanation": "La bonne réponse est « employer » (employeur). Phrase complète : My employer offers free training.",
+        "audio": "My employer offers free training."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « salary » ?",
+        "hint": "",
+        "options": [
+          "employeur",
+          "promotion",
+          "salaire",
+          "date limite"
+        ],
+        "answer": "salaire",
+        "explanation": "« salary » signifie « salaire ». Exemple : Her salary increases every year. (Son salaire augmente chaque année.)",
+        "audio": "salary"
+      },
+      {
+        "type": "fill_blank",
+        "question": "My ___ helps me with the report.",
+        "hint": "Mon collègue m'aide avec le rapport.",
+        "options": [
+          "employer",
+          "deadline",
+          "colleague",
+          "promotion"
+        ],
+        "answer": "colleague",
+        "explanation": "La bonne réponse est « colleague » (collègue). Phrase complète : My colleague helps me with the report.",
+        "audio": "My colleague helps me with the report."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « carrière » en anglais ?",
+        "hint": "",
+        "options": [
+          "meeting",
+          "promotion",
+          "colleague",
+          "career"
+        ],
+        "answer": "career",
+        "explanation": "« carrière » se dit « career ». Exemple : She wants a successful career in medicine. (Elle veut une carrière réussie en médecine.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "The ___ starts at nine o'clock.",
+        "hint": "La réunion commence à neuf heures.",
+        "options": [
+          "career",
+          "meeting",
+          "employer",
+          "deadline"
+        ],
+        "answer": "meeting",
+        "explanation": "La bonne réponse est « meeting » (réunion). Phrase complète : The meeting starts at nine o'clock.",
+        "audio": "The meeting starts at nine o'clock."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « interview » ?",
+        "hint": "",
+        "options": [
+          "salaire",
+          "réunion",
+          "entretien",
+          "collègue"
+        ],
+        "answer": "entretien",
+        "explanation": "« interview » signifie « entretien ». Exemple : I have a job interview tomorrow morning. (J'ai un entretien d'embauche demain matin.)",
+        "audio": "interview"
+      },
+      {
+        "type": "fill_blank",
+        "question": "The ___ for the project is Friday.",
+        "hint": "La date limite du projet est vendredi.",
+        "options": [
+          "deadline",
+          "interview",
+          "career",
+          "promotion"
+        ],
+        "answer": "deadline",
+        "explanation": "La bonne réponse est « deadline » (date limite). Phrase complète : The deadline for the project is Friday.",
+        "audio": "The deadline for the project is Friday."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « promotion » en anglais ?",
+        "hint": "",
+        "options": [
+          "career",
+          "salary",
+          "promotion",
+          "interview"
+        ],
+        "answer": "promotion",
+        "explanation": "« promotion » se dit « promotion ». Exemple : He worked hard and got a promotion. (Il a travaillé dur et a obtenu une promotion.)",
+        "audio": ""
+      }
+    ]
+  },
+  "B2_U1_M2": {
+    "title": "L'Environnement",
+    "topic": "L'Environnement",
+    "introduction": "Découvre 8 mots et expressions sur le thème « L'Environnement », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "pollution",
+        "fr": "pollution",
+        "ipa": "",
+        "example": "Air pollution is a serious problem in big cities.",
+        "example_fr": "La pollution de l'air est un grave problème dans les grandes villes."
+      },
+      {
+        "en": "climate change",
+        "fr": "changement climatique",
+        "ipa": "",
+        "example": "Scientists warn that climate change is accelerating.",
+        "example_fr": "Les scientifiques avertissent que le changement climatique s'accélère."
+      },
+      {
+        "en": "renewable energy",
+        "fr": "énergie renouvelable",
+        "ipa": "",
+        "example": "Solar panels produce renewable energy.",
+        "example_fr": "Les panneaux solaires produisent de l'énergie renouvelable."
+      },
+      {
+        "en": "recycling",
+        "fr": "recyclage",
+        "ipa": "",
+        "example": "Recycling helps to reduce waste.",
+        "example_fr": "Le recyclage aide à réduire les déchets."
+      },
+      {
+        "en": "deforestation",
+        "fr": "déforestation",
+        "ipa": "",
+        "example": "Deforestation destroys the habitat of many animals.",
+        "example_fr": "La déforestation détruit l'habitat de nombreux animaux."
+      },
+      {
+        "en": "drought",
+        "fr": "sécheresse",
+        "ipa": "",
+        "example": "The long drought ruined the harvest.",
+        "example_fr": "La longue sécheresse a ruiné la récolte."
+      },
+      {
+        "en": "wildlife",
+        "fr": "faune",
+        "ipa": "",
+        "example": "The park protects local wildlife.",
+        "example_fr": "Le parc protège la faune locale."
+      },
+      {
+        "en": "sustainable",
+        "fr": "durable",
+        "ipa": "",
+        "example": "We need a more sustainable way of living.",
+        "example_fr": "Nous avons besoin d'un mode de vie plus durable."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "Scientists warn that ___ is accelerating.",
+        "hint": "Les scientifiques avertissent que le changement climatique s'accélère.",
+        "options": [
+          "renewable energy",
+          "climate change",
+          "drought",
+          "sustainable"
+        ],
+        "answer": "climate change",
+        "explanation": "La bonne réponse est « climate change » (changement climatique). Phrase complète : Scientists warn that climate change is accelerating.",
+        "audio": "Scientists warn that climate change is accelerating."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « recycling » ?",
+        "hint": "",
+        "options": [
+          "déforestation",
+          "recyclage",
+          "changement climatique",
+          "pollution"
+        ],
+        "answer": "recyclage",
+        "explanation": "« recycling » signifie « recyclage ». Exemple : Recycling helps to reduce waste. (Le recyclage aide à réduire les déchets.)",
+        "audio": "recycling"
+      },
+      {
+        "type": "fill_blank",
+        "question": "The long ___ ruined the harvest.",
+        "hint": "La longue sécheresse a ruiné la récolte.",
+        "options": [
+          "renewable energy",
+          "wildlife",
+          "drought",
+          "recycling"
+        ],
+        "answer": "drought",
+        "explanation": "La bonne réponse est « drought » (sécheresse). Phrase complète : The long drought ruined the harvest.",
+        "audio": "The long drought ruined the harvest."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « énergie renouvelable » en anglais ?",
+        "hint": "",
+        "options": [
+          "renewable energy",
+          "recycling",
+          "sustainable",
+          "pollution"
+        ],
+        "answer": "renewable energy",
+        "explanation": "« énergie renouvelable » se dit « renewable energy ». Exemple : Solar panels produce renewable energy. (Les panneaux solaires produisent de l'énergie renouvelable.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "___ destroys the habitat of many animals.",
+        "hint": "La déforestation détruit l'habitat de nombreux animaux.",
+        "options": [
+          "wildlife",
+          "pollution",
+          "deforestation",
+          "recycling"
+        ],
+        "answer": "deforestation",
+        "explanation": "La bonne réponse est « deforestation » (déforestation). Phrase complète : Deforestation destroys the habitat of many animals.",
+        "audio": "Deforestation destroys the habitat of many animals."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « wildlife » ?",
+        "hint": "",
+        "options": [
+          "sécheresse",
+          "faune",
+          "recyclage",
+          "durable"
+        ],
+        "answer": "faune",
+        "explanation": "« wildlife » signifie « faune ». Exemple : The park protects local wildlife. (Le parc protège la faune locale.)",
+        "audio": "wildlife"
+      },
+      {
+        "type": "fill_blank",
+        "question": "We need a more ___ way of living.",
+        "hint": "Nous avons besoin d'un mode de vie plus durable.",
+        "options": [
+          "deforestation",
+          "drought",
+          "wildlife",
+          "sustainable"
+        ],
+        "answer": "sustainable",
+        "explanation": "La bonne réponse est « sustainable » (durable). Phrase complète : We need a more sustainable way of living.",
+        "audio": "We need a more sustainable way of living."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « pollution » en anglais ?",
+        "hint": "",
+        "options": [
+          "recycling",
+          "renewable energy",
+          "deforestation",
+          "pollution"
+        ],
+        "answer": "pollution",
+        "explanation": "« pollution » se dit « pollution ». Exemple : Air pollution is a serious problem in big cities. (La pollution de l'air est un grave problème dans les grandes villes.)",
+        "audio": ""
+      }
+    ]
+  },
+  "B2_U2_M2": {
+    "title": "Les Médias",
+    "topic": "Les Médias",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Les Médias », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "headline",
+        "fr": "gros titre",
+        "ipa": "",
+        "example": "The headline caught my attention immediately.",
+        "example_fr": "Le gros titre a immédiatement attiré mon attention."
+      },
+      {
+        "en": "journalist",
+        "fr": "journaliste",
+        "ipa": "",
+        "example": "The journalist interviewed the minister.",
+        "example_fr": "Le journaliste a interviewé le ministre."
+      },
+      {
+        "en": "broadcast",
+        "fr": "diffuser",
+        "ipa": "",
+        "example": "The match will be broadcast live.",
+        "example_fr": "Le match sera diffusé en direct."
+      },
+      {
+        "en": "subscribe",
+        "fr": "s'abonner",
+        "ipa": "",
+        "example": "Subscribe to our channel for more videos.",
+        "example_fr": "Abonne-toi à notre chaîne pour plus de vidéos."
+      },
+      {
+        "en": "fake news",
+        "fr": "fausses informations",
+        "ipa": "",
+        "example": "Fake news spreads quickly on social media.",
+        "example_fr": "Les fausses informations se propagent vite sur les réseaux sociaux."
+      },
+      {
+        "en": "algorithm",
+        "fr": "algorithme",
+        "ipa": "",
+        "example": "The algorithm recommends videos based on your habits.",
+        "example_fr": "L'algorithme recommande des vidéos selon vos habitudes."
+      },
+      {
+        "en": "viral",
+        "fr": "viral",
+        "ipa": "",
+        "example": "The video went viral overnight.",
+        "example_fr": "La vidéo est devenue virale en une nuit."
+      },
+      {
+        "en": "censorship",
+        "fr": "censure",
+        "ipa": "",
+        "example": "Censorship limits freedom of expression.",
+        "example_fr": "La censure limite la liberté d'expression."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "The ___ caught my attention immediately.",
+        "hint": "Le gros titre a immédiatement attiré mon attention.",
+        "options": [
+          "viral",
+          "algorithm",
+          "journalist",
+          "headline"
+        ],
+        "answer": "headline",
+        "explanation": "La bonne réponse est « headline » (gros titre). Phrase complète : The headline caught my attention immediately.",
+        "audio": "The headline caught my attention immediately."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « viral » ?",
+        "hint": "",
+        "options": [
+          "censure",
+          "viral",
+          "journaliste",
+          "diffuser"
+        ],
+        "answer": "viral",
+        "explanation": "« viral » signifie « viral ». Exemple : The video went viral overnight. (La vidéo est devenue virale en une nuit.)",
+        "audio": "viral"
+      },
+      {
+        "type": "fill_blank",
+        "question": "The match will be ___ live.",
+        "hint": "Le match sera diffusé en direct.",
+        "options": [
+          "fake news",
+          "broadcast",
+          "journalist",
+          "viral"
+        ],
+        "answer": "broadcast",
+        "explanation": "La bonne réponse est « broadcast » (diffuser). Phrase complète : The match will be broadcast live.",
+        "audio": "The match will be broadcast live."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « censure » en anglais ?",
+        "hint": "",
+        "options": [
+          "subscribe",
+          "fake news",
+          "broadcast",
+          "censorship"
+        ],
+        "answer": "censorship",
+        "explanation": "« censure » se dit « censorship ». Exemple : Censorship limits freedom of expression. (La censure limite la liberté d'expression.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "___ spreads quickly on social media.",
+        "hint": "Les fausses informations se propagent vite sur les réseaux sociaux.",
+        "options": [
+          "algorithm",
+          "headline",
+          "fake news",
+          "censorship"
+        ],
+        "answer": "fake news",
+        "explanation": "La bonne réponse est « fake news » (fausses informations). Phrase complète : Fake news spreads quickly on social media.",
+        "audio": "Fake news spreads quickly on social media."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « algorithm » ?",
+        "hint": "",
+        "options": [
+          "s'abonner",
+          "gros titre",
+          "algorithme",
+          "journaliste"
+        ],
+        "answer": "algorithme",
+        "explanation": "« algorithm » signifie « algorithme ». Exemple : The algorithm recommends videos based on your habits. (L'algorithme recommande des vidéos selon vos habitudes.)",
+        "audio": "algorithm"
+      },
+      {
+        "type": "fill_blank",
+        "question": "___ to our channel for more videos.",
+        "hint": "Abonne-toi à notre chaîne pour plus de vidéos.",
+        "options": [
+          "journalist",
+          "algorithm",
+          "subscribe",
+          "censorship"
+        ],
+        "answer": "subscribe",
+        "explanation": "La bonne réponse est « subscribe » (s'abonner). Phrase complète : Subscribe to our channel for more videos.",
+        "audio": "Subscribe to our channel for more videos."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « journaliste » en anglais ?",
+        "hint": "",
+        "options": [
+          "headline",
+          "algorithm",
+          "journalist",
+          "censorship"
+        ],
+        "answer": "journalist",
+        "explanation": "« journaliste » se dit « journalist ». Exemple : The journalist interviewed the minister. (Le journaliste a interviewé le ministre.)",
+        "audio": ""
+      }
+    ]
+  },
+  "B2_U3_M2": {
+    "title": "Le Vocabulaire des Arts",
+    "topic": "Le Vocabulaire des Arts",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Le Vocabulaire des Arts », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "exhibition",
+        "fr": "exposition",
+        "ipa": "",
+        "example": "The exhibition shows paintings from the nineteenth century.",
+        "example_fr": "L'exposition présente des peintures du dix-neuvième siècle."
+      },
+      {
+        "en": "masterpiece",
+        "fr": "chef-d'œuvre",
+        "ipa": "",
+        "example": "Many people consider this film a masterpiece.",
+        "example_fr": "Beaucoup de gens considèrent ce film comme un chef-d'œuvre."
+      },
+      {
+        "en": "sculpture",
+        "fr": "sculpture",
+        "ipa": "",
+        "example": "The sculpture in the park is made of bronze.",
+        "example_fr": "La sculpture du parc est en bronze."
+      },
+      {
+        "en": "audience",
+        "fr": "public",
+        "ipa": "",
+        "example": "The audience applauded for five minutes.",
+        "example_fr": "Le public a applaudi pendant cinq minutes."
+      },
+      {
+        "en": "rehearsal",
+        "fr": "répétition",
+        "ipa": "",
+        "example": "The actors have a rehearsal every evening.",
+        "example_fr": "Les acteurs ont une répétition chaque soir."
+      },
+      {
+        "en": "critic",
+        "fr": "critique (personne)",
+        "ipa": "",
+        "example": "The critic wrote a harsh review of the play.",
+        "example_fr": "Le critique a écrit une critique sévère de la pièce."
+      },
+      {
+        "en": "gallery",
+        "fr": "galerie",
+        "ipa": "",
+        "example": "She sells her paintings in a small gallery.",
+        "example_fr": "Elle vend ses tableaux dans une petite galerie."
+      },
+      {
+        "en": "performance",
+        "fr": "prestation",
+        "ipa": "",
+        "example": "Her performance in the lead role was outstanding.",
+        "example_fr": "Sa prestation dans le rôle principal était remarquable."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "Her ___ in the lead role was outstanding.",
+        "hint": "Sa prestation dans le rôle principal était remarquable.",
+        "options": [
+          "gallery",
+          "performance",
+          "audience",
+          "masterpiece"
+        ],
+        "answer": "performance",
+        "explanation": "La bonne réponse est « performance » (prestation). Phrase complète : Her performance in the lead role was outstanding.",
+        "audio": "Her performance in the lead role was outstanding."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « critic » ?",
+        "hint": "",
+        "options": [
+          "répétition",
+          "prestation",
+          "critique (personne)",
+          "galerie"
+        ],
+        "answer": "critique (personne)",
+        "explanation": "« critic » signifie « critique (personne) ». Exemple : The critic wrote a harsh review of the play. (Le critique a écrit une critique sévère de la pièce.)",
+        "audio": "critic"
+      },
+      {
+        "type": "fill_blank",
+        "question": "The ___ shows paintings from the nineteenth century.",
+        "hint": "L'exposition présente des peintures du dix-neuvième siècle.",
+        "options": [
+          "masterpiece",
+          "exhibition",
+          "critic",
+          "performance"
+        ],
+        "answer": "exhibition",
+        "explanation": "La bonne réponse est « exhibition » (exposition). Phrase complète : The exhibition shows paintings from the nineteenth century.",
+        "audio": "The exhibition shows paintings from the nineteenth century."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « chef-d'œuvre » en anglais ?",
+        "hint": "",
+        "options": [
+          "gallery",
+          "masterpiece",
+          "audience",
+          "exhibition"
+        ],
+        "answer": "masterpiece",
+        "explanation": "« chef-d'œuvre » se dit « masterpiece ». Exemple : Many people consider this film a masterpiece. (Beaucoup de gens considèrent ce film comme un chef-d'œuvre.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "The ___ in the park is made of bronze.",
+        "hint": "La sculpture du parc est en bronze.",
+        "options": [
+          "sculpture",
+          "gallery",
+          "rehearsal",
+          "critic"
+        ],
+        "answer": "sculpture",
+        "explanation": "La bonne réponse est « sculpture » (sculpture). Phrase complète : The sculpture in the park is made of bronze.",
+        "audio": "The sculpture in the park is made of bronze."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « audience » ?",
+        "hint": "",
+        "options": [
+          "chef-d'œuvre",
+          "sculpture",
+          "public",
+          "exposition"
+        ],
+        "answer": "public",
+        "explanation": "« audience » signifie « public ». Exemple : The audience applauded for five minutes. (Le public a applaudi pendant cinq minutes.)",
+        "audio": "audience"
+      },
+      {
+        "type": "fill_blank",
+        "question": "She sells her paintings in a small ___.",
+        "hint": "Elle vend ses tableaux dans une petite galerie.",
+        "options": [
+          "performance",
+          "gallery",
+          "critic",
+          "exhibition"
+        ],
+        "answer": "gallery",
+        "explanation": "La bonne réponse est « gallery » (galerie). Phrase complète : She sells her paintings in a small gallery.",
+        "audio": "She sells her paintings in a small gallery."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « répétition » en anglais ?",
+        "hint": "",
+        "options": [
+          "rehearsal",
+          "audience",
+          "performance",
+          "sculpture"
+        ],
+        "answer": "rehearsal",
+        "explanation": "« répétition » se dit « rehearsal ». Exemple : The actors have a rehearsal every evening. (Les acteurs ont une répétition chaque soir.)",
+        "audio": ""
+      }
+    ]
+  },
+  "C1_U1_M2": {
+    "title": "Le Monde du Travail",
+    "topic": "Le Monde du Travail",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Le Monde du Travail », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "delegate",
+        "fr": "déléguer",
+        "ipa": "",
+        "example": "A good manager knows how to delegate tasks.",
+        "example_fr": "Un bon manager sait déléguer des tâches."
+      },
+      {
+        "en": "stakeholder",
+        "fr": "partie prenante",
+        "ipa": "",
+        "example": "We must inform every stakeholder about the changes.",
+        "example_fr": "Nous devons informer chaque partie prenante des changements."
+      },
+      {
+        "en": "streamline",
+        "fr": "rationaliser",
+        "ipa": "",
+        "example": "We need to streamline our procedures.",
+        "example_fr": "Nous devons rationaliser nos procédures."
+      },
+      {
+        "en": "workload",
+        "fr": "charge de travail",
+        "ipa": "",
+        "example": "Her workload has doubled since March.",
+        "example_fr": "Sa charge de travail a doublé depuis mars."
+      },
+      {
+        "en": "outsource",
+        "fr": "externaliser",
+        "ipa": "",
+        "example": "The company decided to outsource its customer service.",
+        "example_fr": "L'entreprise a décidé d'externaliser son service client."
+      },
+      {
+        "en": "lay off",
+        "fr": "licencier",
+        "ipa": "",
+        "example": "The factory had to lay off fifty workers.",
+        "example_fr": "L'usine a dû licencier cinquante ouvriers."
+      },
+      {
+        "en": "bottleneck",
+        "fr": "goulot d'étranglement",
+        "ipa": "",
+        "example": "The approval process is a bottleneck.",
+        "example_fr": "Le processus d'approbation est un goulot d'étranglement."
+      },
+      {
+        "en": "negotiate",
+        "fr": "négocier",
+        "ipa": "",
+        "example": "Unions negotiate better conditions for workers.",
+        "example_fr": "Les syndicats négocient de meilleures conditions pour les salariés."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "A good manager knows how to ___ tasks.",
+        "hint": "Un bon manager sait déléguer des tâches.",
+        "options": [
+          "bottleneck",
+          "workload",
+          "stakeholder",
+          "delegate"
+        ],
+        "answer": "delegate",
+        "explanation": "La bonne réponse est « delegate » (déléguer). Phrase complète : A good manager knows how to delegate tasks.",
+        "audio": "A good manager knows how to delegate tasks."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « streamline » ?",
+        "hint": "",
+        "options": [
+          "goulot d'étranglement",
+          "charge de travail",
+          "rationaliser",
+          "négocier"
+        ],
+        "answer": "rationaliser",
+        "explanation": "« streamline » signifie « rationaliser ». Exemple : We need to streamline our procedures. (Nous devons rationaliser nos procédures.)",
+        "audio": "streamline"
+      },
+      {
+        "type": "fill_blank",
+        "question": "The company decided to ___ its customer service.",
+        "hint": "L'entreprise a décidé d'externaliser son service client.",
+        "options": [
+          "stakeholder",
+          "outsource",
+          "bottleneck",
+          "lay off"
+        ],
+        "answer": "outsource",
+        "explanation": "La bonne réponse est « outsource » (externaliser). Phrase complète : The company decided to outsource its customer service.",
+        "audio": "The company decided to outsource its customer service."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « charge de travail » en anglais ?",
+        "hint": "",
+        "options": [
+          "bottleneck",
+          "negotiate",
+          "workload",
+          "lay off"
+        ],
+        "answer": "workload",
+        "explanation": "« charge de travail » se dit « workload ». Exemple : Her workload has doubled since March. (Sa charge de travail a doublé depuis mars.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "We must inform every ___ about the changes.",
+        "hint": "Nous devons informer chaque partie prenante des changements.",
+        "options": [
+          "negotiate",
+          "outsource",
+          "bottleneck",
+          "stakeholder"
+        ],
+        "answer": "stakeholder",
+        "explanation": "La bonne réponse est « stakeholder » (partie prenante). Phrase complète : We must inform every stakeholder about the changes.",
+        "audio": "We must inform every stakeholder about the changes."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « negotiate » ?",
+        "hint": "",
+        "options": [
+          "externaliser",
+          "rationaliser",
+          "partie prenante",
+          "négocier"
+        ],
+        "answer": "négocier",
+        "explanation": "« negotiate » signifie « négocier ». Exemple : Unions negotiate better conditions for workers. (Les syndicats négocient de meilleures conditions pour les salariés.)",
+        "audio": "negotiate"
+      },
+      {
+        "type": "fill_blank",
+        "question": "The approval process is a ___.",
+        "hint": "Le processus d'approbation est un goulot d'étranglement.",
+        "options": [
+          "bottleneck",
+          "delegate",
+          "stakeholder",
+          "streamline"
+        ],
+        "answer": "bottleneck",
+        "explanation": "La bonne réponse est « bottleneck » (goulot d'étranglement). Phrase complète : The approval process is a bottleneck.",
+        "audio": "The approval process is a bottleneck."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « licencier » en anglais ?",
+        "hint": "",
+        "options": [
+          "negotiate",
+          "lay off",
+          "streamline",
+          "stakeholder"
+        ],
+        "answer": "lay off",
+        "explanation": "« licencier » se dit « lay off ». Exemple : The factory had to lay off fifty workers. (L'usine a dû licencier cinquante ouvriers.)",
+        "audio": ""
+      }
+    ]
+  },
+  "C1_U2_M2": {
+    "title": "Les Sentiments",
+    "topic": "Les Sentiments",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Les Sentiments », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "bittersweet",
+        "fr": "doux-amer",
+        "ipa": "",
+        "example": "Graduating felt bittersweet because we had to say goodbye.",
+        "example_fr": "Recevoir son diplôme avait un goût doux-amer car il fallait se dire adieu."
+      },
+      {
+        "en": "resentment",
+        "fr": "rancœur",
+        "ipa": "",
+        "example": "He felt deep resentment towards his former boss.",
+        "example_fr": "Il ressentait une profonde rancœur envers son ancien patron."
+      },
+      {
+        "en": "overwhelmed",
+        "fr": "submergé",
+        "ipa": "",
+        "example": "She felt overwhelmed by the amount of work.",
+        "example_fr": "Elle se sentait submergée par la quantité de travail."
+      },
+      {
+        "en": "relieved",
+        "fr": "soulagé",
+        "ipa": "",
+        "example": "I was so relieved when I heard the good news.",
+        "example_fr": "J'étais tellement soulagé quand j'ai appris la bonne nouvelle."
+      },
+      {
+        "en": "envious",
+        "fr": "envieux",
+        "ipa": "",
+        "example": "He was envious of his friend's success.",
+        "example_fr": "Il était envieux du succès de son ami."
+      },
+      {
+        "en": "apprehensive",
+        "fr": "inquiet",
+        "ipa": "",
+        "example": "They were apprehensive about the results.",
+        "example_fr": "Ils étaient inquiets à propos des résultats."
+      },
+      {
+        "en": "nostalgic",
+        "fr": "nostalgique",
+        "ipa": "",
+        "example": "Old photographs make me nostalgic.",
+        "example_fr": "Les vieilles photos me rendent nostalgique."
+      },
+      {
+        "en": "remorse",
+        "fr": "remords",
+        "ipa": "",
+        "example": "The thief showed no remorse for his actions.",
+        "example_fr": "Le voleur n'a montré aucun remords pour ses actes."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "Graduating felt ___ because we had to say goodbye.",
+        "hint": "Recevoir son diplôme avait un goût doux-amer car il fallait se dire adieu.",
+        "options": [
+          "resentment",
+          "nostalgic",
+          "apprehensive",
+          "bittersweet"
+        ],
+        "answer": "bittersweet",
+        "explanation": "La bonne réponse est « bittersweet » (doux-amer). Phrase complète : Graduating felt bittersweet because we had to say goodbye.",
+        "audio": "Graduating felt bittersweet because we had to say goodbye."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « resentment » ?",
+        "hint": "",
+        "options": [
+          "nostalgique",
+          "soulagé",
+          "remords",
+          "rancœur"
+        ],
+        "answer": "rancœur",
+        "explanation": "« resentment » signifie « rancœur ». Exemple : He felt deep resentment towards his former boss. (Il ressentait une profonde rancœur envers son ancien patron.)",
+        "audio": "resentment"
+      },
+      {
+        "type": "fill_blank",
+        "question": "She felt ___ by the amount of work.",
+        "hint": "Elle se sentait submergée par la quantité de travail.",
+        "options": [
+          "bittersweet",
+          "overwhelmed",
+          "apprehensive",
+          "relieved"
+        ],
+        "answer": "overwhelmed",
+        "explanation": "La bonne réponse est « overwhelmed » (submergé). Phrase complète : She felt overwhelmed by the amount of work.",
+        "audio": "She felt overwhelmed by the amount of work."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « envieux » en anglais ?",
+        "hint": "",
+        "options": [
+          "nostalgic",
+          "overwhelmed",
+          "resentment",
+          "envious"
+        ],
+        "answer": "envious",
+        "explanation": "« envieux » se dit « envious ». Exemple : He was envious of his friend's success. (Il était envieux du succès de son ami.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "Old photographs make me ___.",
+        "hint": "Les vieilles photos me rendent nostalgique.",
+        "options": [
+          "overwhelmed",
+          "bittersweet",
+          "nostalgic",
+          "envious"
+        ],
+        "answer": "nostalgic",
+        "explanation": "La bonne réponse est « nostalgic » (nostalgique). Phrase complète : Old photographs make me nostalgic.",
+        "audio": "Old photographs make me nostalgic."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « remorse » ?",
+        "hint": "",
+        "options": [
+          "inquiet",
+          "submergé",
+          "remords",
+          "doux-amer"
+        ],
+        "answer": "remords",
+        "explanation": "« remorse » signifie « remords ». Exemple : The thief showed no remorse for his actions. (Le voleur n'a montré aucun remords pour ses actes.)",
+        "audio": "remorse"
+      },
+      {
+        "type": "fill_blank",
+        "question": "I was so ___ when I heard the good news.",
+        "hint": "J'étais tellement soulagé quand j'ai appris la bonne nouvelle.",
+        "options": [
+          "envious",
+          "bittersweet",
+          "nostalgic",
+          "relieved"
+        ],
+        "answer": "relieved",
+        "explanation": "La bonne réponse est « relieved » (soulagé). Phrase complète : I was so relieved when I heard the good news.",
+        "audio": "I was so relieved when I heard the good news."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « inquiet » en anglais ?",
+        "hint": "",
+        "options": [
+          "bittersweet",
+          "envious",
+          "relieved",
+          "apprehensive"
+        ],
+        "answer": "apprehensive",
+        "explanation": "« inquiet » se dit « apprehensive ». Exemple : They were apprehensive about the results. (Ils étaient inquiets à propos des résultats.)",
+        "audio": ""
+      }
+    ]
+  },
+  "C1_U3_M2": {
+    "title": "Vocabulaire du Débat",
+    "topic": "Vocabulaire du Débat",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Vocabulaire du Débat », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "claim",
+        "fr": "affirmer",
+        "ipa": "",
+        "example": "Critics claim that the policy will increase unemployment.",
+        "example_fr": "Les critiques affirment que cette politique augmentera le chômage."
+      },
+      {
+        "en": "counterargument",
+        "fr": "contre-argument",
+        "ipa": "",
+        "example": "She presented a strong counterargument to his proposal.",
+        "example_fr": "Elle a présenté un solide contre-argument à sa proposition."
+      },
+      {
+        "en": "persuade",
+        "fr": "persuader",
+        "ipa": "",
+        "example": "He tried to persuade the committee to change its decision.",
+        "example_fr": "Il a essayé de persuader le comité de changer sa décision."
+      },
+      {
+        "en": "rebuttal",
+        "fr": "réfutation",
+        "ipa": "",
+        "example": "The lawyer's rebuttal was brief but convincing.",
+        "example_fr": "La réfutation de l'avocat était brève mais convaincante."
+      },
+      {
+        "en": "bias",
+        "fr": "parti pris",
+        "ipa": "",
+        "example": "The report shows a clear bias against small companies.",
+        "example_fr": "Le rapport montre un net parti pris contre les petites entreprises."
+      },
+      {
+        "en": "evidence",
+        "fr": "preuve",
+        "ipa": "",
+        "example": "There is no evidence to support this theory.",
+        "example_fr": "Il n'y a aucune preuve pour soutenir cette théorie."
+      },
+      {
+        "en": "concede",
+        "fr": "concéder",
+        "ipa": "",
+        "example": "I must concede that you have a valid point.",
+        "example_fr": "Je dois concéder que tu as raison sur ce point."
+      },
+      {
+        "en": "controversial",
+        "fr": "controversé",
+        "ipa": "",
+        "example": "It is a highly controversial law.",
+        "example_fr": "C'est une loi très controversée."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "Critics ___ that the policy will increase unemployment.",
+        "hint": "Les critiques affirment que cette politique augmentera le chômage.",
+        "options": [
+          "claim",
+          "bias",
+          "concede",
+          "controversial"
+        ],
+        "answer": "claim",
+        "explanation": "La bonne réponse est « claim » (affirmer). Phrase complète : Critics claim that the policy will increase unemployment.",
+        "audio": "Critics claim that the policy will increase unemployment."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « evidence » ?",
+        "hint": "",
+        "options": [
+          "persuader",
+          "parti pris",
+          "controversé",
+          "preuve"
+        ],
+        "answer": "preuve",
+        "explanation": "« evidence » signifie « preuve ». Exemple : There is no evidence to support this theory. (Il n'y a aucune preuve pour soutenir cette théorie.)",
+        "audio": "evidence"
+      },
+      {
+        "type": "fill_blank",
+        "question": "It is a highly ___ law.",
+        "hint": "C'est une loi très controversée.",
+        "options": [
+          "counterargument",
+          "claim",
+          "evidence",
+          "controversial"
+        ],
+        "answer": "controversial",
+        "explanation": "La bonne réponse est « controversial » (controversé). Phrase complète : It is a highly controversial law.",
+        "audio": "It is a highly controversial law."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « persuader » en anglais ?",
+        "hint": "",
+        "options": [
+          "bias",
+          "persuade",
+          "concede",
+          "evidence"
+        ],
+        "answer": "persuade",
+        "explanation": "« persuader » se dit « persuade ». Exemple : He tried to persuade the committee to change its decision. (Il a essayé de persuader le comité de changer sa décision.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "The lawyer's ___ was brief but convincing.",
+        "hint": "La réfutation de l'avocat était brève mais convaincante.",
+        "options": [
+          "rebuttal",
+          "evidence",
+          "concede",
+          "persuade"
+        ],
+        "answer": "rebuttal",
+        "explanation": "La bonne réponse est « rebuttal » (réfutation). Phrase complète : The lawyer's rebuttal was brief but convincing.",
+        "audio": "The lawyer's rebuttal was brief but convincing."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « counterargument » ?",
+        "hint": "",
+        "options": [
+          "contre-argument",
+          "parti pris",
+          "persuader",
+          "affirmer"
+        ],
+        "answer": "contre-argument",
+        "explanation": "« counterargument » signifie « contre-argument ». Exemple : She presented a strong counterargument to his proposal. (Elle a présenté un solide contre-argument à sa proposition.)",
+        "audio": "counterargument"
+      },
+      {
+        "type": "fill_blank",
+        "question": "The report shows a clear ___ against small companies.",
+        "hint": "Le rapport montre un net parti pris contre les petites entreprises.",
+        "options": [
+          "rebuttal",
+          "claim",
+          "bias",
+          "controversial"
+        ],
+        "answer": "bias",
+        "explanation": "La bonne réponse est « bias » (parti pris). Phrase complète : The report shows a clear bias against small companies.",
+        "audio": "The report shows a clear bias against small companies."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « concéder » en anglais ?",
+        "hint": "",
+        "options": [
+          "concede",
+          "rebuttal",
+          "bias",
+          "evidence"
+        ],
+        "answer": "concede",
+        "explanation": "« concéder » se dit « concede ». Exemple : I must concede that you have a valid point. (Je dois concéder que tu as raison sur ce point.)",
+        "audio": ""
+      }
+    ]
+  },
+  "C2_U1_M2": {
+    "title": "Idiomes et Collocations Avancées",
+    "topic": "Idiomes et Collocations Avancées",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Idiomes et Collocations Avancées », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "break the ice",
+        "fr": "briser la glace",
+        "ipa": "",
+        "example": "He told a joke to break the ice.",
+        "example_fr": "Il a raconté une blague pour briser la glace."
+      },
+      {
+        "en": "a blessing in disguise",
+        "fr": "un mal pour un bien",
+        "ipa": "",
+        "example": "Losing that job was a blessing in disguise.",
+        "example_fr": "Perdre ce travail a été un mal pour un bien."
+      },
+      {
+        "en": "bite the bullet",
+        "fr": "serrer les dents et s'y résoudre",
+        "ipa": "",
+        "example": "I decided to bite the bullet and ask for a loan.",
+        "example_fr": "J'ai décidé de serrer les dents et de demander un prêt."
+      },
+      {
+        "en": "once in a blue moon",
+        "fr": "tous les trente-six du mois",
+        "ipa": "",
+        "example": "We only meet once in a blue moon.",
+        "example_fr": "Nous ne nous voyons que tous les trente-six du mois."
+      },
+      {
+        "en": "on the fence",
+        "fr": "indécis",
+        "ipa": "",
+        "example": "I am still on the fence about the offer.",
+        "example_fr": "Je suis encore indécis à propos de l'offre."
+      },
+      {
+        "en": "the tip of the iceberg",
+        "fr": "la partie émergée de l'iceberg",
+        "ipa": "",
+        "example": "These complaints are only the tip of the iceberg.",
+        "example_fr": "Ces plaintes ne sont que la partie émergée de l'iceberg."
+      },
+      {
+        "en": "cut corners",
+        "fr": "bâcler le travail pour économiser",
+        "ipa": "",
+        "example": "The builders cut corners to save money.",
+        "example_fr": "Les constructeurs ont bâclé le travail pour économiser."
+      },
+      {
+        "en": "hit the nail on the head",
+        "fr": "mettre le doigt dessus",
+        "ipa": "",
+        "example": "You hit the nail on the head with that remark.",
+        "example_fr": "Tu as mis le doigt dessus avec cette remarque."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "Losing that job was ___.",
+        "hint": "Perdre ce travail a été un mal pour un bien.",
+        "options": [
+          "break the ice",
+          "a blessing in disguise",
+          "hit the nail on the head",
+          "bite the bullet"
+        ],
+        "answer": "a blessing in disguise",
+        "explanation": "La bonne réponse est « a blessing in disguise » (un mal pour un bien). Phrase complète : Losing that job was a blessing in disguise.",
+        "audio": "Losing that job was a blessing in disguise."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « cut corners » ?",
+        "hint": "",
+        "options": [
+          "bâcler le travail pour économiser",
+          "un mal pour un bien",
+          "mettre le doigt dessus",
+          "indécis"
+        ],
+        "answer": "bâcler le travail pour économiser",
+        "explanation": "« cut corners » signifie « bâcler le travail pour économiser ». Exemple : The builders cut corners to save money. (Les constructeurs ont bâclé le travail pour économiser.)",
+        "audio": "cut corners"
+      },
+      {
+        "type": "fill_blank",
+        "question": "I am still ___ about the offer.",
+        "hint": "Je suis encore indécis à propos de l'offre.",
+        "options": [
+          "the tip of the iceberg",
+          "on the fence",
+          "cut corners",
+          "hit the nail on the head"
+        ],
+        "answer": "on the fence",
+        "explanation": "La bonne réponse est « on the fence » (indécis). Phrase complète : I am still on the fence about the offer.",
+        "audio": "I am still on the fence about the offer."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « serrer les dents et s'y résoudre » en anglais ?",
+        "hint": "",
+        "options": [
+          "cut corners",
+          "on the fence",
+          "the tip of the iceberg",
+          "bite the bullet"
+        ],
+        "answer": "bite the bullet",
+        "explanation": "« serrer les dents et s'y résoudre » se dit « bite the bullet ». Exemple : I decided to bite the bullet and ask for a loan. (J'ai décidé de serrer les dents et de demander un prêt.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "He told a joke to ___.",
+        "hint": "Il a raconté une blague pour briser la glace.",
+        "options": [
+          "bite the bullet",
+          "on the fence",
+          "break the ice",
+          "a blessing in disguise"
+        ],
+        "answer": "break the ice",
+        "explanation": "La bonne réponse est « break the ice » (briser la glace). Phrase complète : He told a joke to break the ice.",
+        "audio": "He told a joke to break the ice."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « the tip of the iceberg » ?",
+        "hint": "",
+        "options": [
+          "briser la glace",
+          "la partie émergée de l'iceberg",
+          "bâcler le travail pour économiser",
+          "un mal pour un bien"
+        ],
+        "answer": "la partie émergée de l'iceberg",
+        "explanation": "« the tip of the iceberg » signifie « la partie émergée de l'iceberg ». Exemple : These complaints are only the tip of the iceberg. (Ces plaintes ne sont que la partie émergée de l'iceberg.)",
+        "audio": "the tip of the iceberg"
+      },
+      {
+        "type": "fill_blank",
+        "question": "We only meet ___.",
+        "hint": "Nous ne nous voyons que tous les trente-six du mois.",
+        "options": [
+          "on the fence",
+          "cut corners",
+          "once in a blue moon",
+          "a blessing in disguise"
+        ],
+        "answer": "once in a blue moon",
+        "explanation": "La bonne réponse est « once in a blue moon » (tous les trente-six du mois). Phrase complète : We only meet once in a blue moon.",
+        "audio": "We only meet once in a blue moon."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « mettre le doigt dessus » en anglais ?",
+        "hint": "",
+        "options": [
+          "the tip of the iceberg",
+          "hit the nail on the head",
+          "bite the bullet",
+          "once in a blue moon"
+        ],
+        "answer": "hit the nail on the head",
+        "explanation": "« mettre le doigt dessus » se dit « hit the nail on the head ». Exemple : You hit the nail on the head with that remark. (Tu as mis le doigt dessus avec cette remarque.)",
+        "audio": ""
+      }
+    ]
+  },
+  "C2_U2_M2": {
+    "title": "Vocabulaire Académique et Formel",
+    "topic": "Vocabulaire Académique et Formel",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Vocabulaire Académique et Formel », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "ubiquitous",
+        "fr": "omniprésent",
+        "ipa": "",
+        "example": "Smartphones have become ubiquitous in modern society.",
+        "example_fr": "Les smartphones sont devenus omniprésents dans la société moderne."
+      },
+      {
+        "en": "mitigate",
+        "fr": "atténuer",
+        "ipa": "",
+        "example": "New regulations aim to mitigate the risks of automation.",
+        "example_fr": "De nouvelles réglementations visent à atténuer les risques de l'automatisation."
+      },
+      {
+        "en": "discrepancy",
+        "fr": "écart",
+        "ipa": "",
+        "example": "There is a significant discrepancy between the two sets of data.",
+        "example_fr": "Il existe un écart important entre les deux séries de données."
+      },
+      {
+        "en": "corroborate",
+        "fr": "corroborer",
+        "ipa": "",
+        "example": "Further studies corroborate these findings.",
+        "example_fr": "D'autres études corroborent ces résultats."
+      },
+      {
+        "en": "paradigm",
+        "fr": "paradigme",
+        "ipa": "",
+        "example": "The discovery led to a paradigm shift in physics.",
+        "example_fr": "La découverte a entraîné un changement de paradigme en physique."
+      },
+      {
+        "en": "ambiguous",
+        "fr": "ambigu",
+        "ipa": "",
+        "example": "The wording of the contract is ambiguous.",
+        "example_fr": "La formulation du contrat est ambiguë."
+      },
+      {
+        "en": "substantiate",
+        "fr": "étayer",
+        "ipa": "",
+        "example": "The author fails to substantiate her claims.",
+        "example_fr": "L'auteure ne parvient pas à étayer ses affirmations."
+      },
+      {
+        "en": "inherent",
+        "fr": "inhérent",
+        "ipa": "",
+        "example": "Risk is inherent in any investment.",
+        "example_fr": "Le risque est inhérent à tout investissement."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "New regulations aim to ___ the risks of automation.",
+        "hint": "De nouvelles réglementations visent à atténuer les risques de l'automatisation.",
+        "options": [
+          "inherent",
+          "paradigm",
+          "mitigate",
+          "discrepancy"
+        ],
+        "answer": "mitigate",
+        "explanation": "La bonne réponse est « mitigate » (atténuer). Phrase complète : New regulations aim to mitigate the risks of automation.",
+        "audio": "New regulations aim to mitigate the risks of automation."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « substantiate » ?",
+        "hint": "",
+        "options": [
+          "atténuer",
+          "écart",
+          "inhérent",
+          "étayer"
+        ],
+        "answer": "étayer",
+        "explanation": "« substantiate » signifie « étayer ». Exemple : The author fails to substantiate her claims. (L'auteure ne parvient pas à étayer ses affirmations.)",
+        "audio": "substantiate"
+      },
+      {
+        "type": "fill_blank",
+        "question": "The discovery led to a ___ shift in physics.",
+        "hint": "La découverte a entraîné un changement de paradigme en physique.",
+        "options": [
+          "ambiguous",
+          "ubiquitous",
+          "substantiate",
+          "paradigm"
+        ],
+        "answer": "paradigm",
+        "explanation": "La bonne réponse est « paradigm » (paradigme). Phrase complète : The discovery led to a paradigm shift in physics.",
+        "audio": "The discovery led to a paradigm shift in physics."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « inhérent » en anglais ?",
+        "hint": "",
+        "options": [
+          "inherent",
+          "ambiguous",
+          "corroborate",
+          "ubiquitous"
+        ],
+        "answer": "inherent",
+        "explanation": "« inhérent » se dit « inherent ». Exemple : Risk is inherent in any investment. (Le risque est inhérent à tout investissement.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "The wording of the contract is ___.",
+        "hint": "La formulation du contrat est ambiguë.",
+        "options": [
+          "mitigate",
+          "substantiate",
+          "ambiguous",
+          "discrepancy"
+        ],
+        "answer": "ambiguous",
+        "explanation": "La bonne réponse est « ambiguous » (ambigu). Phrase complète : The wording of the contract is ambiguous.",
+        "audio": "The wording of the contract is ambiguous."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « corroborate » ?",
+        "hint": "",
+        "options": [
+          "écart",
+          "corroborer",
+          "inhérent",
+          "atténuer"
+        ],
+        "answer": "corroborer",
+        "explanation": "« corroborate » signifie « corroborer ». Exemple : Further studies corroborate these findings. (D'autres études corroborent ces résultats.)",
+        "audio": "corroborate"
+      },
+      {
+        "type": "fill_blank",
+        "question": "Smartphones have become ___ in modern society.",
+        "hint": "Les smartphones sont devenus omniprésents dans la société moderne.",
+        "options": [
+          "discrepancy",
+          "corroborate",
+          "ambiguous",
+          "ubiquitous"
+        ],
+        "answer": "ubiquitous",
+        "explanation": "La bonne réponse est « ubiquitous » (omniprésent). Phrase complète : Smartphones have become ubiquitous in modern society.",
+        "audio": "Smartphones have become ubiquitous in modern society."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « écart » en anglais ?",
+        "hint": "",
+        "options": [
+          "corroborate",
+          "mitigate",
+          "discrepancy",
+          "paradigm"
+        ],
+        "answer": "discrepancy",
+        "explanation": "« écart » se dit « discrepancy ». Exemple : There is a significant discrepancy between the two sets of data. (Il existe un écart important entre les deux séries de données.)",
+        "audio": ""
+      }
+    ]
+  },
+  "C2_U3_M2": {
+    "title": "Nuances et Formation des Mots",
+    "topic": "Nuances et Formation des Mots",
+    "introduction": "Découvre 8 mots et expressions sur le thème « Nuances et Formation des Mots », puis entraîne-toi avec 8 exercices.",
+    "words": [
+      {
+        "en": "unpredictable",
+        "fr": "imprévisible",
+        "ipa": "",
+        "example": "The weather in the mountains is unpredictable.",
+        "example_fr": "Le temps en montagne est imprévisible."
+      },
+      {
+        "en": "misinterpret",
+        "fr": "mal interpréter",
+        "ipa": "",
+        "example": "Readers often misinterpret the poem's final line.",
+        "example_fr": "Les lecteurs interprètent souvent mal le dernier vers du poème."
+      },
+      {
+        "en": "overestimate",
+        "fr": "surestimer",
+        "ipa": "",
+        "example": "Do not overestimate your chances of winning.",
+        "example_fr": "Ne surestime pas tes chances de gagner."
+      },
+      {
+        "en": "underrated",
+        "fr": "sous-estimé",
+        "ipa": "",
+        "example": "This novel is seriously underrated.",
+        "example_fr": "Ce roman est vraiment sous-estimé."
+      },
+      {
+        "en": "reinvent",
+        "fr": "réinventer",
+        "ipa": "",
+        "example": "The singer managed to reinvent herself.",
+        "example_fr": "La chanteuse a réussi à se réinventer."
+      },
+      {
+        "en": "unrivalled",
+        "fr": "inégalé",
+        "ipa": "",
+        "example": "The restaurant offers unrivalled views of the bay.",
+        "example_fr": "Le restaurant offre une vue inégalée sur la baie."
+      },
+      {
+        "en": "counterproductive",
+        "fr": "contre-productif",
+        "ipa": "",
+        "example": "Punishing students can be counterproductive.",
+        "example_fr": "Punir les élèves peut être contre-productif."
+      },
+      {
+        "en": "interdependent",
+        "fr": "interdépendant",
+        "ipa": "",
+        "example": "Modern economies are deeply interdependent.",
+        "example_fr": "Les économies modernes sont profondément interdépendantes."
+      }
+    ],
+    "exercises": [
+      {
+        "type": "fill_blank",
+        "question": "The weather in the mountains is ___.",
+        "hint": "Le temps en montagne est imprévisible.",
+        "options": [
+          "overestimate",
+          "reinvent",
+          "misinterpret",
+          "unpredictable"
+        ],
+        "answer": "unpredictable",
+        "explanation": "La bonne réponse est « unpredictable » (imprévisible). Phrase complète : The weather in the mountains is unpredictable.",
+        "audio": "The weather in the mountains is unpredictable."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « reinvent » ?",
+        "hint": "",
+        "options": [
+          "inégalé",
+          "surestimer",
+          "réinventer",
+          "contre-productif"
+        ],
+        "answer": "réinventer",
+        "explanation": "« reinvent » signifie « réinventer ». Exemple : The singer managed to reinvent herself. (La chanteuse a réussi à se réinventer.)",
+        "audio": "reinvent"
+      },
+      {
+        "type": "fill_blank",
+        "question": "This novel is seriously ___.",
+        "hint": "Ce roman est vraiment sous-estimé.",
+        "options": [
+          "overestimate",
+          "counterproductive",
+          "reinvent",
+          "underrated"
+        ],
+        "answer": "underrated",
+        "explanation": "La bonne réponse est « underrated » (sous-estimé). Phrase complète : This novel is seriously underrated.",
+        "audio": "This novel is seriously underrated."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « surestimer » en anglais ?",
+        "hint": "",
+        "options": [
+          "reinvent",
+          "unpredictable",
+          "overestimate",
+          "unrivalled"
+        ],
+        "answer": "overestimate",
+        "explanation": "« surestimer » se dit « overestimate ». Exemple : Do not overestimate your chances of winning. (Ne surestime pas tes chances de gagner.)",
+        "audio": ""
+      },
+      {
+        "type": "fill_blank",
+        "question": "The restaurant offers ___ views of the bay.",
+        "hint": "Le restaurant offre une vue inégalée sur la baie.",
+        "options": [
+          "unrivalled",
+          "overestimate",
+          "counterproductive",
+          "underrated"
+        ],
+        "answer": "unrivalled",
+        "explanation": "La bonne réponse est « unrivalled » (inégalé). Phrase complète : The restaurant offers unrivalled views of the bay.",
+        "audio": "The restaurant offers unrivalled views of the bay."
+      },
+      {
+        "type": "meaning",
+        "question": "Que signifie « interdependent » ?",
+        "hint": "",
+        "options": [
+          "imprévisible",
+          "interdépendant",
+          "réinventer",
+          "surestimer"
+        ],
+        "answer": "interdépendant",
+        "explanation": "« interdependent » signifie « interdépendant ». Exemple : Modern economies are deeply interdependent. (Les économies modernes sont profondément interdépendantes.)",
+        "audio": "interdependent"
+      },
+      {
+        "type": "fill_blank",
+        "question": "Punishing students can be ___.",
+        "hint": "Punir les élèves peut être contre-productif.",
+        "options": [
+          "interdependent",
+          "counterproductive",
+          "misinterpret",
+          "underrated"
+        ],
+        "answer": "counterproductive",
+        "explanation": "La bonne réponse est « counterproductive » (contre-productif). Phrase complète : Punishing students can be counterproductive.",
+        "audio": "Punishing students can be counterproductive."
+      },
+      {
+        "type": "translate",
+        "question": "Comment dit-on « mal interpréter » en anglais ?",
+        "hint": "",
+        "options": [
+          "reinvent",
+          "interdependent",
+          "misinterpret",
+          "overestimate"
+        ],
+        "answer": "misinterpret",
+        "explanation": "« mal interpréter » se dit « misinterpret ». Exemple : Readers often misinterpret the poem's final line. (Les lecteurs interprètent souvent mal le dernier vers du poème.)",
+        "audio": ""
+      }
+    ]
+  }
+}
