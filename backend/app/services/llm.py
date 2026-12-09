@@ -71,7 +71,7 @@ def _generate_groq(model: str, system: str, user: str, max_tokens: int) -> dict:
         ],
         response_format={"type": "json_object"},
         temperature=0.35,
-        max_tokens=max_tokens,
+        max_completion_tokens=max_tokens,
     )
     text = response.choices[0].message.content
     if not text:
