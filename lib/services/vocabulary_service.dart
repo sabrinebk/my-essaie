@@ -7,17 +7,11 @@ import 'package:flutter/services.dart';
 import '../models/vocabulary_lesson.dart';
 import 'api_service.dart';
 
-/// Charge une leçon de vocabulaire.
-///
-/// Ordre de recherche :
-/// 1. Firestore : levels/{level}/units/{unit}/modules/{module}.content
-/// 2. Contenu local : assets/data/vocabulary_content.json (hors-ligne)
-/// 3. Génération IA (backend POST /generate-lesson), puis mise en cache Firestore
+/// Loads the common vocabulary lesson, then overlays private adaptive exercises.
 class VocabularyService {
   VocabularyService._();
 
   static final instance = VocabularyService._();
-
   static const _localAsset = 'assets/data/vocabulary_content.json';
 
   Map<String, dynamic>? _localCache;
@@ -28,62 +22,80 @@ class VocabularyService {
     required String moduleId,
     required String title,
   }) async {
-    final moduleRef = FirebaseFirestore.instance
-        .collection('levels')
-        .doc(levelId)
-        .collection('units')
-        .doc(unitId)
-        .collection('modules')
-        .doc(moduleId);
+    Map<String, dynamic>? sharedContent;
 
-    // 1. Firestore
+    // 1. Shared Firestore cache (same document for every learner at this module).
     try {
-      final snapshot = await moduleRef.get();
-      final content = snapshot.data()?['content'];
+      final snapshot = await FirebaseFirestore.instance
+          .collection('levels')
+          .doc(levelId)
+          .collection('units')
+          .doc(unitId)
+          .collection('modules')
+          .doc(moduleId)
+          .get();
 
-      if (content is Map) {
-        final lesson = VocabularyLesson.tryParse(
-          Map<String, dynamic>.from(content),
-        );
-
-        if (lesson != null) return lesson;
+      final raw = snapshot.data()?['content'];
+      if (raw is Map) {
+        sharedContent = Map<String, dynamic>.from(raw);
       }
     } catch (error) {
       debugPrint('VOCABULAIRE : lecture Firestore impossible ($error)');
     }
 
-    // 2. Contenu local
-    final local = await _loadLocal(moduleId);
-
-    if (local != null) return local;
-
-    // 3. Génération IA
-    final generated = await ApiService.instance.generateLesson(
-      // Le schéma du backend n'accepte que A1…C1.
-      level: levelId == 'C2' ? 'C1' : levelId,
-      unitId: unitId,
-      moduleId: moduleId,
-      moduleType: 'vocabulary',
-      topic: title,
-    );
-
-    final lesson = VocabularyLesson.tryParse(generated);
-
-    if (lesson == null) {
-      throw ApiException('La leçon générée est invalide. Réessaie.');
+    // 2. If no usable shared cache exists, request the backend job.
+    if (VocabularyLesson.tryParse(sharedContent ?? const {}) == null) {
+      try {
+        sharedContent = await ApiService.instance.generateLesson(
+          level: levelId == 'C2' ? 'C1' : levelId,
+          unitId: unitId,
+          moduleId: moduleId,
+          moduleType: 'vocabulary',
+          topic: title,
+        );
+      } catch (error) {
+        debugPrint('VOCABULAIRE : leçon distante indisponible ($error)');
+      }
     }
 
+    // 3. A bundled lesson is an offline fallback, not the shared generation cache.
+    if (VocabularyLesson.tryParse(sharedContent ?? const {}) == null) {
+      final local = await _loadLocal(moduleId);
+      if (local != null) return local;
+      throw ApiException('Le contenu de vocabulaire est indisponible. Réessaie plus tard.');
+    }
+
+    // 4. Personalized practice is private to the signed-in learner.
+    // Failure or timeout falls back to the common reference exercises.
     try {
-      await moduleRef.update({'content': generated});
+      final personalized = await ApiService.instance.generatePersonalizedExercises(
+        level: levelId == 'C2' ? 'C1' : levelId,
+        unitId: unitId,
+        moduleId: moduleId,
+        moduleType: 'vocabulary',
+        topic: title,
+        lesson: sharedContent!,
+      );
+
+      final exercises = personalized?['exercises'];
+      if (exercises is List && exercises.isNotEmpty) {
+        sharedContent = {
+          ...sharedContent,
+          'exercises': exercises,
+        };
+      }
     } catch (error) {
-      // Le cache est facultatif : la leçon reste utilisable.
-      debugPrint('VOCABULAIRE : mise en cache impossible ($error)');
+      debugPrint('VOCABULAIRE : exercices personnalisés indisponibles ($error)');
     }
 
+    final lesson = VocabularyLesson.tryParse(sharedContent!);
+    if (lesson == null) {
+      throw ApiException('La leçon de vocabulaire reçue est invalide.');
+    }
     return lesson;
   }
 
-  /// true si le module a déjà été terminé (évite de redonner de l'XP à chaque répétition).
+  /// true if the module was already completed (prevents duplicate XP).
   Future<bool> isModuleCompleted({
     required String levelId,
     required String unitId,
@@ -112,7 +124,6 @@ class VocabularyService {
       ) as Map<String, dynamic>;
 
       final raw = _localCache![moduleId];
-
       if (raw is! Map) return null;
 
       return VocabularyLesson.tryParse(Map<String, dynamic>.from(raw));
