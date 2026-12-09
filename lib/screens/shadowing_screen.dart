@@ -67,7 +67,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   @override
   void initState() {
     super.initState();
-    _texts = List<ShadowText>.from(_texts);
+    _texts = List<ShadowText>.from(widget.texts);
     if (_texts.isEmpty &&
         widget.levelId != null && widget.unitId != null &&
         widget.moduleId != null && widget.topic != null) {
