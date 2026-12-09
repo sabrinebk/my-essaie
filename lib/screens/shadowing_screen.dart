@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../core/constants.dart';
 import '../data/genres.dart';
@@ -81,13 +82,35 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       _loadError = null;
     });
     try {
-      final content = await ApiService.instance.generateLesson(
-        level: widget.levelId!,
-        unitId: widget.unitId!,
-        moduleId: widget.moduleId!,
-        moduleType: 'speaking',
-        topic: widget.topic!,
-      );
+      Map<String, dynamic>? content;
+      try {
+        content = await ApiService.instance.generateLesson(
+          level: widget.levelId!,
+          unitId: widget.unitId!,
+          moduleId: widget.moduleId!,
+          moduleType: 'speaking',
+          topic: widget.topic!,
+        );
+      } catch (apiError) {
+        // Firestore keeps the common lesson available if the API is temporarily offline.
+        try {
+          final snapshot = await FirebaseFirestore.instance
+              .collection('levels')
+              .doc(widget.levelId)
+              .collection('units')
+              .doc(widget.unitId)
+              .collection('modules')
+              .doc(widget.moduleId)
+              .get();
+          final rawContent = snapshot.data()?['content'];
+          if (rawContent is Map) {
+            content = Map<String, dynamic>.from(rawContent);
+          }
+        } catch (_) {
+          debugPrint('Shadowing cache unavailable after API error: $apiError');
+        }
+      }
+      if (content == null) throw Exception('Le contenu de shadowing est indisponible.');
       final raw = content['texts'];
       final generated = <ShadowText>[];
       if (raw is List) {
