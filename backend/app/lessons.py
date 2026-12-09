@@ -19,6 +19,87 @@ from .services.lesson_store import db as firestore_db, module_ref, private_exerc
 
 router = APIRouter(prefix="/generate-lesson", tags=["lessons"])
 
+_LEVEL_RANK = {"A1": 1, "A2": 2, "B1": 3, "B2": 4, "C1": 5, "C2": 6}
+
+
+def _assert_learning_access(
+    database,
+    uid: str,
+    level: str,
+    unit_id: str,
+    module_id: str | None = None,
+) -> None:
+    """Reject lesson API access to levels/units/modules not yet unlocked."""
+    # Local development can intentionally run without Firebase Auth.
+    if settings.disable_auth:
+        return
+
+    level = level.upper()
+    rank = _LEVEL_RANK.get(level)
+    if rank is None:
+        raise HTTPException(status_code=400, detail="Invalid CEFR level.")
+
+    profile_snapshot = database.collection("users").document(uid).get()
+    profile = profile_snapshot.to_dict() or {}
+    placement = str(profile.get("level") or "").upper()
+    placement_rank = _LEVEL_RANK.get(placement)
+    if placement_rank is None:
+        raise HTTPException(status_code=403, detail="Complete the placement test first.")
+
+    completed_units = set(profile.get("completedUnits") or [])
+    completed_modules = set(profile.get("completedModules") or [])
+
+    def unit_key(level_name: str, unit_name: str) -> str:
+        return f"{level_name}/{unit_name}"
+
+    def module_key(level_name: str, unit_name: str, module_name: str) -> str:
+        return f"{level_name}/{unit_name}/{module_name}"
+
+    if rank > placement_rank:
+        previous_level = next(name for name, value in _LEVEL_RANK.items() if value == rank - 1)
+        previous_units = list(
+            database.collection("levels").document(previous_level)
+            .collection("units").stream()
+        )
+        if not previous_units or any(
+            unit_key(previous_level, doc.id) not in completed_units
+            for doc in previous_units
+        ):
+            raise HTTPException(status_code=403, detail="This CEFR level is locked.")
+
+    units = list(
+        database.collection("levels").document(level)
+        .collection("units").stream()
+    )
+    units.sort(key=lambda doc: (doc.to_dict() or {}).get("order", 999))
+    unit_index = next((i for i, doc in enumerate(units) if doc.id == unit_id), -1)
+    if unit_index < 0:
+        raise HTTPException(status_code=404, detail="Unit not found.")
+
+    if rank >= placement_rank and unit_index > 0:
+        previous_unit_id = units[unit_index - 1].id
+        if unit_key(level, previous_unit_id) not in completed_units:
+            raise HTTPException(status_code=403, detail="This unit is locked.")
+
+    if module_id is None:
+        return
+
+    modules = list(
+        database.collection("levels").document(level)
+        .collection("units").document(unit_id).collection("modules").stream()
+    )
+    modules.sort(key=lambda doc: (doc.to_dict() or {}).get("order", 999))
+    module_index = next((i for i, doc in enumerate(modules) if doc.id == module_id), -1)
+    if module_index < 0:
+        raise HTTPException(status_code=404, detail="Module not found.")
+
+    if rank >= placement_rank and module_index > 0:
+        previous_module_id = modules[module_index - 1].id
+        if module_key(level, unit_id, previous_module_id) not in completed_modules:
+            raise HTTPException(status_code=403, detail="This module is locked.")
+
+
+
 
 class LessonReq(BaseModel):
     level: Literal["A1", "A2", "B1", "B2", "C1", "C2"]
@@ -644,6 +725,10 @@ def prefetch_unit(
     """Start generating every known module in a unit before the learner opens it."""
     try:
         database = firestore_db()
+        uid = str(user.get("uid") or user.get("user_id") or "")
+        if not uid:
+            raise HTTPException(status_code=401, detail="Authenticated user ID is missing.")
+        _assert_learning_access(database, uid, req.level, req.unit_id)
         unit_ref = (
             database.collection("levels").document(req.level)
             .collection("units").document(req.unit_id)
@@ -714,6 +799,7 @@ def personalized_exercises(
 
     try:
         database = firestore_db()
+        _assert_learning_access(database, uid, req.level, req.unit_id, req.module_id)
         profile_snapshot = database.collection("users").document(uid).get()
         profile = profile_snapshot.to_dict() or {}
         skills = profile.get("skills") if isinstance(profile.get("skills"), dict) else {}
@@ -780,6 +866,11 @@ def generate_lesson(
 ):
     """Return a cached common lesson immediately or queue a generation job."""
     try:
+        database = firestore_db()
+        uid = str(user.get("uid") or user.get("user_id") or "")
+        if not uid:
+            raise HTTPException(status_code=401, detail="Authenticated user ID is missing.")
+        _assert_learning_access(database, uid, req.level, req.unit_id, req.module_id)
         return _queue_shared(req, background_tasks)
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Could not request lesson: {str(exc)}")
@@ -799,6 +890,10 @@ def lesson_status(
             raise HTTPException(status_code=400, detail="Invalid module path.")
 
         database = firestore_db()
+        uid = str(user.get("uid") or user.get("user_id") or "")
+        if not uid:
+            raise HTTPException(status_code=401, detail="Authenticated user ID is missing.")
+        _assert_learning_access(database, uid, level, unit_id, module_id)
         ref = module_ref(database, level, unit_id, module_id)
         data = ref.get().to_dict() or {}
         status = data.get("generationStatus", "missing")
