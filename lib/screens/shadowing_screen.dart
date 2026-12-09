@@ -338,7 +338,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
     if (!mounted) return;
 
     final duration = DateTime.now().difference(_start);
-    final xpEarned = _done.length * kXpPerCorrect;
+    final xpEarned = _scores.where((score) => score >= 70).length * kXpPerCorrect;
     await showDialog(
       context: context,
       barrierDismissible: false,
