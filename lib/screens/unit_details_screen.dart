@@ -284,10 +284,7 @@ class _UnitDetailsScreenState extends State<UnitDetailsScreen> {
                         final isCurrent =
                             !isLocked && index == currentIndex;
 
-                        final isCompleted =
-                            currentIndex != -1 &&
-                            index < currentIndex &&
-                            !isLocked;
+                        final isCompleted = currentModule.isCompleted;
 
                         return ModuleCard(
                           module: currentModule,
