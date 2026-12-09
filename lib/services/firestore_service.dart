@@ -191,9 +191,7 @@ class FirestoreService {
         'name': data['name']?.toString() ?? doc.id,
         'order': (data['order'] as num?)?.toInt() ?? rank,
         'isLocked': !unlocked,
-        'isCompleted': rank < placementRank ||
-            (rank == placementRank &&
-                await _isLevelCompleted(id, completedUnits)),
+        'isCompleted': await _isLevelCompleted(id, completedUnits),
       });
     }
     levels.sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
@@ -450,119 +448,19 @@ class FirestoreService {
     }
   }
 
-  // COMPLETE MODULE + UNLOCK NEXT CONTENT
   // ==========================================
-
-  Future<void> completeModule({
+  /// Vérifie la progression privée de l'apprenant pour éviter de créditer
+  /// plusieurs fois les XP d'un même module.
+  Future<bool> isModuleCompleted({
     required String levelId,
     required String unitId,
     required String moduleId,
   }) async {
-    final unitCollection = _db
-        .collection('levels')
-        .doc(levelId)
-        .collection('units');
-
-    final unitRef = unitCollection.doc(unitId);
-    final modulesRef = unitRef.collection('modules');
-
-    final modulesSnapshot = await modulesRef.get();
-
-    final modules = modulesSnapshot.docs.toList()
-      ..sort((a, b) {
-        final orderA = (a.data()['order'] as num?)?.toInt() ?? 0;
-        final orderB = (b.data()['order'] as num?)?.toInt() ?? 0;
-        return orderA.compareTo(orderB);
-      });
-
-    final currentIndex = modules.indexWhere(
-      (doc) => doc.id == moduleId,
-    );
-
-    if (currentIndex == -1) {
-      throw Exception('Module introuvable.');
-    }
-
-    final batch = _db.batch();
-
-    batch.set(
-      modules[currentIndex].reference,
-      {
-        'isCompleted': true,
-        'isLocked': false,
-        'completedAt': FieldValue.serverTimestamp(),
-      },
-      SetOptions(merge: true),
-    );
-
-    if (currentIndex + 1 < modules.length) {
-      batch.set(
-        modules[currentIndex + 1].reference,
-        {'isLocked': false},
-        SetOptions(merge: true),
-      );
-    }
-
-    final allModulesCompleted = modules.every((doc) {
-      return doc.id == moduleId ||
-          doc.data()['isCompleted'] == true;
-    });
-
-    if (allModulesCompleted) {
-      batch.set(
-        unitRef,
-        {
-          'isCompleted': true,
-          'isLocked': false,
-          'completedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
-
-      final unitsSnapshot = await unitCollection.get();
-
-      final units = unitsSnapshot.docs.toList()
-        ..sort((a, b) {
-          final orderA = (a.data()['order'] as num?)?.toInt() ?? 0;
-          final orderB = (b.data()['order'] as num?)?.toInt() ?? 0;
-          return orderA.compareTo(orderB);
-        });
-
-      final unitIndex = units.indexWhere((doc) => doc.id == unitId);
-
-      if (unitIndex != -1 && unitIndex + 1 < units.length) {
-        final nextUnit = units[unitIndex + 1];
-
-        batch.set(
-          nextUnit.reference,
-          {'isLocked': false},
-          SetOptions(merge: true),
-        );
-
-        final nextModulesSnapshot =
-            await nextUnit.reference.collection('modules').get();
-
-        final nextModules = nextModulesSnapshot.docs.toList()
-          ..sort((a, b) {
-            final orderA = (a.data()['order'] as num?)?.toInt() ?? 0;
-            final orderB = (b.data()['order'] as num?)?.toInt() ?? 0;
-            return orderA.compareTo(orderB);
-          });
-
-        if (nextModules.isNotEmpty) {
-          batch.set(
-            nextModules.first.reference,
-            {'isLocked': false},
-            SetOptions(merge: true),
-          );
-        }
-      }
-    }
-
-    await batch.commit();
+    final progress = await _currentProgress();
+    final completed = progress['completedModules'] as Set<String>;
+    return completed.contains(_moduleKey(levelId, unitId, moduleId));
   }
 
-  // ==========================================
   // UPDATE PROFILE INFO (nom + avatar)
   // Ne touche pas à profileSetupCompleted / placementCompleted.
   // ==========================================
