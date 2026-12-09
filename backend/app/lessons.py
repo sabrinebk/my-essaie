@@ -436,7 +436,7 @@ def _generate_shared_lesson(payload: dict) -> None:
             prompt = user_prompt
             if last_validation_error:
                 prompt += (
-                    "\\n\\nCORRECTION REQUIRED: Your previous JSON failed validation: "
+                    "\n\nCORRECTION REQUIRED: Your previous JSON failed validation: "
                     + last_validation_error
                     + ". Return a complete corrected JSON object. Do not omit fields or items. "
                     "Check every count, option, answer, and exercise type before responding."
