@@ -18,7 +18,7 @@ class Settings(BaseSettings):
 
     # Durée maximale pendant laquelle un job est considéré actif avant d'être relancé.
     lesson_job_stale_seconds: int = 900
-    lesson_content_version: int = 2
+    lesson_content_version: int = 3
 
     disable_auth: bool = False
 
