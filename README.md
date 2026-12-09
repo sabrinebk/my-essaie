@@ -95,3 +95,46 @@ flutter run -d emulator-5554
 Navigateur Chrome (web)
 
 flutter run -d chrome
+
+---
+
+## Génération hybride des leçons IA
+
+Les modules utilisent maintenant deux niveaux de contenu :
+
+- **Leçon commune** : le backend vérifie le cache Firestore dans
+  `levels/{level}/units/{unitId}/modules/{moduleId}`. Si le contenu est absent,
+  invalide ou d'une ancienne version, il lance sa génération et le partage entre
+  les étudiants du même module.
+- **Exercices personnalisés** : les exercices sont générés à partir de la leçon
+  commune et du profil de compétences de l'étudiant. Ils sont enregistrés dans
+  `users/{uid}/personalizedExercises/{jobId}` et ne modifient jamais la leçon commune.
+- **Plan pédagogique d'unité** : un champ `curriculumPlan` sur le document de l'unité
+  fournit le même thème, le même scénario et les mêmes personnages aux modules
+  Grammar, Vocabulary, Listening et Speaking/Shadowing.
+- **Préchargement** : l'ouverture d'une unité appelle `POST /generate-lesson/prefetch-unit`.
+  Les leçons sont ensuite chargées à la demande et l'application suit leur état de génération.
+
+### Configuration du backend
+
+Dans `backend/`, copier `.env.example` vers `.env`, puis renseigner au minimum :
+
+- `GEMINI_API_KEY` : clé API Gemini.
+- `GOOGLE_APPLICATION_CREDENTIALS` : chemin vers le compte de service Firebase Admin.
+- `LLM_MODEL=gemini-3.8-flash` et `LLM_FALLBACK_MODELS=gemini-3.5-flash-lite`.
+- `DISABLE_AUTH=true` uniquement pour le développement local. En production, utiliser
+  `DISABLE_AUTH=false` et conserver la vérification des jetons Firebase.
+
+Le client Flutter doit aussi pointer vers l'URL du backend dans
+`lib/core/constants.dart` (`kApiBaseUrl`).
+
+### Cache et tâches en arrière-plan
+
+La version du contenu est contrôlée par `LESSON_CONTENT_VERSION` (actuellement `3`).
+Après une modification importante des prompts ou du format JSON, incrémenter cette
+version pour invalider proprement les anciennes leçons partagées.
+
+Les tâches sont actuellement exécutées avec les tâches d'arrière-plan FastAPI et leurs
+états sont suivis dans Firestore. C'est adapté à une première mise en service avec un
+backend toujours actif ; pour une production multi-instance ou nécessitant une file
+durable, remplacer l'exécution en mémoire par Cloud Tasks, Celery ou une file équivalente.
