@@ -49,10 +49,10 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
     await _levelsFuture;
   }
 
-  void _openLevel(
+  Future<void> _openLevel(
     BuildContext context,
     Map<String, dynamic> level,
-  ) {
+  ) async {
     final isLocked = level['isLocked'] == true;
 
     if (isLocked) {
@@ -66,7 +66,7 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
       return;
     }
 
-    Navigator.push(
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => UnitListScreen(
@@ -75,6 +75,8 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
         ),
       ),
     );
+
+    if (mounted) setState(_loadLevels);
   }
 
   @override
