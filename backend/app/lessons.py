@@ -422,12 +422,40 @@ def _generate_shared_lesson(payload: dict) -> None:
     try:
         context = _unit_context(database, req)
         system, user_prompt = _build_prompt(req, context)
-        content = llm.ask_json(
-            system=system,
-            user=user_prompt,
-            max_tokens=2500 if req.type == "vocabulary" else 1600,
-        )
-        _validate_content(content, req)
+        # Vocabulary needs more output tokens because it contains 8 words and 8
+        # multi-field exercises. Retry schema failures with explicit corrective feedback.
+        max_tokens = {
+            "grammar": 2600,
+            "vocabulary": 5200,
+            "listening": 3000,
+            "speaking": 1800,
+        }[req.type]
+        last_validation_error = None
+        content = None
+        for attempt in range(3):
+            prompt = user_prompt
+            if last_validation_error:
+                prompt += (
+                    "\\n\\nCORRECTION REQUIRED: Your previous JSON failed validation: "
+                    + last_validation_error
+                    + ". Return a complete corrected JSON object. Do not omit fields or items. "
+                    "Check every count, option, answer, and exercise type before responding."
+                )
+            content = llm.ask_json(
+                system=system,
+                user=prompt,
+                max_tokens=max_tokens,
+            )
+            try:
+                _validate_content(content, req)
+                last_validation_error = None
+                break
+            except (ValueError, TypeError, AttributeError) as validation_error:
+                last_validation_error = str(validation_error)
+        if last_validation_error:
+            raise ValueError(
+                f"Content still invalid after 3 generation attempts: {last_validation_error}"
+            )
 
         ref.set({
             "content": content,
