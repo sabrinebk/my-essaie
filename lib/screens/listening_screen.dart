@@ -704,6 +704,11 @@ class _ListeningScreenState extends State<ListeningScreen> {
     final question = _questions[_questionIndex];
     final options = (question['options'] as List? ?? []).map((e) => e.toString()).toList();
     final correctIndex = question['correct_index'];
+    final safeCorrectIndex = correctIndex is int && correctIndex >= 0 && correctIndex < options.length
+        ? correctIndex
+        : 0;
+    final correctAnswer = options.isEmpty ? '' : options[safeCorrectIndex];
+    final explanation = question['explanation']?.toString() ?? '';
     final selectedIndex = _selectedOption == null ? -1 : options.indexOf(_selectedOption!);
     final isCorrect = _quizChecked && selectedIndex == correctIndex;
 
@@ -740,7 +745,7 @@ class _ListeningScreenState extends State<ListeningScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                '${isCorrect ? 'Bonne réponse !' : 'La bonne réponse : ${options[correctIndex is int && correctIndex >= 0 && correctIndex < options.length ? correctIndex : 0]}' }\n${question['explanation'] ?? ''}',
+                '${isCorrect ? "Bonne réponse !" : "La bonne réponse : $correctAnswer"}\n$explanation',
                 style: AppTextStyles.body,
               ),
             ),
