@@ -826,6 +826,8 @@ def personalized_exercises(
             )
 
         return {"status": status, "job_id": job_id}
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Could not prepare personalized exercises: {str(exc)}")
 
@@ -862,6 +864,8 @@ def get_personalized_exercises(
             "data": data.get("data") if data.get("status") == "ready" else None,
             "error": data.get("error"),
         }
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Could not read exercise status: {str(exc)}")
 
@@ -880,6 +884,8 @@ def generate_lesson(
             raise HTTPException(status_code=401, detail="Authenticated user ID is missing.")
         _assert_learning_access(database, uid, req.level, req.unit_id, req.module_id)
         return _queue_shared(req, background_tasks)
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Could not request lesson: {str(exc)}")
 
