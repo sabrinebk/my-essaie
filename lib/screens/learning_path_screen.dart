@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 
 import 'package:material_ui/material_ui.dart';
 
@@ -243,7 +245,12 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
                         child: InkWell(
                           borderRadius: BorderRadius.circular(16),
                           onTap: () => _openLevel(context, level),
-                          child: Container(
+                          child: ImageFiltered(
+                            imageFilter: ImageFilter.blur(
+                              sigmaX: isLocked ? 2.5 : 0,
+                              sigmaY: isLocked ? 2.5 : 0,
+                            ),
+                            child: Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               color: isLocked
@@ -338,6 +345,7 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
                                       : AppColors.primary,
                                 ),
                               ],
+                            ),
                             ),
                           ),
                         ),
