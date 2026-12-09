@@ -1,16 +1,16 @@
-"""Small provider adapter for JSON lesson generation (Gemini or Groq)."""
+"""Provider adapter for reliable JSON lesson generation (Gemini or Groq)."""
 import json
+import re
 import time
 
 from google import genai
-from groq import Groq
 
 from ..config import settings
 
 _gemini_client = None
 _groq_client = None
 
-_RETRY_CODES = {429, 500, 503, 504}
+_RETRY_CODES = {408, 429, 500, 502, 503, 504}
 _SKIP_CODES = {400, 401, 403, 404}
 
 
@@ -28,6 +28,13 @@ def _groq():
     if not settings.groq_api_key:
         raise RuntimeError("GROQ_API_KEY is missing from backend/.env (LLM_PROVIDER=groq)")
     if _groq_client is None:
+        try:
+            from groq import Groq
+        except ImportError as exc:
+            raise RuntimeError(
+                "Groq is selected but its package is missing. Run "
+                "'pip install -r requirements.txt' inside the active backend venv."
+            ) from exc
         _groq_client = Groq(api_key=settings.groq_api_key)
     return _groq_client
 
@@ -44,22 +51,61 @@ def _models() -> list[str]:
     return list(dict.fromkeys(model for model in [*models, *fallbacks] if model))
 
 
+def _parse_json_object(raw: str) -> dict:
+    """Accept a JSON object even if a model wraps it in fences or adds prose."""
+    text = raw.strip()
+    text = re.sub(r"^\`\`\`(?:json)?\\s*", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\\s*\`\`\`$", "", text)
+    start = text.find("{")
+    if start < 0:
+        raise ValueError("The AI response contains no JSON object.")
+    # Find the matching closing brace without being confused by braces in strings.
+    depth = 0
+    in_string = False
+    escaped = False
+    end = None
+    for index in range(start, len(text)):
+        char = text[index]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                end = index + 1
+                break
+    if end is None:
+        raise ValueError("The AI response contains incomplete/truncated JSON.")
+    candidate = text[start:end]
+    candidate = re.sub(r",\\s*([}\\]])", r"\\1", candidate)
+    parsed = json.loads(candidate)
+    if not isinstance(parsed, dict):
+        raise ValueError("AI response must be a JSON object.")
+    return parsed
+
+
 def _generate_gemini(model: str, system: str, user: str, max_tokens: int) -> dict:
     response = _gemini().models.generate_content(
         model=model,
-        contents=f"{system}\n\n{user}",
+        contents=f"{system}\\n\\n{user}",
         config={
             "response_mime_type": "application/json",
             "max_output_tokens": max_tokens,
-            "temperature": 0.35,
+            "temperature": 0.2,
         },
     )
     if not response.text:
         raise RuntimeError("Gemini returned an empty response")
-    parsed = json.loads(response.text)
-    if not isinstance(parsed, dict):
-        raise ValueError("Gemini response must be a JSON object")
-    return parsed
+    return _parse_json_object(response.text)
 
 
 def _generate_groq(model: str, system: str, user: str, max_tokens: int) -> dict:
@@ -70,20 +116,17 @@ def _generate_groq(model: str, system: str, user: str, max_tokens: int) -> dict:
             {"role": "user", "content": user},
         ],
         response_format={"type": "json_object"},
-        temperature=0.35,
+        temperature=0.2,
         max_completion_tokens=max_tokens,
     )
     text = response.choices[0].message.content
     if not text:
         raise RuntimeError("Groq returned an empty response")
-    parsed = json.loads(text)
-    if not isinstance(parsed, dict):
-        raise ValueError("Groq response must be a JSON object")
-    return parsed
+    return _parse_json_object(text)
 
 
 def ask_json(system: str, user: str, max_tokens: int = 1200) -> dict:
-    """Generate JSON using the configured provider with bounded transient retries."""
+    """Generate a JSON object with bounded retries and provider-model fallback."""
     provider = settings.llm_provider.strip().lower()
     if provider == "gemini":
         models = _models()
@@ -105,9 +148,15 @@ def ask_json(system: str, user: str, max_tokens: int = 1200) -> dict:
                 if code in _SKIP_CODES:
                     break
                 if code in _RETRY_CODES and attempt == 0:
-                    time.sleep(1)
+                    time.sleep(1.5)
+                    continue
+                # A malformed/truncated JSON response is retried once on the same model.
+                if isinstance(exc, (json.JSONDecodeError, ValueError)) and attempt == 0:
+                    time.sleep(0.5)
                     continue
                 if code in _RETRY_CODES:
+                    break
+                if isinstance(exc, (json.JSONDecodeError, ValueError)):
                     break
                 raise
 
