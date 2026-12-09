@@ -299,7 +299,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Série terminée 🎉'),
-        content: Text('Score moyen : $avg %\nTextes réussis : ${_done.length}/${widget.texts.length}'),
+        content: Text('Score moyen : $avg %\nTextes réussis : ${_done.length}/${_texts.length}'),
         actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
       ),
     );
@@ -371,7 +371,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
     return Scaffold(
       backgroundColor: AppColors.warmBackground,
       appBar: AppBar(
-        title: Text('${widget.title}  ${_i + 1}/${widget.texts.length}'),
+        title: Text('${widget.title}  ${_i + 1}/${_texts.length}'),
         backgroundColor: AppColors.warmBackground,
       ),
       body: SafeArea(
@@ -381,7 +381,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: LinearProgressIndicator(
-                value: (_i + 1) / widget.texts.length,
+                value: (_i + 1) / _texts.length,
                 minHeight: 8,
                 color: AppColors.primary,
                 backgroundColor: AppColors.barBg,
@@ -548,7 +548,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         ? 'assets/images/welcome_page_3.webp'
         : (r.score >= 70 ? 'assets/images/welcome_page_2.webp' : 'assets/images/fox_welcome_loop.webp');
     final bad = r.words.where((w) => w.status != 'correct').toList();
-    final last = _i >= widget.texts.length - 1;
+    final last = _i >= _texts.length - 1;
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
