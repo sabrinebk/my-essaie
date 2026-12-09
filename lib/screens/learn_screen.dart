@@ -138,8 +138,7 @@ class LearnScreen extends StatelessWidget {
                             );
                           }
 
-                          if (!snapshot.hasData ||
-                              snapshot.data!.docs.isEmpty) {
+                          if (!snapshot.hasData || snapshot.data!.isEmpty) {
                             return const Text(
                               'Aucun niveau trouvé dans Firebase.',
                               style: AppTextStyles.bodySecondary,
