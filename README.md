@@ -119,9 +119,10 @@ Les modules utilisent maintenant deux niveaux de contenu :
 
 Dans `backend/`, copier `.env.example` vers `.env`, puis renseigner au minimum :
 
-- `GEMINI_API_KEY` : clé API Gemini.
-- `GOOGLE_APPLICATION_CREDENTIALS` : chemin vers le compte de service Firebase Admin.
-- `LLM_MODEL=gemini-3.8-flash` et `LLM_FALLBACK_MODELS=gemini-3.5-flash-lite`.
+- `LLM_PROVIDER=gemini` (défaut) ou `groq`.
+- `GEMINI_API_KEY` pour Gemini, ou `GROQ_API_KEY` et `GROQ_MODEL` pour Groq.
+- `GOOGLE_APPLICATION_CREDENTIALS=./serviceAccountKey.json` : chemin vers la clé de compte de service Firebase Admin. Le chemin est résolu depuis le dossier `backend/` même si le terminal est lancé ailleurs.
+- Modèles Gemini par défaut : `gemini-3.8-flash` avec repli `gemini-3.1-flash-lite`.
 - `DISABLE_AUTH=true` uniquement pour le développement local. En production, utiliser
   `DISABLE_AUTH=false` et conserver la vérification des jetons Firebase.
 
@@ -138,3 +139,19 @@ Les tâches sont actuellement exécutées avec les tâches d'arrière-plan FastA
 états sont suivis dans Firestore. C'est adapté à une première mise en service avec un
 backend toujours actif ; pour une production multi-instance ou nécessitant une file
 durable, remplacer l'exécution en mémoire par Cloud Tasks, Celery ou une file équivalente.
+
+
+### Pré-génération complète des leçons
+
+Après avoir configuré Firebase Admin et le fournisseur IA dans `backend/.env`, depuis le dossier `backend/` :
+
+```powershell
+python scripts/pregenerate_lessons.py
+```
+
+Options :
+- `python scripts/pregenerate_lessons.py --level A1` : un seul niveau.
+- `python scripts/pregenerate_lessons.py --level A1 --unit <unit_id>` : une unité précise.
+- `python scripts/pregenerate_lessons.py --force` : régénérer aussi les leçons déjà en cache.
+
+Le script parcourt les modules Firestore existants et réutilise exactement le chemin de stockage partagé utilisé par l'application. Il ne crée pas de structure parallèle. Les exercices personnalisés restent générés séparément à la demande pour chaque étudiant.
