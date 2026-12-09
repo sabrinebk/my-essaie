@@ -1,7 +1,7 @@
 from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
-Level = Literal["A1", "A2", "B1", "B2", "C1"]
+Level = Literal["A1", "A2", "B1", "B2", "C1", "C2"]
 
 
 class WordScore(BaseModel):
