@@ -348,8 +348,22 @@ class FirestoreService {
           completedUnits.contains(_unitKey(levelId, docs[i - 1].id));
       final unlocked = levelUnlocked &&
           (rank < placementRank || previousCompleted);
+      final curriculumOverrides = levelId.toUpperCase() == 'A1'
+          ? <String, Map<String, String>>{
+              'A1_U1': {
+                'title': 'English Foundations',
+                'description': 'Les pronoms personnels, les nombres, les jours de la semaine et les mois.',
+              },
+              'A1_U2': {
+                'title': 'First Contacts',
+                'description': 'Saluer, prendre congé et faire connaissance lors d’une première rencontre.',
+              },
+            }
+          : const <String, Map<String, String>>{};
+      final override = curriculumOverrides[doc.id];
       units.add(UnitModel.fromFirestore({
         ...doc.data(),
+        if (override != null) ...override,
         'isLocked': !unlocked,
         'isCompleted': completed,
       }, doc.id));
