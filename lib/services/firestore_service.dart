@@ -212,10 +212,11 @@ class FirestoreService {
   ) async {
     final snapshot = await _db.collection('levels')
         .doc(levelId).collection('units').get();
-    return snapshot.docs.isNotEmpty &&
+    final allUnitsDone = snapshot.docs.isNotEmpty &&
         snapshot.docs.every(
           (doc) => completedUnits.contains(_unitKey(levelId, doc.id)),
         );
+    return allUnitsDone && await hasCompletedLevelQuiz(levelId);
   }
 
 // STUDY TIME
