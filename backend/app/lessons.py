@@ -61,11 +61,15 @@ def _assert_learning_access(
             database.collection("levels").document(previous_level)
             .collection("units").stream()
         )
-        if not previous_units or any(
-            unit_key(previous_level, doc.id) not in completed_units
-            for doc in previous_units
+        profile_snapshot = database.collection("users").document(uid).get()
+        profile = profile_snapshot.to_dict() or {}
+        completed_level_quizzes = set(profile.get("completedLevelQuizzes") or [])
+        if (
+            not previous_units
+            or any(unit_key(previous_level, doc.id) not in completed_units for doc in previous_units)
+            or previous_level not in completed_level_quizzes
         ):
-            raise HTTPException(status_code=403, detail="This CEFR level is locked.")
+            raise HTTPException(status_code=403, detail="Complete the previous level and its final quiz first.")
 
     units = list(
         database.collection("levels").document(level)
