@@ -5,6 +5,7 @@ class UnitModel {
   final String description;
   final int order;
   final bool isLocked;
+  final bool isCompleted;
 
   UnitModel({
     required this.id,
@@ -12,6 +13,7 @@ class UnitModel {
     required this.description,
     required this.order,
     this.isLocked = false,
+    this.isCompleted = false,
   });
 
   factory UnitModel.fromFirestore(
@@ -24,6 +26,7 @@ class UnitModel {
       description: data['description'] as String? ?? 'Pas de description',
       order: (data['order'] as num?)?.toInt() ?? 0,
       isLocked: data['isLocked'] == true,
+      isCompleted: data['isCompleted'] == true,
     );
   }
 }
@@ -35,6 +38,7 @@ class ModuleModel {
   final String duration;
   final int order;
   final bool isLocked;
+  final bool isCompleted;
 
   ModuleModel({
     required this.id,
@@ -43,6 +47,7 @@ class ModuleModel {
     required this.duration,
     required this.order,
     this.isLocked = false,
+    this.isCompleted = false,
   });
 
   factory ModuleModel.fromFirestore(
@@ -56,6 +61,7 @@ class ModuleModel {
       duration: data['duration'] as String? ?? '',
       order: (data['order'] as num?)?.toInt() ?? 0,
       isLocked: data['isLocked'] == true,
+      isCompleted: data['isCompleted'] == true,
     );
   }
 }
