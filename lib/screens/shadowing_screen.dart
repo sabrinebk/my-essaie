@@ -335,6 +335,8 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       }
     }
 
+    if (!mounted) return;
+
     await showDialog(
       context: context,
       builder: (_) => AlertDialog(
