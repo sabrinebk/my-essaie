@@ -306,6 +306,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
           attempts: List<VocabAttempt>.unmodifiable(_attempts),
           xpEarned: xpEarned,
           passed: passed,
+          duration: DateTime.now().difference(_startedAt),
         ),
       ),
     );
