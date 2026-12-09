@@ -46,6 +46,8 @@ class FirestoreService {
       'skills': {},
       'comprehension': {},
       'shadowingDone': {},
+      'completedModules': [],
+      'completedUnits': [],
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
