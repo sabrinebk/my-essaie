@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 
 import 'package:material_ui/material_ui.dart';
 
@@ -59,7 +61,12 @@ class ModuleCard extends StatelessWidget {
       iconBg = AppColors.primaryLight;
     }
 
-    return Container(
+    return ImageFiltered(
+      imageFilter: ImageFilter.blur(
+        sigmaX: isLocked ? 2.5 : 0,
+        sigmaY: isLocked ? 2.5 : 0,
+      ),
+      child: Container(
       width: double.infinity,
       margin: const EdgeInsets.only(
         bottom: AppDimensions.paddingSmall,
@@ -228,7 +235,7 @@ class ModuleCard extends StatelessWidget {
           ],
         ],
       ),
-    );
+    ));
   }
 
   String _getTypeName(String type) {
