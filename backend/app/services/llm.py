@@ -1,9 +1,14 @@
 import json
 import time
+
 from google import genai
+
 from ..config import settings
 
 _client = None
+
+_RETRY_CODES = {429, 500, 503, 504}
+_SKIP_CODES = {400, 401, 403, 404}
 
 
 def client():
@@ -19,23 +24,18 @@ def client():
 
 
 def _models() -> list[str]:
-    models = [settings.llm_model]
-    fallback = settings.llm_fallback_model.strip()
-    if fallback and fallback not in models:
-        models.append(fallback)
-    return models
+    """Return the configured primary model followed by unique fallbacks."""
+    models = [settings.llm_model.strip()]
+    fallbacks = [
+        item.strip()
+        for item in settings.llm_fallback_models.split(",")
+        if item.strip()
+    ]
+    # Backward compatibility with older .env files.
+    if settings.llm_fallback_model.strip():
+        fallbacks.append(settings.llm_fallback_model.strip())
 
-
-# Codes à réessayer (surcharge / limite de débit) puis à basculer sur un autre modèle.
-_RETRY_CODES = {429, 500, 503, 504}
-# Modèle introuvable ou retiré : inutile de réessayer, on passe au suivant.
-_SKIP_CODES = {404}
-
-
-def _models() -> list[str]:
-    models = [settings.llm_model]
-    models += [m.strip() for m in settings.llm_fallback_models.split(",") if m.strip()]
-    return list(dict.fromkeys(models))
+    return list(dict.fromkeys(model for model in [*models, *fallbacks] if model))
 
 
 def _generate(model: str, system: str, user: str, max_tokens: int) -> dict:
@@ -45,20 +45,26 @@ def _generate(model: str, system: str, user: str, max_tokens: int) -> dict:
         config={
             "response_mime_type": "application/json",
             "max_output_tokens": max_tokens,
+            "temperature": 0.35,
         },
     )
 
     if not response.text:
         raise RuntimeError("Gemini returned an empty response")
 
-    return json.loads(response.text)
+    parsed = json.loads(response.text)
+    if not isinstance(parsed, dict):
+        raise ValueError("Gemini response must be a JSON object")
+    return parsed
 
 
-def ask_json(system: str, user: str, max_tokens: int = 700) -> dict:
+def ask_json(system: str, user: str, max_tokens: int = 1200) -> dict:
+    """Generate JSON with one short retry for transient errors and model fallback."""
     last_error: Exception | None = None
 
     for model in _models():
-        for attempt in range(3):
+        attempts = 2
+        for attempt in range(attempts):
             try:
                 return _generate(model, system, user, max_tokens)
             except Exception as exc:  # noqa: BLE001
@@ -66,15 +72,16 @@ def ask_json(system: str, user: str, max_tokens: int = 700) -> dict:
                 code = getattr(exc, "code", None)
 
                 if code in _SKIP_CODES:
-                    break  # modèle indisponible : modèle suivant
+                    break
 
-                if code in _RETRY_CODES and attempt < 2:
-                    time.sleep(2 * (attempt + 1))  # 2 s puis 4 s
+                if code in _RETRY_CODES and attempt < attempts - 1:
+                    time.sleep(1)
                     continue
 
                 if code in _RETRY_CODES:
-                    break  # encore surchargé : modèle suivant
+                    break
 
-                raise  # autre erreur (clé invalide, JSON...) : on remonte
+                # Invalid JSON/schema and configuration errors are not retried.
+                raise
 
     raise last_error or RuntimeError("No Gemini model available")
