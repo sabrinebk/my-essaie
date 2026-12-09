@@ -8,6 +8,7 @@ import '../models/unit_model.dart';
 import '../services/firestore_service.dart';
 import '../widgets/unit_card.dart';
 import 'unit_details_screen.dart';
+import 'level_quiz_screen.dart';
 
 class UnitListScreen extends StatefulWidget {
   final String levelId;
@@ -88,6 +89,8 @@ class _UnitListScreenState extends State<UnitListScreen> {
                 final units = snapshot.data ?? [];
                 final totalUnits = units.length;
 
+                final allUnitsCompleted = units.isNotEmpty && units.every((unit) => unit.isCompleted);
+
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -133,6 +136,27 @@ class _UnitListScreenState extends State<UnitListScreen> {
 
                     const SizedBox(height: AppDimensions.spaceL),
 
+                    if (allUnitsCompleted) ...[
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          icon: const Icon(Icons.quiz_outlined),
+                          label: const Text('Passer le quiz final du niveau'),
+                          onPressed: () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => LevelQuizScreen(
+                                  levelId: widget.levelId,
+                                  levelName: widget.levelName,
+                                ),
+                              ),
+                            );
+                            if (mounted) setState(_loadUnits);
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: AppDimensions.spaceL),
+                    ],
                     if (units.isEmpty)
                       const Center(
                         child: Text(
