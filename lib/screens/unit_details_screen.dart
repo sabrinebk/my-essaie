@@ -1,6 +1,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../services/api_service.dart';
 import '../services/firestore_service.dart';
 import '../models/module_model.dart';
 import '../widgets/module_card.dart';
@@ -10,6 +11,7 @@ import '../theme/app_text_styles.dart';
 import 'listening_screen.dart';
 import 'grammar_screen.dart';
 import 'vocabulary_screen.dart';
+import 'shadowing_screen.dart';
 
 class UnitDetailsScreen extends StatefulWidget {
   final String unitTitle;
@@ -40,6 +42,18 @@ class _UnitDetailsScreenState extends State<UnitDetailsScreen> {
   void initState() {
     super.initState();
     _loadModules();
+    _prefetchUnit();
+  }
+
+  Future<void> _prefetchUnit() async {
+    try {
+      await ApiService.instance.prefetchUnit(
+        level: widget.levelId,
+        unitId: widget.unitId,
+      );
+    } catch (_) {
+      // Prefetch is an optimization: opening a module still triggers its own job.
+    }
   }
 
   void _loadModules() {
@@ -105,11 +119,22 @@ class _UnitDetailsScreenState extends State<UnitDetailsScreen> {
       }
 
       if (type == 'shadowing' || type == 'speaking') {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Ouverture du module Shadowing à configurer.'),
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ShadowingScreen(
+              texts: const [],
+              title: module.title,
+              levelId: widget.levelId,
+              unitId: widget.unitId,
+              moduleId: module.id,
+              topic: module.title,
+            ),
           ),
         );
+
+        if (!mounted) return;
+        setState(_loadModules);
         return;
       }
 
