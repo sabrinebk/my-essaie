@@ -65,11 +65,22 @@ class AudioService {
 
   /// Voix de l'appareil (gratuit, hors-ligne). `slow` = lecture lente.
   Future<void> speakLocal(String text, {bool slow = false}) async {
-    await _tts.stop();
-    await _tts.setLanguage('en-US');
-    await _tts.setPitch(1.0);
-    await _tts.setSpeechRate(slow ? (kIsWeb ? 0.6 : 0.3) : (kIsWeb ? 0.95 : 0.5));
-    await _tts.speak(text);
+    if (text.trim().isEmpty) return;
+
+    // Le moteur SpeechSynthesis du navigateur peut refuser une lecture
+    // automatique (voix indisponible, lecture non autorisée, etc.).
+    // Une erreur audio ne doit jamais interrompre l'écran d'apprentissage.
+    try {
+      await _tts.stop();
+      await _tts.setLanguage('en-US');
+      await _tts.setPitch(1.0);
+      await _tts.setSpeechRate(
+        slow ? (kIsWeb ? 0.6 : 0.3) : (kIsWeb ? 0.95 : 0.5),
+      );
+      await _tts.speak(text);
+    } catch (_) {
+      // La lecture reste facultative : l'apprenant peut continuer sans audio.
+    }
   }
 
   /// Voix Azure (via le backend) avec cache local ; sans backend ou sur le Web : voix de l'appareil.
