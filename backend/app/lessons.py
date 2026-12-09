@@ -419,6 +419,30 @@ Requirements: exactly 5 original, natural English phrases/sentences that fit the
 Use the same vocabulary and names as the other modules. Difficulty should be easy, medium or hard.
 """
 
+    if req.level == "A1" and req.unit_id == "A1_U1" and req.module_id == "A1_U1_M1":
+        instructions += """
+SPECIAL FOCUS: Teach only the subject personal pronouns I, you, he, she, it, we, they.
+Explain in French when each pronoun is used, including he for a boy/man, she for a girl/woman,
+it for an animal/object when appropriate, and we/they for groups. Use very short A1 examples.
+Do not turn this into a greetings lesson or a full lesson on the verb to be.
+"""
+    if req.level == "A1" and req.unit_id == "A1_U1" and req.module_id == "A1_U1_M2":
+        instructions += """
+SPECIAL FOCUS: This is a complete beginner lesson on numbers from 1 to 10,000.
+The eight word entries must cover: 1–10; 11–19; the tens 20, 30, 40, 50, 60, 70, 80, 90;
+compound numbers such as 21–99; 100–999; 1,000–9,999; and 10,000.
+Explicitly teach the construction: 25 = twenty-five (twenty + five);
+150 = one hundred and fifty (one hundred + fifty). Mention the hyphen in compound
+numbers from 21 to 99. Include these exact examples in the visible word/example content,
+not only in hidden prompt context. Explain in French, with English examples.
+"""
+    if req.level == "A1" and req.unit_id == "A1_U1" and req.module_id == "A1_U1_M3":
+        instructions += """
+SPECIAL FOCUS: Cover all seven days (Monday through Sunday) and all twelve months
+(January through December). Include their French translations and simple date/calendar
+sentences. Do not omit any day or month from the listening script and vocabulary.
+"""
+
     return system, common + instructions
 
 
