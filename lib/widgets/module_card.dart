@@ -196,7 +196,7 @@ class ModuleCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          '${module.duration} • ${_getTypeName(module.type)}',
+                          'Durée estimée : ${module.duration} • ${_getTypeName(module.type)}',
                           style: AppTextStyles.bodySecondary.copyWith(
                             fontSize: 11,
                           ),
