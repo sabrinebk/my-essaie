@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/learning.dart';
 import '../data/learning_units.dart';
+import '../services/api_service.dart';
 import '../services/audio_service.dart';
 import '../services/firestore_service.dart';
 import '../theme/app_colors.dart';
@@ -41,6 +42,7 @@ class _ListeningScreenState extends State<ListeningScreen> {
   bool _isPlaying = false;
   bool _showText = false;
   bool _isExercise = false;
+  bool _isQuiz = false;
   bool _isFinishing = false;
 
   String _passageTitle = '';
@@ -48,6 +50,11 @@ class _ListeningScreenState extends State<ListeningScreen> {
 
   List<Vocab> _vocab = [];
   List<String> _sentences = [];
+  List<Map<String, dynamic>> _questions = [];
+  int _questionIndex = 0;
+  String? _selectedOption;
+  bool _quizChecked = false;
+  int _quizCorrectCount = 0;
 
   int _sentenceIndex = 0;
   int _correctCount = 0;
@@ -108,7 +115,38 @@ class _ListeningScreenState extends State<ListeningScreen> {
       debugPrint('Listening Firestore error: $e');
     }
 
-    // 2. Find the corresponding local lesson.
+    // 2. Request the shared AI lesson. The backend serves its Firestore cache
+    // or starts generation in the background; every learner receives the same base.
+    try {
+      final generated = await ApiService.instance.generateLesson(
+        level: widget.levelId,
+        unitId: widget.unitId,
+        moduleId: widget.moduleId,
+        moduleType: 'listening',
+        topic: widget.topic,
+      );
+      if (generated.isNotEmpty) firestoreContent = generated;
+
+      final personalized = await ApiService.instance.generatePersonalizedExercises(
+        level: widget.levelId,
+        unitId: widget.unitId,
+        moduleId: widget.moduleId,
+        moduleType: 'listening',
+        topic: widget.topic,
+        lesson: generated,
+      );
+      final privateQuestions = personalized?['questions'];
+      if (privateQuestions is List) {
+        _questions = privateQuestions
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+      }
+    } catch (e) {
+      debugPrint('Listening AI unavailable; using Firestore/local fallback: $e');
+    }
+
+    // 3. Find the corresponding local lesson.
     int? unitOrder;
 
     try {
@@ -130,8 +168,14 @@ class _ListeningScreenState extends State<ListeningScreen> {
 
     localUnit = _findLocalUnit(unitOrder);
 
-    // 3. Use Firestore content first, then local lesson data.
+    // 4. Use generated/Firestore content first, then local lesson data.
     final content = firestoreContent ?? {};
+    if (_questions.isEmpty && content['questions'] is List) {
+      _questions = (content['questions'] as List)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+    }
 
     final localPassage = localUnit?.passage ?? '';
 
@@ -374,8 +418,13 @@ class _ListeningScreenState extends State<ListeningScreen> {
 
     setState(() {
       _isExercise = true;
+      _isQuiz = false;
       _sentenceIndex = 0;
       _correctCount = 0;
+      _quizCorrectCount = 0;
+      _questionIndex = 0;
+      _selectedOption = null;
+      _quizChecked = false;
     });
 
     _loadSentence();
@@ -467,6 +516,39 @@ class _ListeningScreenState extends State<ListeningScreen> {
       return;
     }
 
+    if (_questions.isNotEmpty) {
+      setState(() {
+        _isExercise = false;
+        _isQuiz = true;
+        _questionIndex = 0;
+        _selectedOption = null;
+        _quizChecked = false;
+      });
+      return;
+    }
+
+    await _finishLesson();
+  }
+
+  void _checkQuizAnswer() {
+    if (_quizChecked || _selectedOption == null || _questions.isEmpty) return;
+    final question = _questions[_questionIndex];
+    final options = (question['options'] as List? ?? []).map((e) => e.toString()).toList();
+    final correctIndex = question['correct_index'];
+    final selectedIndex = options.indexOf(_selectedOption!);
+    if (selectedIndex == correctIndex) _quizCorrectCount++;
+    setState(() => _quizChecked = true);
+  }
+
+  Future<void> _nextQuestion() async {
+    if (_questionIndex < _questions.length - 1) {
+      setState(() {
+        _questionIndex++;
+        _selectedOption = null;
+        _quizChecked = false;
+      });
+      return;
+    }
     await _finishLesson();
   }
 
@@ -481,11 +563,13 @@ class _ListeningScreenState extends State<ListeningScreen> {
       _isFinishing = true;
     });
 
-    final percentage = _sentences.isEmpty
+    final totalItems = _sentences.length + _questions.length;
+    final totalCorrect = _correctCount + _quizCorrectCount;
+    final percentage = totalItems == 0
         ? 0
-        : (100 * _correctCount / _sentences.length).round();
+        : (100 * totalCorrect / totalItems).round();
 
-    final xp = 15 + (_correctCount * 5);
+    final xp = 15 + (totalCorrect * 5);
 
     try {
       // Keep YOUR existing Firestore progression logic.
@@ -584,9 +668,11 @@ class _ListeningScreenState extends State<ListeningScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         title: Text(
-          _isExercise
-              ? 'Remets dans l’ordre ${_sentenceIndex + 1}/${_sentences.length}'
-              : 'Leçon d’écoute',
+          _isQuiz
+              ? 'Compréhension ${_questionIndex + 1}/${_questions.length}'
+              : (_isExercise
+                  ? 'Remets dans l’ordre ${_sentenceIndex + 1}/${_sentences.length}'
+                  : 'Leçon d’écoute'),
           style: AppTextStyles.h2,
         ),
         leading: IconButton(
@@ -602,9 +688,75 @@ class _ListeningScreenState extends State<ListeningScreen> {
             ? const Center(
                 child: CircularProgressIndicator(),
               )
-            : _isExercise
-                ? _buildExercise()
-                : _buildLesson(),
+            : _isQuiz
+                ? _buildQuiz()
+                : (_isExercise ? _buildExercise() : _buildLesson()),
+      ),
+    );
+  }
+
+  // =========================================================
+  // PERSONALIZED LISTENING COMPREHENSION
+  // =========================================================
+
+  Widget _buildQuiz() {
+    if (_questions.isEmpty) return const Center(child: Text('Aucune question disponible.'));
+    final question = _questions[_questionIndex];
+    final options = (question['options'] as List? ?? []).map((e) => e.toString()).toList();
+    final correctIndex = question['correct_index'];
+    final selectedIndex = _selectedOption == null ? -1 : options.indexOf(_selectedOption!);
+    final isCorrect = _quizChecked && selectedIndex == correctIndex;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LinearProgressIndicator(
+            value: (_questionIndex + 1) / _questions.length,
+            minHeight: 7,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          const SizedBox(height: 22),
+          Text('Question ${_questionIndex + 1} sur ${_questions.length}',
+              style: AppTextStyles.label.copyWith(color: AppColors.primary)),
+          const SizedBox(height: 12),
+          Text(question['question']?.toString() ?? '', style: AppTextStyles.h2),
+          const SizedBox(height: 18),
+          for (var i = 0; i < options.length; i++)
+            RadioListTile<String>(
+              value: options[i],
+              groupValue: _selectedOption,
+              onChanged: _quizChecked ? null : (value) => setState(() => _selectedOption = value),
+              title: Text(options[i]),
+              contentPadding: EdgeInsets.zero,
+            ),
+          if (_quizChecked)
+            Container(
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: isCorrect ? AppColors.successLight : AppColors.inputFill,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                '${isCorrect ? 'Bonne réponse !' : 'La bonne réponse : ${options[correctIndex is int && correctIndex >= 0 && correctIndex < options.length ? correctIndex : 0]}' }\n${question['explanation'] ?? ''}',
+                style: AppTextStyles.body,
+              ),
+            ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: _quizChecked
+                  ? _nextQuestion
+                  : (_selectedOption == null ? null : _checkQuizAnswer),
+              child: Text(_quizChecked
+                  ? (_questionIndex == _questions.length - 1 ? 'Terminer' : 'Question suivante')
+                  : 'Vérifier'),
+            ),
+          ),
+        ],
       ),
     );
   }
