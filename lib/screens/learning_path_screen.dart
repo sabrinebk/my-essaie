@@ -40,25 +40,8 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
     _levelsFuture = _fetchLevels();
   }
 
-  Future<List<Map<String, dynamic>>> _fetchLevels() async {
-    final snapshot = await _firestoreService.getLevels();
-
-    final levels = snapshot.docs.map((doc) {
-      final data = doc.data();
-
-      return <String, dynamic>{
-        'id': doc.id,
-        'name': data['name'] as String? ?? doc.id,
-        'order': (data['order'] as num?)?.toInt() ?? 0,
-        'isLocked': data['isLocked'] == true,
-      };
-    }).toList();
-
-    levels.sort(
-      (a, b) => (a['order'] as int).compareTo(b['order'] as int),
-    );
-
-    return levels;
+  Future<List<Map<String, dynamic>>> _fetchLevels() {
+    return _firestoreService.getLevelsWithAccess();
   }
 
   Future<void> _refreshLevels() async {
