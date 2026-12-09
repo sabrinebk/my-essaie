@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     llm_provider: str = "gemini"
     # Fast Gemini Flash model; can be switched to Groq in backend/.env.
     llm_model: str = "gemini-3.8-flash"
-    llm_fallback_models: str = "gemini-3.1-flash-lite"
+    llm_fallback_models: str = "gemini-3.5-flash-lite"
     llm_fallback_model: str = ""
 
     # Groq is an optional OpenAI-compatible provider.
