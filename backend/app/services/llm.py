@@ -54,12 +54,12 @@ def _models() -> list[str]:
 def _parse_json_object(raw: str) -> dict:
     """Accept a JSON object even if a model wraps it in fences or adds prose."""
     text = raw.strip()
-    text = re.sub(r"^\`\`\`(?:json)?\\s*", "", text, flags=re.IGNORECASE)
-    text = re.sub(r"\\s*\`\`\`$", "", text)
+    fence = chr(96) * 3
+    text = re.sub(r"^" + re.escape(fence) + r"(?:json)?\s*", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s*" + re.escape(fence) + r"$", "", text)
     start = text.find("{")
     if start < 0:
         raise ValueError("The AI response contains no JSON object.")
-    # Find the matching closing brace without being confused by braces in strings.
     depth = 0
     in_string = False
     escaped = False
@@ -69,7 +69,7 @@ def _parse_json_object(raw: str) -> dict:
         if in_string:
             if escaped:
                 escaped = False
-            elif char == "\\\\":
+            elif char == "\\":
                 escaped = True
             elif char == '"':
                 in_string = False
@@ -86,12 +86,11 @@ def _parse_json_object(raw: str) -> dict:
     if end is None:
         raise ValueError("The AI response contains incomplete/truncated JSON.")
     candidate = text[start:end]
-    candidate = re.sub(r",\\s*([}\\]])", r"\\1", candidate)
+    candidate = re.sub(r",\s*([}\]])", r"\1", candidate)
     parsed = json.loads(candidate)
     if not isinstance(parsed, dict):
         raise ValueError("AI response must be a JSON object.")
     return parsed
-
 
 def _generate_gemini(model: str, system: str, user: str, max_tokens: int) -> dict:
     response = _gemini().models.generate_content(
