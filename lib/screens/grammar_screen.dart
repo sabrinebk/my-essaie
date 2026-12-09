@@ -33,6 +33,9 @@ class _GrammarScreenState extends State<GrammarScreen> {
   bool _checked = false;
   bool _finished = false;
   int _correctCount = 0;
+  int _percentage = 0;
+  int _xpEarned = 0;
+  Duration _elapsed = Duration.zero;
 
   @override
   void initState() {
@@ -135,18 +138,26 @@ class _GrammarScreenState extends State<GrammarScreen> {
       return;
     }
 
-    setState(() => _finished = true);
     final percentage = _exercises.isEmpty
         ? 0
         : (_correctCount * 100 / _exercises.length).round();
     final duration = DateTime.now().difference(_startedAt);
-    final xp = percentage >= 60 ? _correctCount * 5 : 0;
+    final passed = percentage >= 60;
+    final alreadyCompleted = await FirestoreService.instance.isModuleCompleted(
+      levelId: widget.levelId,
+      unitId: widget.unitId,
+      moduleId: widget.moduleId,
+    );
+    final xp = passed && !alreadyCompleted ? _correctCount * 5 : 0;
+    _percentage = percentage;
+    _elapsed = duration;
+    _xpEarned = xp;
     try {
       await FirestoreService.instance.updateSkill('grammar', percentage);
       await FirestoreService.instance.addStudyTime(duration);
       await FirestoreService.instance.addXp(xp);
       await FirestoreService.instance.touchStreak();
-      if (percentage >= 60) {
+      if (passed) {
         await FirestoreService.instance.completeModule(
           levelId: widget.levelId,
           unitId: widget.unitId,
@@ -156,6 +167,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
     } catch (error) {
       debugPrint('GRAMMAR: sauvegarde de la progression impossible ($error)');
     }
+    if (mounted) setState(() => _finished = true);
   }
 
   String _formatLessonDuration(Duration duration) {
@@ -276,8 +288,8 @@ class _GrammarScreenState extends State<GrammarScreen> {
                   ),
                   child: Text(
                     'Série terminée : $_correctCount / ${_exercises.length} bonnes réponses.\\n'
-                    'Résultat : $percentage% • Durée : ${_formatLessonDuration(duration)}\\n'
-                    '+$xp XP',
+                    'Résultat : $_percentage% • Durée : ${_formatLessonDuration(_elapsed)}\\n'
+                    '+$_xpEarned XP',
                     style: AppTextStyles.label,
                   ),
                 )
