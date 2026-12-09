@@ -318,6 +318,23 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
 
   Future<void> _showSummary() async {
     final avg = _scores.isEmpty ? 0 : (_scores.reduce((a, b) => a + b) / _scores.length).round();
+
+    // Le module de shadowing est validé lorsque toutes les phrases ont
+    // atteint le seuil de réussite individuel (70 %).
+    if (_texts.isNotEmpty && _done.length == _texts.length &&
+        widget.levelId != null && widget.unitId != null &&
+        widget.moduleId != null) {
+      try {
+        await FirestoreService.instance.completeModule(
+          levelId: widget.levelId!,
+          unitId: widget.unitId!,
+          moduleId: widget.moduleId!,
+        );
+      } catch (error) {
+        debugPrint('SHADOWING: progression non enregistrée ($error)');
+      }
+    }
+
     await showDialog(
       context: context,
       builder: (_) => AlertDialog(
