@@ -569,7 +569,12 @@ class _ListeningScreenState extends State<ListeningScreen> {
         ? 0
         : (100 * totalCorrect / totalItems).round();
 
-    final xp = 15 + (totalCorrect * 5);
+    final alreadyCompleted = await _firestore.isModuleCompleted(
+      levelId: widget.levelId,
+      unitId: widget.unitId,
+      moduleId: widget.moduleId,
+    );
+    final xp = alreadyCompleted ? 0 : 15 + (totalCorrect * 5);
 
     try {
       // Keep YOUR existing Firestore progression logic.
