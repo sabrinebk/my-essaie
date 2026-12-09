@@ -1,22 +1,30 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+
+
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # Resolve .env from backend/, regardless of the terminal's current directory.
+    model_config = SettingsConfigDict(
+        env_file=BACKEND_DIR / ".env",
+        extra="ignore",
+    )
 
     gemini_api_key: str = ""
     groq_api_key: str = ""
     llm_provider: str = "gemini"
-    # Gemini Flash: rapide et adapté à la génération de contenus pédagogiques.
+    # Fast Gemini Flash model; can be switched to Groq in backend/.env.
     llm_model: str = "gemini-3.8-flash"
     llm_fallback_models: str = "gemini-3.1-flash-lite"
     llm_fallback_model: str = ""
 
-    # Groq est un fournisseur alternatif compatible avec l'API Chat Completions.
+    # Groq is an optional OpenAI-compatible provider.
     groq_model: str = "openai/gpt-oss-20b"
 
-    # Pydantic lit .env, mais Firebase Admin ne lit pas automatiquement les valeurs
-    # de BaseSettings : le chemin est donc passé explicitement à l'initialisation.
+    # Firebase Admin service-account path; relative paths resolve from backend/.
     google_application_credentials: str = ""
 
     azure_speech_key: str = ""
