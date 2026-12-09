@@ -131,7 +131,7 @@ Le client Flutter doit aussi pointer vers l'URL du backend dans
 
 ### Cache et tâches en arrière-plan
 
-La version du contenu est contrôlée par `LESSON_CONTENT_VERSION` (actuellement `3`).
+La version du contenu est contrôlée par `LESSON_CONTENT_VERSION` (actuellement `4`).
 Après une modification importante des prompts ou du format JSON, incrémenter cette
 version pour invalider proprement les anciennes leçons partagées.
 
