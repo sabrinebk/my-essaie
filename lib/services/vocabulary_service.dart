@@ -24,37 +24,32 @@ class VocabularyService {
   }) async {
     Map<String, dynamic>? sharedContent;
 
-    // 1. Shared Firestore cache (same document for every learner at this module).
+    // 1. Ask the backend first: it validates the shared cache version and
+    // queues a new common lesson when the cache is missing or obsolete.
     try {
-      final snapshot = await FirebaseFirestore.instance
-          .collection('levels')
-          .doc(levelId)
-          .collection('units')
-          .doc(unitId)
-          .collection('modules')
-          .doc(moduleId)
-          .get();
-
-      final raw = snapshot.data()?['content'];
-      if (raw is Map) {
-        sharedContent = Map<String, dynamic>.from(raw);
-      }
+      sharedContent = await ApiService.instance.generateLesson(
+        level: levelId,
+        unitId: unitId,
+        moduleId: moduleId,
+        moduleType: 'vocabulary',
+        topic: title,
+      );
     } catch (error) {
-      debugPrint('VOCABULAIRE : lecture Firestore impossible ($error)');
-    }
-
-    // 2. If no usable shared cache exists, request the backend job.
-    if (VocabularyLesson.tryParse(sharedContent ?? const {}) == null) {
+      debugPrint('VOCABULAIRE : leçon distante indisponible ($error)');
+      // 2. Firestore is a read-only fallback when the API cannot be reached.
       try {
-        sharedContent = await ApiService.instance.generateLesson(
-          level: levelId,
-          unitId: unitId,
-          moduleId: moduleId,
-          moduleType: 'vocabulary',
-          topic: title,
-        );
-      } catch (error) {
-        debugPrint('VOCABULAIRE : leçon distante indisponible ($error)');
+        final snapshot = await FirebaseFirestore.instance
+            .collection('levels')
+            .doc(levelId)
+            .collection('units')
+            .doc(unitId)
+            .collection('modules')
+            .doc(moduleId)
+            .get();
+        final raw = snapshot.data()?['content'];
+        if (raw is Map) sharedContent = Map<String, dynamic>.from(raw);
+      } catch (cacheError) {
+        debugPrint('VOCABULAIRE : lecture Firestore impossible ($cacheError)');
       }
     }
 
