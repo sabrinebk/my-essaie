@@ -1,16 +1,14 @@
 """Firestore helpers for shared lessons and private learner exercises."""
 from __future__ import annotations
 
-import firebase_admin
 from firebase_admin import firestore
+
+from .firebase_admin import initialize_firebase
 
 
 def db():
-    """Return the Admin SDK Firestore client, initializing the default app once."""
-    try:
-        firebase_admin.get_app()
-    except ValueError:
-        firebase_admin.initialize_app()
+    """Return the Admin SDK Firestore client with explicit local credentials support."""
+    initialize_firebase()
     return firestore.client()
 
 
