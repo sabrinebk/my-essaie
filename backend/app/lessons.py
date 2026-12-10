@@ -464,13 +464,23 @@ Return:
 {
   "title": "Short title",
   "topic": "Exact required topic",
-  "introduction": "Short instruction in English",
+  "introduction": "Short learning objective in French",
+  "explanation": "Step-by-step explanation in French of the speaking skill or communicative pattern",
+  "examples": [
+    {"sentence": "English demonstration sentence", "translation": "French translation",
+     "explanation": "Short French explanation of when and how to use it"}
+  ],
   "texts": [
     {"text": "English sentence to repeat", "translation": "French translation",
      "difficulty": "easy"}
   ]
 }
-Requirements: exactly 5 original, natural English phrases/sentences that fit the unit scenario.
+Teaching order is mandatory: first provide a clear French explanation of the speaking
+skill or communicative objective (for example, pronunciation, useful sentence patterns,
+intonation or how to respond in the unit situation). Next provide 3–5 guided demonstration
+examples with English text and French translation, showing how to use the target expressions.
+Only after this explanation and demonstration, provide exactly 5 original, natural English
+phrases/sentences in "texts" for the learner's final shadowing and speaking practice.
 Use the same vocabulary and names as the other modules. Difficulty should be easy, medium or hard.
 """
 
@@ -579,6 +589,19 @@ def _validate_content(content: dict, req: LessonReq) -> None:
         texts = content.get("texts")
         if not isinstance(texts, list) or len(texts) != 5:
             raise ValueError("Speaking lesson must contain exactly 5 sentences.")
+        if not content.get("explanation"):
+            raise ValueError("Speaking lesson must contain a clear explanation.")
+        examples = content.get("examples")
+        if not isinstance(examples, list) or not 3 <= len(examples) <= 5:
+            raise ValueError("Speaking lesson must contain 3 to 5 demonstration examples.")
+        for example in examples:
+            if (
+                not isinstance(example, dict)
+                or not example.get("sentence")
+                or not example.get("translation")
+                or not example.get("explanation")
+            ):
+                raise ValueError("Invalid speaking demonstration example.")
         for item in texts:
             if not isinstance(item, dict) or not item.get("text") or not item.get("translation"):
                 raise ValueError("Invalid speaking sentence.")
