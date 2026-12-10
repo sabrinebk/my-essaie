@@ -183,7 +183,7 @@ class DashboardScreen extends StatelessWidget {
                           snapshot.connectionState == ConnectionState.waiting
                               ? 'Recherche de ta prochaine unité…'
                               : canContinue
-                                  ? '\${next['title']} • \${next['levelName']}'
+                                  ? "${next['title']} • ${next['levelName']}"
                                   : 'Toutes les unités accessibles sont terminées.',
                           style: AppTextStyles.bodySecondary,
                         ),
