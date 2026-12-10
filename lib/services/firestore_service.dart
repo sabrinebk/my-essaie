@@ -350,6 +350,78 @@ class FirestoreService {
     }, SetOptions(merge: true));
   }
 
+
+  // ==========================================
+  // MINI-GAMES (scores et XP propres à chaque utilisateur)
+  // ==========================================
+
+  Future<Map<String, int>> getGameHighScores() async {
+    final uid = _currentUid;
+    if (uid == null) throw Exception('Utilisateur non connecté.');
+
+    final snapshot = await _userDoc(uid).get();
+    final raw = snapshot.data()?['gameStats'];
+    if (raw is! Map) return <String, int>{};
+
+    final scores = <String, int>{};
+    for (final entry in raw.entries) {
+      final value = entry.value;
+      if (value is Map) {
+        scores[entry.key.toString()] =
+            (value['bestScore'] as num?)?.toInt() ?? 0;
+      }
+    }
+    return scores;
+  }
+
+  /// Enregistre une partie et crédite ses XP dans une transaction unique.
+  /// Les statistiques sont stockées dans le document privé de l'utilisateur.
+  Future<void> recordGameResult({
+    required String gameId,
+    required int score,
+    required int xp,
+  }) async {
+    final uid = _currentUid;
+    if (uid == null) throw Exception('Utilisateur non connecté.');
+    if (gameId.trim().isEmpty || score < 0 || xp < 0) {
+      throw ArgumentError('Résultat de jeu invalide.');
+    }
+
+    final ref = _userDoc(uid);
+    await _db.runTransaction((transaction) async {
+      final snapshot = await transaction.get(ref);
+      if (!snapshot.exists) {
+        throw Exception('Profil utilisateur introuvable.');
+      }
+
+      final data = snapshot.data() ?? <String, dynamic>{};
+      final rawStats = data['gameStats'];
+      final stats = rawStats is Map
+          ? Map<String, dynamic>.from(rawStats)
+          : <String, dynamic>{};
+      final rawGame = stats[gameId];
+      final previous = rawGame is Map
+          ? Map<String, dynamic>.from(rawGame)
+          : <String, dynamic>{};
+      final best = (previous['bestScore'] as num?)?.toInt() ?? 0;
+      final plays = (previous['plays'] as num?)?.toInt() ?? 0;
+
+      stats[gameId] = {
+        'bestScore': score > best ? score : best,
+        'lastScore': score,
+        'plays': plays + 1,
+        'lastPlayedAt': FieldValue.serverTimestamp(),
+      };
+
+      transaction.set(ref, {
+        'gameStats': stats,
+        'xp': FieldValue.increment(xp),
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    });
+  }
+
+
   // ==========================================
   // MARK SHADOWING TASK DONE
   // ==========================================
