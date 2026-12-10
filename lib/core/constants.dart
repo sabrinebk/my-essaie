@@ -12,7 +12,7 @@ String get kApiBaseUrl {
 }
 
 const List<String> kLevels = ['A1', 'A2', 'B1', 'B2', 'C1'];
-const int kXpPerCorrect = 10;
+const int kXpPerCorrect = 5;
 const int kDailyGoalMinutes = 20;
 
 /// true si un backend a été configuré (--dart-define=API_URL=...).
