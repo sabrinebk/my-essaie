@@ -302,7 +302,10 @@ class _GrammarScreenState extends State<GrammarScreen> {
                 const SizedBox(height: 12),
                 RadioGroup<String>(
                   groupValue: _selected,
-                  onChanged: _checked ? null : (value) => setState(() => _selected = value),
+                  onChanged: (value) {
+                    if (_checked) return;
+                    setState(() => _selected = value);
+                  },
                   child: Column(
                     children: [
                       for (final rawOption in options)
