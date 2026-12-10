@@ -18,13 +18,13 @@ class DashboardScreen extends StatelessWidget {
     final value = profile.settings['dailyGoalMinutes'] ??
         profile.settings['dailyGoal'] ??
         20;
-    if (value is num) return value.toInt().clamp(1, 240);
-    return int.tryParse(value.toString())?.clamp(1, 240) ?? 20;
+    if (value is num) return value.toInt().clamp(1, 240).toInt();
+    return int.tryParse(value.toString())?.clamp(1, 240).toInt() ?? 20;
   }
 
   int _skillScore(String key) {
     final value = profile.skill(key);
-    return value.clamp(0, 100);
+    return value.clamp(0, 100).toInt();
   }
 
   @override
@@ -33,7 +33,7 @@ class DashboardScreen extends StatelessWidget {
         ? 'Apprenant'
         : profile.name.trim();
     final goal = _dailyGoal();
-    final goalRatio = (profile.todayMinutes / goal).clamp(0.0, 1.0);
+    final goalRatio = (profile.todayMinutes / goal).clamp(0.0, 1.0).toDouble();
     final totalLessons = profile.completedLessons.length;
     final level = (profile.level ?? '').trim().isEmpty
         ? 'À définir'
