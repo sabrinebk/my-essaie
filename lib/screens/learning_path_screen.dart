@@ -247,8 +247,8 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
                           onTap: () => _openLevel(context, level),
                           child: ImageFiltered(
                             imageFilter: ImageFilter.blur(
-                              sigmaX: isLocked ? 0.35 : 0,
-                              sigmaY: isLocked ? 0.35 : 0,
+                              sigmaX: 0,
+                              sigmaY: 0,
                             ),
                             child: Container(
                             padding: const EdgeInsets.all(16),
@@ -305,7 +305,7 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
                                           fontSize: 15,
                                           fontWeight: FontWeight.w800,
                                           color: isLocked
-                                              ? AppColors.lockedText
+                                              ? AppColors.textSecondary
                                               : null,
                                         ),
                                       ),
