@@ -12,6 +12,7 @@ import '../services/audio_service.dart';
 import '../services/firestore_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/module_result_summary.dart';
 
 class ListeningScreen extends StatefulWidget {
   final String levelId;
@@ -605,60 +606,27 @@ class _ListeningScreenState extends State<ListeningScreen> {
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (dialogContext) {
-          return AlertDialog(
-            title: Text(passed ? 'Leçon validée !' : 'Continue à t’entraîner'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  passed ? Icons.check_circle : Icons.refresh,
-                  color: passed ? Colors.green : AppColors.primary,
-                  size: 60,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  '$totalCorrect / $totalItems bonnes réponses',
-                  style: AppTextStyles.h2,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Résultat : $percentage%',
-                  style: AppTextStyles.body,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Temps passé : ${_formatLessonDuration(DateTime.now().difference(_start))}',
-                  style: AppTextStyles.body,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  '+$xp XP',
-                  style: AppTextStyles.h2.copyWith(
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  passed
-                      ? 'Module validé et progression enregistrée.'
-                      : 'Il faut obtenir au moins 60 % pour valider ce module. Tu peux le refaire.',
-                  textAlign: TextAlign.center,
-                ),
-              ],
+        builder: (dialogContext) => AlertDialog(
+          content: SingleChildScrollView(
+            child: ModuleResultSummary(
+              moduleTitle: widget.moduleTitle,
+              correct: totalCorrect,
+              total: totalItems,
+              duration: DateTime.now().difference(_start),
+              xpEarned: xp,
+              passed: passed,
             ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.of(dialogContext).pop();
-                  Navigator.of(context).pop();
-                },
-                child: const Text('Continuer'),
-              ),
-            ],
-          );
-        },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+                Navigator.of(context).pop();
+              },
+              child: const Text('Continuer'),
+            ),
+          ],
+        ),
       );
     } catch (e) {
       if (!mounted) return;
