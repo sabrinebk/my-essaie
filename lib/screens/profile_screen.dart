@@ -83,7 +83,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       initialData: widget.profile,
       builder: (context, snapshot) {
         final p = snapshot.data ?? widget.profile;
-        final best = p.bestStreak > p.streak ? p.bestStreak : p.streak;
 
         return Scaffold(
           appBar: AppBar(title: const Text('Profil')),
@@ -112,17 +111,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               Center(child: Text(p.email, style: AppTextStyles.bodySecondary.copyWith(color: c.textSecondary))),
               const SizedBox(height: AppDimensions.spaceL),
-              Row(children: [
-                _Stat('Niveau', p.level ?? '—'),
-                _Stat('XP', '${p.xp}'),
-                _Stat('Série', '${p.streak} 🔥'),
-              ]),
-              // NOUVEAU : record de série et mots maîtrisés
-              const SizedBox(height: AppDimensions.spaceS),
-              Row(children: [
-                _Stat('Record', '$best 🔥'),
-                _Stat('Mots maîtrisés', '${p.wordsMastered}'),
-              ]),
               const SizedBox(height: AppDimensions.spaceL),
               Text('Récompenses', style: AppTextStyles.label.copyWith(color: c.textPrimary)),
               const SizedBox(height: AppDimensions.spaceS),
@@ -223,22 +211,3 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
-class _Stat extends StatelessWidget {
-  final String label, value;
-  const _Stat(this.label, this.value);
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      padding: const EdgeInsets.all(AppDimensions.spaceM),
-      decoration: BoxDecoration(
-          color: AppPalette.of(context).primaryLight,
-          borderRadius: BorderRadius.circular(AppDimensions.borderRadius)),
-      child: Column(children: [
-        Text(value, style: AppTextStyles.h2.copyWith(color: AppColors.primary)),
-        Text(label, textAlign: TextAlign.center,
-            style: AppTextStyles.bodySecondary.copyWith(color: AppPalette.of(context).textSecondary)),
-      ]),
-    ),
-  );
-}
