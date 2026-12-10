@@ -603,29 +603,16 @@ class _ListeningScreenState extends State<ListeningScreen> {
 
       if (!mounted) return;
 
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (dialogContext) => AlertDialog(
-          content: SingleChildScrollView(
-            child: ModuleResultSummary(
-              moduleTitle: widget.moduleTitle,
-              correct: totalCorrect,
-              total: totalItems,
-              duration: DateTime.now().difference(_start),
-              xpEarned: xp,
-              passed: passed,
-            ),
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => ModuleResultScreen(
+            moduleTitle: widget.moduleTitle,
+            correct: totalCorrect,
+            total: totalItems,
+            duration: DateTime.now().difference(_start),
+            xpEarned: xp,
+            passed: passed,
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-                Navigator.of(context).pop();
-              },
-              child: const Text('Continuer'),
-            ),
-          ],
         ),
       );
     } catch (e) {
