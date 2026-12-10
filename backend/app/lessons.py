@@ -279,7 +279,29 @@ def _unit_context(database, req: LessonReq) -> dict:
         "hello", "greeting", "introducing yourself", "introduction",
         "first contact", "salutation", "se présenter",
     )
-    if req.level == "A1" and any(term in search_text for term in hello_terms):
+    if req.level == "A1" and req.unit_id == "A1_U2":
+        guide = {
+            "theme": "Greetings and introductions",
+            "core_vocabulary": [
+                "hello", "hi", "good morning", "good afternoon", "goodbye",
+                "please", "thank you", "my name is", "what is your name",
+                "how are you", "I am fine", "nice to meet you",
+            ],
+            "grammar_focus": [
+                "personal pronouns I, you, he, she, it, we, they",
+                "the verb to be in short affirmative and question forms",
+                "simple greetings, introductions and polite responses",
+            ],
+            "shared_scenario": (
+                "Two beginner classmates meet for the first time, exchange names, "
+                "ask how each other is, and say goodbye."
+            ),
+        }
+        plan["scenario"] = guide["shared_scenario"]
+        plan["core_vocabulary"] = guide["core_vocabulary"]
+        plan["grammar_focus"] = guide["grammar_focus"]
+
+    if req.level == "A1" and req.unit_id != "A1_U2" and any(term in search_text for term in hello_terms):
         guide = {
             "theme": "First contact: greetings and simple personal information",
             "core_vocabulary": [
@@ -640,8 +662,8 @@ def _apply_a1_curriculum_migration(database, level: str, unit_id: str) -> None:
             "description": "Saluer, prendre congé et faire connaissance lors d'une première rencontre.",
             "modules": [
                 ("A1_U2_M1", "Les salutations et les présentations", "grammar", "6 min", 1),
-                ("A1_U2_M2", "Le verbe to be", "grammar", "5 min", 2),
-                ("A1_U2_M3", "Pays et nationalités", "vocabulary", "5 min", 3),
+                ("A1_U2_M2", "Le vocabulaire des salutations et présentations", "vocabulary", "6 min", 2),
+                ("A1_U2_M3", "Écouter un premier dialogue de présentation", "listening", "7 min", 3),
             ],
         },
     }
