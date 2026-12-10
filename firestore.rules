@@ -18,6 +18,9 @@ service cloud.firestore {
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
           'level',
           'placementCompleted',
+          'todayMinutes',
+          'todayDate',
+          'dailySeconds',
           'completedModules',
           'completedUnits',
           'completedLevelQuizzes',
