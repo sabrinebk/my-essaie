@@ -16,336 +16,329 @@ class DashboardScreen extends StatelessWidget {
     required this.onViewPath,
   });
 
-  int _dailyGoal() {
-    final value = profile.settings['dailyGoalMinutes'] ??
-        profile.settings['dailyGoal'] ??
-        20;
-    if (value is num) return value.toInt().clamp(1, 240).toInt();
-    return int.tryParse(value.toString())?.clamp(1, 240).toInt() ?? 20;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final userName = profile.name.trim().isEmpty
+    final String userName = profile.name.trim().isEmpty
         ? 'Apprenant'
         : profile.name.trim();
-    final goal = _dailyGoal();
-    final goalRatio = (profile.todayMinutes / goal).clamp(0.0, 1.0).toDouble();
-    final level = (profile.level ?? '').trim().isEmpty
-        ? 'À définir'
-        : profile.level!.trim();
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-          children: [
-            Text(
-              'BONJOUR 👋',
-              style: AppTextStyles.label.copyWith(
-                color: AppColors.primary,
-                letterSpacing: 1.1,
-                fontSize: 12,
-              ),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              userName,
-              style: AppTextStyles.h1.copyWith(
-                fontSize: 28,
-                letterSpacing: -0.6,
-              ),
-            ),
-            const SizedBox(height: 5),
-            const Text(
-              'Prêt à faire de nouveaux progrès aujourd’hui ?',
-              style: AppTextStyles.bodySecondary,
-            ),
-            const SizedBox(height: 22),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 15),
 
-            // Objectif quotidien
-            _Panel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.flag_rounded,
-                          color: AppColors.primary, size: 21),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: Text('Objectif quotidien',
-                            style: TextStyle(fontWeight: FontWeight.w800)),
+              // HEADER — design conservé de la première version.
+              Text(
+                'BONJOUR 👋',
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.primary,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(userName, style: AppTextStyles.h1),
+              const SizedBox(height: 8),
+              const Text(
+                'Prêt à progresser en anglais aujourd’hui ?',
+                style: AppTextStyles.bodySecondary,
+              ),
+              const SizedBox(height: 28),
+
+              // CARTE DU NIVEAU — conservée avec son fond orange.
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'TON NIVEAU ACTUEL',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1,
                       ),
-                      Text(
-                        '${(goalRatio * 100).round()}%',
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Text(
+                          profile.level ?? 'Non défini',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 38,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 9),
-                  Text(
-                    '${profile.todayMinutes} min étudiées sur ${goal} min',
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
+                        const Spacer(),
+                        const Icon(
+                          Icons.school_rounded,
+                          color: Colors.white,
+                          size: 42,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Continue à apprendre pour atteindre le niveau suivant !',
+                      style: TextStyle(color: Colors.white, fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 25),
+
+              Text(
+                'TES STATISTIQUES',
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.primary,
+                  letterSpacing: 1,
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // STATISTIQUES — présentation de la première version.
+              Row(
+                children: [
+                  Expanded(
+                    child: _StatCard(
+                      icon: Icons.stars_rounded,
+                      title: 'XP',
+                      value: '\${profile.xp}',
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: LinearProgressIndicator(
-                      value: goalRatio,
-                      minHeight: 9,
-                      backgroundColor: AppColors.primaryLight,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        AppColors.primary,
-                      ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _StatCard(
+                      icon: Icons.local_fire_department_rounded,
+                      title: 'Série',
+                      value: '\${profile.streak} jours',
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 12),
+              _StatCard(
+                icon: Icons.access_time_rounded,
+                title: 'Temps étudié aujourd’hui',
+                value: '\${profile.todayMinutes} min',
+                fullWidth: true,
+              ),
+              const SizedBox(height: 30),
 
-            // Statistiques rapides
-            Row(
-              children: [
-                Expanded(
-                  child: _QuickStat(
-                    icon: Icons.bolt_rounded,
-                    title: 'Points XP',
-                    value: '${profile.xp}',
-                    color: AppColors.warning,
-                    tint: AppColors.warningLight,
-                  ),
+              // APPRENTISSAGE — carte de la V1, avec la prochaine unité de la V2.
+              Text(
+                'CONTINUE TON PARCOURS',
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.primary,
+                  letterSpacing: 1,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _QuickStat(
-                    icon: Icons.local_fire_department_rounded,
-                    title: 'Série',
-                    value: '${profile.streak} jours',
-                    color: AppColors.error,
-                    tint: AppColors.errorLight,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            FutureBuilder<Map<String, int>>(
-              future: FirestoreService.instance.getDashboardOverview(),
-              builder: (context, snapshot) {
-                final stats = snapshot.data ?? const <String, int>{};
-                return Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    _Metric(label: 'Modules validés', value: '${stats['modules'] ?? 0}'),
-                    _Metric(label: 'Unités terminées', value: '${stats['units'] ?? 0}'),
-                    _Metric(label: 'Aujourd’hui', value: '${profile.todayMinutes} min'),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 18),
+              ),
+              const SizedBox(height: 14),
+              FutureBuilder<Map<String, dynamic>?>(
+                future: FirestoreService.instance.getNextIncompleteUnit(),
+                builder: (context, snapshot) {
+                  final next = snapshot.data;
+                  final canContinue = next != null;
 
-            // Continuer directement dans la première unité ayant des modules restants.
-            FutureBuilder<Map<String, dynamic>?>(
-              future: FirestoreService.instance.getNextIncompleteUnit(),
-              builder: (context, snapshot) {
-                final next = snapshot.data;
-                final canContinue = next != null;
-                return _Panel(
-                  color: AppColors.surfaceSoft,
-                  padding: const EdgeInsets.all(16),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: canContinue ? () async {
-                      await Navigator.of(context).push(MaterialPageRoute(
-                        builder: (_) => UnitDetailsScreen(
-                          unitTitle: next['title'].toString(),
-                          unitNumber: next['number'].toString(),
-                          unitId: next['unitId'].toString(),
-                          levelId: next['levelId'].toString(),
-                          levelName: next['levelName'].toString(),
+                  return Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 12,
+                          offset: const Offset(0, 5),
                         ),
-                      ));
-                    } : null,
-                    child: Row(children: [
-                      Container(
-                        width: 48, height: 48,
-                        decoration: const BoxDecoration(
-                          color: AppColors.surface, shape: BoxShape.circle),
-                        child: const Icon(Icons.auto_awesome_rounded,
-                          color: AppColors.primary, size: 25),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Continuer à apprendre', style: TextStyle(
-                            color: AppColors.textSecondary, fontSize: 12,
-                            fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 4),
-                          Text(
-                            snapshot.connectionState == ConnectionState.waiting
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.menu_book_rounded,
+                          color: AppColors.primary,
+                          size: 34,
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Continuer à apprendre',
+                          style: AppTextStyles.h2,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          snapshot.connectionState == ConnectionState.waiting
                               ? 'Recherche de ta prochaine unité…'
                               : canContinue
-                                ? '${next['title']} • ${next['levelName']}'
-                                : 'Toutes les unités accessibles sont terminées',
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                            maxLines: 2, overflow: TextOverflow.ellipsis,
+                                  ? '\${next['title']} • \${next['levelName']}'
+                                  : 'Toutes les unités accessibles sont terminées.',
+                          style: AppTextStyles.bodySecondary,
+                        ),
+                        const SizedBox(height: 18),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: canContinue
+                                ? () async {
+                                    await Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => UnitDetailsScreen(
+                                          unitTitle: next['title'].toString(),
+                                          unitNumber: next['number'].toString(),
+                                          unitId: next['unitId'].toString(),
+                                          levelId: next['levelId'].toString(),
+                                          levelName:
+                                              next['levelName'].toString(),
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                : null,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              disabledBackgroundColor:
+                                  AppColors.primary.withValues(alpha: 0.35),
+                              disabledForegroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 15),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              snapshot.connectionState == ConnectionState.waiting
+                                  ? 'Chargement...'
+                                  : canContinue
+                                      ? 'Continuer à apprendre'
+                                      : 'Parcours terminé',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
-                        ],
-                      )),
-                      const Icon(Icons.arrow_forward_ios_rounded,
-                        color: AppColors.primary, size: 16),
-                    ]),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 22),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 30),
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('TES COMPÉTENCES',
-                    style: AppTextStyles.h2.copyWith(fontSize: 18)),
-                TextButton(
-                  onPressed: onViewPath,
-                  child: const Text('Voir le parcours'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            FutureBuilder<Map<String, Map<String, int>>>(
-              future: FirestoreService.instance.getSkillUnitStats(),
-              builder: (context, snapshot) {
-                final skillStats = snapshot.data ?? const <String, Map<String, int>>{};
-                return Column(children: [
-                  _SkillRow(title: 'Grammaire', stats: skillStats['grammar'],
-                    icon: Icons.extension_rounded, color: AppColors.warning),
-                  _SkillRow(title: 'Vocabulaire', stats: skillStats['vocabulary'],
-                    icon: Icons.translate_rounded, color: AppColors.pink),
-                  _SkillRow(title: 'Écoute', stats: skillStats['listening'],
-                    icon: Icons.headphones_rounded, color: AppColors.purple),
-                  _SkillRow(title: 'Expression orale', stats: skillStats['speaking'],
-                    icon: Icons.record_voice_over_rounded, color: AppColors.primary),
-                ]);
-              },
-            ),
-          ],
+              // COMPÉTENCES — ajoutées depuis la deuxième version.
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'TES COMPÉTENCES',
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.primary,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: onViewPath,
+                    child: const Text('Voir le parcours'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              FutureBuilder<Map<String, Map<String, int>>>(
+                future: FirestoreService.instance.getSkillUnitStats(),
+                builder: (context, snapshot) {
+                  final skillStats =
+                      snapshot.data ?? const <String, Map<String, int>>{};
+                  return Column(
+                    children: [
+                      _SkillRow(
+                        title: 'Grammaire',
+                        stats: skillStats['grammar'],
+                        icon: Icons.extension_rounded,
+                        color: AppColors.warning,
+                      ),
+                      _SkillRow(
+                        title: 'Vocabulaire',
+                        stats: skillStats['vocabulary'],
+                        icon: Icons.translate_rounded,
+                        color: AppColors.pink,
+                      ),
+                      _SkillRow(
+                        title: 'Écoute',
+                        stats: skillStats['listening'],
+                        icon: Icons.headphones_rounded,
+                        color: AppColors.purple,
+                      ),
+                      _SkillRow(
+                        title: 'Expression orale',
+                        stats: skillStats['speaking'],
+                        icon: Icons.record_voice_over_rounded,
+                        color: AppColors.primary,
+                      ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 25),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _Panel extends StatelessWidget {
-  final Widget child;
-  final Color? color;
-  final EdgeInsetsGeometry padding;
-
-  const _Panel({
-    required this.child,
-    this.color,
-    this.padding = const EdgeInsets.all(17),
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.7)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF3D281B).withValues(alpha: 0.035),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-}
-
-class _IconTile extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final Color background;
-
-  const _IconTile({
-    required this.icon,
-    required this.color,
-    required this.background,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 43,
-      height: 43,
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Icon(icon, color: color, size: 22),
-    );
-  }
-}
-
-class _QuickStat extends StatelessWidget {
+class _StatCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String value;
-  final Color color;
-  final Color tint;
+  final bool fullWidth;
 
-  const _QuickStat({
+  const _StatCard({
     required this.icon,
     required this.title,
     required this.value,
-    required this.color,
-    required this.tint,
+    this.fullWidth = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return _Panel(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
+    return Container(
+      width: fullWidth ? double.infinity : null,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       child: Row(
         children: [
-          _IconTile(icon: icon, color: color, background: tint),
-          const SizedBox(width: 9),
+          Icon(icon, color: AppColors.primary, size: 28),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 11,
-                    )),
-                const SizedBox(height: 3),
-                Text(value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                    )),
+                Text(title, style: AppTextStyles.bodySecondary),
+                const SizedBox(height: 5),
+                Text(value, style: AppTextStyles.h2),
               ],
             ),
           ),
@@ -353,25 +346,6 @@ class _QuickStat extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Metric extends StatelessWidget {
-  final String label;
-  final String value;
-  const _Metric({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: (MediaQuery.sizeOf(context).width - 46) / 2,
-    child: _Panel(
-      padding: const EdgeInsets.all(14),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(value, style: AppTextStyles.h2.copyWith(color: AppColors.primary)),
-        const SizedBox(height: 4),
-        Text(label, style: AppTextStyles.bodySecondary),
-      ]),
-    ),
-  );
 }
 
 class _SkillRow extends StatelessWidget {
@@ -391,27 +365,69 @@ class _SkillRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = stats?['total'] ?? 0;
     final completed = stats?['completed'] ?? 0;
-    final score = total == 0 ? 0 : ((completed * 100) / total).round();
-    return _Panel(
+    final score = total == 0
+        ? 0
+        : ((completed * 100) / total).round().clamp(0, 100);
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      child: Column(children: [
-        Row(children: [
-          Icon(icon, color: color, size: 20),
-          const SizedBox(width: 10),
-          Expanded(child: Text(title,
-            style: const TextStyle(fontWeight: FontWeight.w700))),
-          Text('$score%', style: TextStyle(color: color, fontWeight: FontWeight.w800)),
-        ]),
-        const SizedBox(height: 10),
-        ClipRRect(borderRadius: BorderRadius.circular(10),
-          child: LinearProgressIndicator(value: score / 100, minHeight: 7,
-            backgroundColor: color.withValues(alpha: 0.13),
-            valueColor: AlwaysStoppedAnimation<Color>(color))),
-        const SizedBox(height: 5),
-        Align(alignment: Alignment.centerRight,
-          child: Text('$completed / $total unités terminées',
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11))),
-      ]),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: color, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              Text(
+                '$score%',
+                style: TextStyle(
+                  color: color,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: LinearProgressIndicator(
+              value: score / 100,
+              minHeight: 7,
+              backgroundColor: color.withValues(alpha: 0.13),
+              valueColor: AlwaysStoppedAnimation<Color>(color),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              '$completed / $total unités terminées',
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
