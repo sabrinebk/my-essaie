@@ -273,14 +273,16 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
       }
     }
 
-    await _safe(() => ApiService.instance.recordModuleAttempt(
-      level: widget.levelId,
-      unitId: widget.unitId,
-      moduleId: widget.moduleId,
-      score: correct,
-      total: total,
-      duration: DateTime.now().difference(_startedAt),
-    ));
+    await _safe(() async {
+      await ApiService.instance.recordModuleAttempt(
+        level: widget.levelId,
+        unitId: widget.unitId,
+        moduleId: widget.moduleId,
+        score: correct,
+        total: total,
+        duration: DateTime.now().difference(_startedAt),
+      );
+    });
     await _safe(() => _firestore.addXp(xpEarned));
     await _safe(() => _firestore.updateSkill('vocabulary', percentage));
     await _safe(() => _firestore.markWordsMastered(mastered.toList()));
