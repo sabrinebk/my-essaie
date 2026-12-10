@@ -156,7 +156,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
       unitId: widget.unitId,
       moduleId: widget.moduleId,
     );
-    final xp = passed && !alreadyCompleted ? _correctCount * 5 : 0;
+    final xp = passed && !alreadyCompleted ? _correctCount * 3 : 0;
     _percentage = percentage;
     _elapsed = duration;
     _xpEarned = xp;
