@@ -371,6 +371,91 @@ class FirestoreService {
   }
 
   // ==========================================
+  // DASHBOARD: COMPÉTENCES CALCULÉES SUR TOUT LE CURSUS
+  // ==========================================
+
+  String? _skillForModuleType(String rawType) {
+    switch (rawType.trim().toLowerCase()) {
+      case 'grammar':
+      case 'grammaire':
+        return 'grammar';
+      case 'vocabulary':
+      case 'vocabulaire':
+        return 'vocabulary';
+      case 'listening':
+      case 'écoute':
+      case 'ecoute':
+        return 'listening';
+      case 'shadowing':
+      case 'speaking':
+      case 'oral':
+      case 'expression orale':
+        return 'speaking';
+      default:
+        return null;
+    }
+  }
+
+  Future<Map<String, Map<String, int>>> getSkillUnitStats() async {
+    final progress = await _currentProgress();
+    final completedModules = progress['completedModules'] as Set<String>;
+    final result = <String, Map<String, int>>{
+      'grammar': {'total': 0, 'completed': 0},
+      'vocabulary': {'total': 0, 'completed': 0},
+      'listening': {'total': 0, 'completed': 0},
+      'speaking': {'total': 0, 'completed': 0},
+    };
+
+    final levels = await _db.collection('levels').get();
+    for (final level in levels.docs) {
+      final units = await level.reference.collection('units').get();
+      for (final unit in units.docs) {
+        final modules = await unit.reference.collection('modules').get();
+        final modulesBySkill = <String, List<QueryDocumentSnapshot<Map<String, dynamic>>>>{};
+        for (final item in modules.docs) {
+          final skill = _skillForModuleType(item.data()['type']?.toString() ?? '');
+          if (skill == null) continue;
+          modulesBySkill.putIfAbsent(skill, () => []).add(item);
+        }
+
+        for (final entry in modulesBySkill.entries) {
+          final stat = result[entry.key]!;
+          stat['total'] = stat['total']! + 1;
+          final allDone = entry.value.every((item) => completedModules.contains(
+            _moduleKey(level.id, unit.id, item.id),
+          ));
+          if (allDone) stat['completed'] = stat['completed']! + 1;
+        }
+      }
+    }
+    return result;
+  }
+
+  Future<Map<String, dynamic>?> getNextIncompleteUnit() async {
+    final levels = await _db.collection('levels').get();
+    final orderedLevels = levels.docs.toList()
+      ..sort((a, b) => (_levelOrder[a.id.toUpperCase()] ?? 99)
+          .compareTo(_levelOrder[b.id.toUpperCase()] ?? 99));
+
+    for (final level in orderedLevels) {
+      final units = await getUnits(level.id);
+      for (final unit in units) {
+        if (unit.isLocked || unit.isCompleted) continue;
+        final modules = await getModules(level.id, unit.id);
+        if (!modules.any((item) => !item.isCompleted && !item.isLocked)) continue;
+        return {
+          'levelId': level.id,
+          'levelName': level.data()['name']?.toString() ?? level.id,
+          'unitId': unit.id,
+          'title': unit.title,
+          'number': 'UNITÉ ${unit.order}',
+        };
+      }
+    }
+    return null;
+  }
+
+  // ==========================================
   // GET LEVELS
   // ==========================================
 
