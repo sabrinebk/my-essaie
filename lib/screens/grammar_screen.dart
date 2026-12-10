@@ -271,6 +271,10 @@ class _GrammarScreenState extends State<GrammarScreen> {
                           Text(raw['sentence']?.toString() ?? '', style: AppTextStyles.label),
                           const SizedBox(height: 4),
                           Text(raw['translation']?.toString() ?? '', style: AppTextStyles.bodySecondary),
+                          if ((raw['explanation']?.toString() ?? '').isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(raw['explanation'].toString(), style: AppTextStyles.body),
+                          ],
                         ],
                       ),
                     ),
