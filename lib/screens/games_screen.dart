@@ -109,7 +109,7 @@ class _GamesScreenState extends State<GamesScreen> {
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text('Espace jeux', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
-                    Text('Niveau $level • ' + widget.profile.xp.toString() + ' XP',
+                    Text('Niveau $level • ${widget.profile.xp} XP',
                       style: const TextStyle(color: Colors.white)),
                     const Text('Apprends en jouant et gagne des XP !', style: TextStyle(color: Colors.white70)),
                   ])),
@@ -290,7 +290,7 @@ class _PictureMatchGameState extends State<PictureMatchGame> {
         : Column(children: [
             LinearProgressIndicator(value: (_round + 1) / _rounds),
             const SizedBox(height: 16),
-            Text('Question ' + (_round + 1).toString() + ' / $_rounds',
+            Text('Question ${_round + 1} / $_rounds',
               style: const TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 12),
             Card(color: AppColors.primaryLight, elevation: 0,
@@ -319,7 +319,7 @@ class _PictureMatchGameState extends State<PictureMatchGame> {
                   ),
                 );
               }).toList())),
-            SizedBox(height: 30, child: Text(_feedback ?? 'Score : ' + (_correct * 10).toString(),
+            SizedBox(height: 30, child: Text(_feedback ?? 'Score : ${_correct * 10}',
               style: const TextStyle(fontWeight: FontWeight.w700))),
           ])),
   );
@@ -416,7 +416,7 @@ class _SpeedMatchGameState extends State<SpeedMatchGame> {
     body: Padding(padding: const EdgeInsets.all(16),
       child: _finished
         ? _GameResult(title: _matched.length == _pool.length ? 'Tout est associé !' : 'Temps écoulé !',
-            score: _score, detail: _matched.length.toString() + ' / ' + _pool.length.toString() + ' associations')
+            score: _score, detail: '${_matched.length} / ${_pool.length} associations')
         : Column(children: [
             Text('Temps restant : $_seconds s',
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -511,11 +511,11 @@ class _SentenceBuilderGameState extends State<SentenceBuilderGame> {
       body: Padding(padding: const EdgeInsets.all(18),
         child: _finished
           ? _GameResult(title: 'Bravo !', score: _score,
-              detail: _correct.toString() + ' phrases correctes sur ' + _sentences.length.toString())
+              detail: '$_correct phrases correctes sur ${_sentences.length}')
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               LinearProgressIndicator(value: (_round + 1) / _sentences.length),
               const SizedBox(height: 16),
-              Text('Phrase ' + (_round + 1).toString() + ' / ' + _sentences.length.toString(),
+              Text('Phrase ${_round + 1} / ${_sentences.length}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: 12),
