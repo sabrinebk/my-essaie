@@ -20,7 +20,7 @@ class LevelQuizScreen extends StatefulWidget {
 }
 
 class _LevelQuizScreenState extends State<LevelQuizScreen> {
-  final DateTime _startedAt = DateTime.now();
+  DateTime _startedAt = DateTime.now();
   final List<Map<String, dynamic>> _questions = [];
   bool _loading = true;
   bool _finished = false;
@@ -70,6 +70,8 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
                   'question': raw['question'].toString(),
                   'options': options,
                   'answer': answer,
+                  'explanation': raw['explanation']?.toString() ?? '',
+                  'source': '${unit.data()['title'] ?? unit.id} — ${data['title'] ?? module.id}',
                 });
               }
             }
@@ -88,6 +90,8 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
                   'question': raw['question'].toString(),
                   'options': options,
                   'answer': options[index],
+                  'explanation': raw['explanation']?.toString() ?? '',
+                  'source': '${unit.data()['title'] ?? unit.id} — ${data['title'] ?? module.id}',
                 });
               }
             }
@@ -95,10 +99,6 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
         }
       }
 
-      if (_questions.length > 15) {
-        _questions.shuffle();
-        _questions.removeRange(15, _questions.length);
-      }
       if (_questions.isEmpty) {
         throw Exception('Aucun exercice commun n’est disponible pour construire le quiz. Ouvre les leçons du niveau puis réessaie.');
       }
@@ -124,7 +124,7 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
       return;
     }
 
-    final passed = _correct / _questions.length >= 0.6;
+    final passed = _correct / _questions.length >= 0.7;
     final duration = DateTime.now().difference(_startedAt);
     if (passed) {
       try {
@@ -145,6 +145,18 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
       }
     }
     if (mounted) setState(() => _finished = true);
+  }
+
+  void _restartQuiz() {
+    setState(() {
+      _startedAt = DateTime.now();
+      _finished = false;
+      _selected = null;
+      _checked = false;
+      _index = 0;
+      _correct = 0;
+      _error = null;
+    });
   }
 
   String _duration(Duration duration) {
@@ -171,7 +183,7 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
     }
     if (_finished) {
       final percentage = (_correct * 100 / _questions.length).round();
-      final passed = percentage >= 60;
+      final passed = percentage >= 70;
       return Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(title: const Text('Résultat du niveau')),
@@ -193,14 +205,28 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
               const SizedBox(height: 12),
               Text(passed
                   ? 'Le niveau suivant est maintenant débloqué. +25 XP'
-                  : 'Il faut obtenir au moins 60 % pour valider ce niveau.'),
+                  : 'Il faut obtenir au moins 70 % pour valider ce niveau. Tu peux refaire le quiz.'),
               const SizedBox(height: 24),
-              SizedBox(width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context, passed),
-                  child: const Text('Continuer'),
+              if (passed)
+                SizedBox(width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    child: const Text('Continuer'),
+                  ),
+                )
+              else ...[
+                SizedBox(width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: _restartQuiz,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Réessayer le quiz'),
+                  ),
                 ),
-              ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Retour aux unités'),
+                ),
+              ],
             ],
           ),
         )),
@@ -221,6 +247,10 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
             const SizedBox(height: 18),
             Text('Question ${_index + 1} / ${_questions.length}',
                 style: AppTextStyles.label.copyWith(color: AppColors.primary)),
+            if ((question['source']?.toString() ?? '').isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(question['source'].toString(), style: AppTextStyles.bodySecondary),
+            ],
             const SizedBox(height: 12),
             Text(question['question'] as String, style: AppTextStyles.h2),
             const SizedBox(height: 18),
@@ -247,8 +277,20 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
                 child: Text(
                   _selected == question['answer']
                       ? 'Bonne réponse !'
-                      : 'Bonne réponse : ${question['answer']}',
-                  style: AppTextStyles.label,
+                      : 'Correction : ${question['answer']}',
+                  style: AppTextStyles.label.copyWith(
+                    color: _selected == question['answer']
+                        ? AppColors.success
+                        : AppColors.error,
+                  ),
+                ),
+              ),
+            if (_checked && (question['explanation']?.toString() ?? '').trim().isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  question['explanation'].toString(),
+                  style: AppTextStyles.bodySecondary,
                 ),
               ),
             const Spacer(),
