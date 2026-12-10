@@ -48,8 +48,8 @@ class UnitCard extends StatelessWidget {
 
     return ImageFiltered(
       imageFilter: ImageFilter.blur(
-        sigmaX: isLocked ? 0.35 : 0,
-        sigmaY: isLocked ? 0.35 : 0,
+        sigmaX: 0,
+        sigmaY: 0,
       ),
       child: Container(
       width: double.infinity,
@@ -148,7 +148,7 @@ class UnitCard extends StatelessWidget {
             style: AppTextStyles.h2.copyWith(
               fontSize: isCurrent ? 20 : 16,
               color: isLocked
-                  ? AppColors.lockedText
+                  ? AppColors.textSecondary
                   : AppColors.textPrimary,
             ),
           ),
@@ -160,7 +160,7 @@ class UnitCard extends StatelessWidget {
             style: AppTextStyles.bodySecondary.copyWith(
               fontSize: isCurrent ? 13 : 11,
               color: isLocked
-                  ? AppColors.textHint
+                  ? AppColors.textSecondary
                   : AppColors.textSecondary,
             ),
           ),
