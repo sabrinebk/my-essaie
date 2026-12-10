@@ -126,3 +126,65 @@ class _ResultStat extends StatelessWidget {
     );
   }
 }
+
+
+/// Page de résultat commune utilisée à la fin des entraînements.
+class ModuleResultScreen extends StatelessWidget {
+  final String moduleTitle;
+  final int correct;
+  final int total;
+  final Duration duration;
+  final int xpEarned;
+  final bool passed;
+
+  const ModuleResultScreen({
+    super.key,
+    required this.moduleTitle,
+    required this.correct,
+    required this.total,
+    required this.duration,
+    required this.xpEarned,
+    required this.passed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Résultat de la leçon'),
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+      ),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: ModuleResultSummary(
+                moduleTitle: moduleTitle,
+                correct: correct,
+                total: total,
+                duration: duration,
+                xpEarned: xpEarned,
+                passed: passed,
+              ),
+            ),
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+        child: SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Retour à l’unité'),
+          ),
+        ),
+      ),
+    );
+  }
+}
