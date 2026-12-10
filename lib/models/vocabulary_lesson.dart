@@ -72,6 +72,7 @@ class VocabExercise {
   bool get isValid =>
       question.isNotEmpty && options.length >= 2 && options.contains(answer);
 }
+library;
 
 class VocabularyLesson {
   final String title;
