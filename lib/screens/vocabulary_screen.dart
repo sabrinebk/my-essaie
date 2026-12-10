@@ -6,6 +6,7 @@ import '../core/constants.dart';
 import '../models/vocabulary_lesson.dart';
 import '../services/ai_feedback_service.dart';
 import '../services/audio_service.dart';
+import '../services/api_service.dart';
 import '../services/firestore_service.dart';
 import '../services/settings_controller.dart';
 import '../services/vocabulary_service.dart';
