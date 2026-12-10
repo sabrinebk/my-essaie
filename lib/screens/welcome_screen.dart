@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_dimensions.dart';
-import '../widgets/app_button.dart';
 import 'login_screen.dart';
 
 class WelcomeScreen extends StatefulWidget {
@@ -68,7 +67,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   void _openLogin() {
     _autoAdvanceTimer?.cancel();
-    Navigator.pushReplacement(
+    // Garde AuthGate comme route racine pour qu'il détecte la connexion Firebase.
+    Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const LoginScreen()),
     );
@@ -79,25 +79,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     _autoAdvanceTimer?.cancel();
     _pageController.dispose();
     super.dispose();
-  }
-
-  void _nextPage() {
-    _autoAdvanceTimer?.cancel();
-    if (_currentPage == _onboardingData.length - 1) {
-      _openLogin();
-    } else {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
-    }
-  }
-
-  void _previousPage() {
-    _pageController.previousPage(
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
   }
 
   @override
@@ -130,54 +111,18 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppDimensions.padding,
-                vertical: 30,
+              padding: const EdgeInsets.only(
+                left: AppDimensions.padding,
+                right: AppDimensions.padding,
+                top: 16,
+                bottom: 28,
               ),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      _onboardingData.length,
-                      (index) => _buildDot(index),
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  Row(
-                    children: [
-                      if (_currentPage > 0) ...[
-                        Expanded(
-                          flex: 1,
-                          child: SizedBox(
-                            height: AppDimensions.buttonHeight,
-                            child: OutlinedButton(
-                              onPressed: _previousPage,
-                              style: OutlinedButton.styleFrom(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(AppDimensions.buttonBorderRadius),
-                                ),
-                                side: const BorderSide(color: AppColors.primary, width: 2),
-                              ),
-                              child: const Icon(Icons.arrow_back, color: AppColors.primary),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                      ],
-                      Expanded(
-                        flex: 3,
-                        child: AppButton(
-                          text: _currentPage == _onboardingData.length - 1
-                              ? 'Commencer'
-                              : 'Suivant',
-                          trailingIcon: Icons.arrow_forward,
-                          onPressed: _nextPage,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  _onboardingData.length,
+                  (index) => _buildDot(index),
+                ),
               ),
             ),
           ],
