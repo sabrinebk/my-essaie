@@ -89,6 +89,8 @@ def main() -> int:
             for module_doc in modules:
                 module_data = module_doc.to_dict() or {}
                 module_type = str(module_data.get("type") or "").strip().lower()
+                if module_type == "shadowing":
+                    module_type = "speaking"
                 if module_type in {item[0] for item in REQUIRED_MODULES} and module_type not in selected:
                     selected[module_type] = module_doc
                 else:
