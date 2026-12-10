@@ -651,7 +651,9 @@ class _ListeningScreenState extends State<ListeningScreen> {
           _isQuiz
               ? 'Compréhension ${_questionIndex + 1}/${_questions.length}'
               : (_isExercise
-                  ? 'Remets dans l’ordre ${_sentenceIndex + 1}/${_sentences.length}'
+                  ? (_isDaysMonthsLesson
+                      ? 'Écoute et choisis'
+                      : 'Remets dans l’ordre ${_sentenceIndex + 1}/${_sentences.length}')
                   : 'Leçon d’écoute'),
           style: AppTextStyles.h2,
         ),
