@@ -18,7 +18,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.config import settings
-from app.lessons import LessonReq, _generate_shared_lesson, _shared_ready
+from app.lessons import (\n    LessonReq,\n    _apply_a1_curriculum_migration,\n    _generate_shared_lesson,\n    _lesson_content_version,\n    _shared_ready,\n)
 from app.services.lesson_store import db as firestore_db, module_ref
 
 LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
@@ -38,7 +38,7 @@ def main() -> int:
     failed = 0
 
     print(f"Fournisseur IA : {settings.llm_provider}")
-    print(f"Version du contenu : {settings.lesson_content_version}")
+    print(f"Version de base du contenu : {settings.lesson_content_version}")\n    print("Mode forcé : toutes les leçons du niveau ciblé seront régénérées." if args.force else "Mode cache : seules les leçons obsolètes seront régénérées.")
 
     for level in levels:
         units = list(database.collection("levels").document(level).collection("units").stream())
@@ -70,7 +70,7 @@ def main() -> int:
                     skipped += 1
                     continue
 
-                print(f"[GEN]   {level}/{unit_doc.id}/{module_doc.id} ({lesson_type}: {topic})")
+                print(f"[GEN]   {level}/{unit_doc.id}/{module_doc.id} v{_lesson_content_version(req)} ({lesson_type}: {topic})")
                 _generate_shared_lesson(req.model_dump())
                 updated = ref.get().to_dict() or {}
                 if _shared_ready(updated, req):
