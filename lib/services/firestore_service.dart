@@ -136,20 +136,40 @@ class FirestoreService {
     };
   }
 
-  Future<bool> _isPreviousLevelCompleted(
+  Future<Set<String>> _completedUnitKeysFromModules(
     String levelId,
-    Set<String> completedUnits,
+    Set<String> completedModules,
   ) async {
+    final snapshot = await _db.collection('levels')
+        .doc(levelId).collection('units').get();
+    final completedKeys = <String>{};
+    for (final unit in snapshot.docs) {
+      final modules = await unit.reference.collection('modules').get();
+      final allModulesDone = modules.docs.isNotEmpty && modules.docs.every(
+        (doc) => completedModules.contains(_moduleKey(levelId, unit.id, doc.id)),
+      );
+      if (allModulesDone) {
+        completedKeys.add(_unitKey(levelId, unit.id));
+      }
+    }
+    return completedKeys;
+  }
+
+  Future<bool> _isPreviousLevelCompleted(String levelId) async {
     final rank = _levelOrder[levelId.toUpperCase()];
     if (rank == null || rank <= 1) return false;
     final previousLevel = _levelOrder.entries
         .firstWhere((entry) => entry.value == rank - 1)
         .key;
+    final progress = await _currentProgress();
+    final completedModules = progress['completedModules'] as Set<String>;
+    final completedUnitKeys =
+        await _completedUnitKeysFromModules(previousLevel, completedModules);
     final snapshot = await _db.collection('levels')
         .doc(previousLevel).collection('units').get();
     if (snapshot.docs.isEmpty) return false;
     final allUnitsDone = snapshot.docs.every(
-      (doc) => completedUnits.contains(_unitKey(previousLevel, doc.id)),
+      (doc) => completedUnitKeys.contains(_unitKey(previousLevel, doc.id)),
     );
     if (!allUnitsDone) return false;
     final profile = await _userDoc(_currentUid!).get();
@@ -162,6 +182,21 @@ class FirestoreService {
     return completedQuizzes.contains(previousLevel) &&
         percentage != null && percentage >= 70;
   }
+
+  Future<bool> _isLevelCompleted(String levelId) async {
+    final progress = await _currentProgress();
+    final completedModules = progress['completedModules'] as Set<String>;
+    final completedUnitKeys =
+        await _completedUnitKeysFromModules(levelId, completedModules);
+    final snapshot = await _db.collection('levels')
+        .doc(levelId).collection('units').get();
+    final allUnitsDone = snapshot.docs.isNotEmpty &&
+        snapshot.docs.every(
+          (doc) => completedUnitKeys.contains(_unitKey(levelId, doc.id)),
+        );
+    return allUnitsDone && await hasCompletedLevelQuiz(levelId);
+  }
+
 
   Future<void> saveLevel(String level) async {
     final uid = _currentUid;
@@ -188,7 +223,6 @@ class FirestoreService {
     final progress = await _currentProgress();
     final placement = progress['level'] as String;
     final placementRank = _levelOrder[placement] ?? 1;
-    final completedUnits = progress['completedUnits'] as Set<String>;
     final snapshot = await _db.collection('levels').get();
     final levels = <Map<String, dynamic>>[];
 
@@ -198,13 +232,13 @@ class FirestoreService {
       final rank = _levelOrder[id];
       if (rank == null) continue;
       final unlocked = rank <= placementRank ||
-          await _isPreviousLevelCompleted(id, completedUnits);
+          await _isPreviousLevelCompleted(id);
       levels.add({
         'id': doc.id,
         'name': data['name']?.toString() ?? doc.id,
         'order': (data['order'] as num?)?.toInt() ?? rank,
         'isLocked': !unlocked,
-        'isCompleted': await _isLevelCompleted(id, completedUnits),
+        'isCompleted': await _isLevelCompleted(id),
       });
     }
     levels.sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
@@ -373,7 +407,9 @@ class FirestoreService {
     final placement = progress['level'] as String;
     final placementRank = _levelOrder[placement] ?? 1;
     final rank = _levelOrder[levelId.toUpperCase()] ?? 99;
-    final completedUnits = progress['completedUnits'] as Set<String>;
+    final completedModules = progress['completedModules'] as Set<String>;
+    final completedUnitKeys =
+        await _completedUnitKeysFromModules(levelId, completedModules);
 
     final snapshot = await _db.collection('levels')
         .doc(levelId).collection('units').get();
@@ -382,14 +418,14 @@ class FirestoreService {
           .compareTo((b.data()['order'] as num?)?.toInt() ?? 0));
 
     final levelUnlocked = rank <= placementRank ||
-        await _isPreviousLevelCompleted(levelId, completedUnits);
+        await _isPreviousLevelCompleted(levelId);
     final units = <UnitModel>[];
     for (var i = 0; i < docs.length; i++) {
       final doc = docs[i];
       final key = _unitKey(levelId, doc.id);
-      final completed = completedUnits.contains(key);
+      final completed = completedUnitKeys.contains(key);
       final previousCompleted = i == 0 ||
-          completedUnits.contains(_unitKey(levelId, docs[i - 1].id));
+          completedUnitKeys.contains(_unitKey(levelId, docs[i - 1].id));
       final unlocked = levelUnlocked &&
           (rank < placementRank || previousCompleted);
       final curriculumOverrides = levelId.toUpperCase() == 'A1'
@@ -415,6 +451,7 @@ class FirestoreService {
     return units;
   }
 
+
   // ==========================================
   // GET MODULES (progression individuelle)
   // ==========================================
@@ -428,7 +465,8 @@ class FirestoreService {
     final placementRank = _levelOrder[placement] ?? 1;
     final rank = _levelOrder[levelId.toUpperCase()] ?? 99;
     final completedModules = progress['completedModules'] as Set<String>;
-    final completedUnits = progress['completedUnits'] as Set<String>;
+    final completedUnitKeys =
+        await _completedUnitKeysFromModules(levelId, completedModules);
 
     final unitsSnapshot = await _db.collection('levels')
         .doc(levelId).collection('units').get();
@@ -437,11 +475,11 @@ class FirestoreService {
           .compareTo((b.data()['order'] as num?)?.toInt() ?? 0));
     final unitIndex = units.indexWhere((doc) => doc.id == unitId);
     final levelUnlocked = rank <= placementRank ||
-        await _isPreviousLevelCompleted(levelId, completedUnits);
+        await _isPreviousLevelCompleted(levelId);
     final unitUnlocked = levelUnlocked &&
         (rank < placementRank ||
             unitIndex <= 0 ||
-            (unitIndex > 0 && completedUnits.contains(
+            (unitIndex > 0 && completedUnitKeys.contains(
               _unitKey(levelId, units[unitIndex - 1].id),
             )));
 
@@ -469,6 +507,7 @@ class FirestoreService {
     }
     return result;
   }
+
 
   // ==========================================
   // COMPLETE MODULE (progression individuelle)
