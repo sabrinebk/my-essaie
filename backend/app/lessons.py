@@ -190,6 +190,13 @@ def _claim_job(ref, status_field: str, updated_field: str, is_ready) -> tuple[st
     return claim(transaction)
 
 
+def _lesson_content_version(req: LessonReq) -> int:
+    # Cache revision is scoped to the two revised A1 units.
+    if req.level.upper() == "A1" and req.unit_id in {"A1_U1", "A1_U2"}:
+        return settings.lesson_content_version + 1
+    return settings.lesson_content_version
+
+
 def _unit_context(database, req: LessonReq) -> dict:
     unit_ref = (
         database.collection("levels")
@@ -218,9 +225,9 @@ def _unit_context(database, req: LessonReq) -> dict:
     # by every module request. This gives parallel generations the same theme,
     # scenario, characters and module sequence without an extra Gemini call.
     plan = unit_data.get("curriculumPlan")
-    if not isinstance(plan, dict) or plan.get("version") != settings.lesson_content_version:
+    if not isinstance(plan, dict) or plan.get("version") != _lesson_content_version(req):
         plan = {
-            "version": settings.lesson_content_version,
+            "version": _lesson_content_version(req),
             "theme": title,
             "description": description,
             "scenario": (
@@ -532,7 +539,7 @@ def _validate_content(content: dict, req: LessonReq) -> None:
 def _shared_ready(data: dict, req: LessonReq) -> bool:
     content = data.get("content")
     if (
-        data.get("contentVersion") != settings.lesson_content_version
+        data.get("contentVersion") != _lesson_content_version(req)
         or data.get("contentType") != req.type
         or data.get("contentTopic") != req.topic
         or not isinstance(content, dict)
@@ -596,7 +603,7 @@ def _generate_shared_lesson(payload: dict) -> None:
 
         ref.set({
             "content": content,
-            "contentVersion": settings.lesson_content_version,
+            "contentVersion": _lesson_content_version(req),
             "contentType": req.type,
             "contentTopic": req.topic,
             "generationStatus": "ready",
@@ -812,7 +819,7 @@ def _personalized_job_id(uid: str, req: PersonalizedExercisesReq, skills: dict) 
         "module": req.module_id,
         "type": req.type,
         "topic": req.topic,
-        "version": settings.lesson_content_version,
+        "version": _lesson_content_version(req),
         "skills": skills,
     }
     encoded = json.dumps(signature, sort_keys=True, ensure_ascii=False, default=str)
