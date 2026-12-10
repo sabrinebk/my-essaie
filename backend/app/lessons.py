@@ -488,6 +488,11 @@ Return:
   "texts": [
     {"text": "English sentence to repeat", "translation": "French translation",
      "difficulty": "easy"}
+  ],
+  "exercises": [
+    {"question": "Question based on the taught speaking pattern",
+     "options": ["A", "B", "C"], "answer": "One exact option",
+     "explanation": "Correction in French"}
   ]
 }
 Teaching order is mandatory: first provide a clear French explanation of the speaking
@@ -496,6 +501,10 @@ intonation or how to respond in the unit situation). Next provide 3–5 guided d
 examples with English text and French translation, showing how to use the target expressions.
 Only after this explanation and demonstration, provide exactly 5 original, natural English
 phrases/sentences in "texts" for the learner's final shadowing and speaking practice.
+After the five practice phrases, provide exactly 5 multiple-choice "exercises" for the level-wide
+final quiz. Each quiz item must test the speaking pattern, vocabulary or pronunciation guidance
+taught in this module, have exactly 3 distinct options, one exact answer and a short correction
+in French in "explanation". These quiz items are separate from the oral repetition task.
 Use the same vocabulary and names as the other modules. Difficulty should be easy, medium or hard.
 """
 
@@ -622,6 +631,18 @@ def _validate_content(content: dict, req: LessonReq) -> None:
         for item in texts:
             if not isinstance(item, dict) or not item.get("text") or not item.get("translation"):
                 raise ValueError("Invalid speaking sentence.")
+        exercises = content.get("exercises")
+        if not isinstance(exercises, list) or len(exercises) != 5:
+            raise ValueError("Speaking lesson must contain exactly 5 final-quiz exercises.")
+        for item in exercises:
+            options = item.get("options") if isinstance(item, dict) else None
+            if (
+                not item.get("question") or not item.get("answer")
+                or not item.get("explanation") or not isinstance(options, list)
+                or len(options) != 3 or len(set(options)) != 3
+                or item["answer"] not in options
+            ):
+                raise ValueError("Invalid speaking final-quiz exercise.")
 
 
 def _shared_ready(data: dict, req: LessonReq) -> bool:
@@ -660,7 +681,7 @@ def _generate_shared_lesson(payload: dict) -> None:
             "grammar": 2600,
             "vocabulary": 5200,
             "listening": 3000,
-            "speaking": 1800,
+            "speaking": 2800,
         }[req.type]
         last_validation_error = None
         content = None
