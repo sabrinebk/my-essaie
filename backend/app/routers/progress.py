@@ -1,7 +1,6 @@
 """Authenticated, server-side learner progress and assessment history."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -52,6 +51,7 @@ def _record_study_time(database, uid: str, seconds: int, local_date: str) -> Non
         return
     user_ref = database.collection("users").document(uid)
     day_ref = user_ref.collection("dailyStudy").document(local_date)
+
     @firestore.transactional
     def apply_daily_total(transaction):
         day_snapshot = day_ref.get(transaction=transaction)
@@ -244,6 +244,7 @@ def record_placement(req: PlacementSubmission, user=Depends(current_user)):
         "updatedAt": firestore.SERVER_TIMESTAMP,
     }, merge=True)
     return {"level": reached, "score": score, "attempt_id": attempt_ref.id}
+
 
 @router.post("/study-time")
 def record_study_time(req: StudyTimeRequest, user=Depends(current_user)):
