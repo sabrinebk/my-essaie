@@ -380,9 +380,12 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
     _scores.add(r.score);
     final fs = FirestoreService.instance;
     fs.updateSkill('pronunciation', r.score);
-    if (r.score >= 70 && !_done.contains(_t.id)) {
+    if (r.score >= 50 && !_done.contains(_t.id)) {
       _done.add(_t.id);
       fs.markShadowingDone(_t.unitId, _t.id);
+    }
+    // XP keeps its existing 70% earning threshold; it does not control validation.
+    if (r.score >= 70) {
       fs.addXp(kXpPerCorrect);
     }
   }
@@ -446,7 +449,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           total: _texts.length,
           duration: duration,
           xpEarned: xpEarned,
-          passed: _texts.isNotEmpty && (_done.length / _texts.length) >= 0.6,
+          passed: _texts.isNotEmpty && (_done.length / _texts.length) >= 0.5,
         ),
       ),
     );
