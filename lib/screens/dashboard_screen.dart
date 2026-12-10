@@ -166,8 +166,8 @@ class DashboardScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(16),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(16),
-                    onTap: canContinue ? () {
-                      Navigator.of(context).push(MaterialPageRoute(
+                    onTap: canContinue ? () async {
+                      await Navigator.of(context).push(MaterialPageRoute(
                         builder: (_) => UnitDetailsScreen(
                           unitTitle: next['title'].toString(),
                           unitNumber: next['number'].toString(),
@@ -176,6 +176,7 @@ class DashboardScreen extends StatelessWidget {
                           levelName: next['levelName'].toString(),
                         ),
                       ));
+                      if (mounted) setState(_loadProgress);
                     } : null,
                     child: Row(children: [
                       Container(
