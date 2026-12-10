@@ -46,7 +46,6 @@ def _assert_learning_access(
     if placement_rank is None:
         raise HTTPException(status_code=403, detail="Complete the placement test first.")
 
-    completed_units = set(profile.get("completedUnits") or [])
     completed_modules = set(profile.get("completedModules") or [])
 
     def unit_key(level_name: str, unit_name: str) -> str:
@@ -63,6 +62,7 @@ def _assert_learning_access(
         )
         profile_snapshot = database.collection("users").document(uid).get()
         profile = profile_snapshot.to_dict() or {}
+        completed_modules = set(profile.get("completedModules") or [])
         completed_level_quizzes = {
             str(value).upper() for value in (profile.get("completedLevelQuizzes") or [])
         }
@@ -76,9 +76,23 @@ def _assert_learning_access(
             previous_percentage = float(previous_percentage)
         except (TypeError, ValueError):
             previous_percentage = 0
+        previous_level_units_done = True
+        for unit_doc in previous_units:
+            module_docs = list(
+                unit_doc.reference.collection("modules").stream()
+            )
+            if (
+                not module_docs
+                or any(
+                    module_key(previous_level, unit_doc.id, module_doc.id) not in completed_modules
+                    for module_doc in module_docs
+                )
+            ):
+                previous_level_units_done = False
+                break
         if (
             not previous_units
-            or any(unit_key(previous_level, doc.id) not in completed_units for doc in previous_units)
+            or not previous_level_units_done
             or previous_level not in completed_level_quizzes
             or previous_percentage < 70
         ):
@@ -95,7 +109,18 @@ def _assert_learning_access(
 
     if rank >= placement_rank and unit_index > 0:
         previous_unit_id = units[unit_index - 1].id
-        if unit_key(level, previous_unit_id) not in completed_units:
+        previous_module_docs = list(
+            database.collection("levels").document(level)
+            .collection("units").document(previous_unit_id)
+            .collection("modules").stream()
+        )
+        if (
+            not previous_module_docs
+            or any(
+                module_key(level, previous_unit_id, module_doc.id) not in completed_modules
+                for module_doc in previous_module_docs
+            )
+        ):
             raise HTTPException(status_code=403, detail="This unit is locked.")
 
     if module_id is None:
