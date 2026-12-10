@@ -49,6 +49,8 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   final DateTime _start = DateTime.now();
   final List<int> _scores = [];
   List<ShadowText> _texts = [];
+  String _lessonExplanation = '';
+  List<Map<String, dynamic>> _lessonExamples = [];
   bool _loadingTexts = false;
   String? _loadError;
 
@@ -111,6 +113,13 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         }
       }
       if (content == null) throw Exception('Le contenu de shadowing est indisponible.');
+      final rawExplanation = content['explanation']?.toString().trim() ?? '';
+      final rawExamples = content['examples'];
+      final lessonExamples = rawExamples is List
+          ? rawExamples.whereType<Map>()
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList()
+          : <Map<String, dynamic>>[];
       final raw = content['texts'];
       final generated = <ShadowText>[];
       if (raw is List) {
@@ -131,7 +140,11 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       }
       if (generated.isEmpty) throw Exception('Aucune phrase de shadowing valide reçue.');
       if (!mounted) return;
-      setState(() => _texts = generated);
+      setState(() {
+        _texts = generated;
+        _lessonExplanation = rawExplanation;
+        _lessonExamples = lessonExamples;
+      });
     } catch (error) {
       if (!mounted) return;
       setState(() => _loadError = error.toString());
@@ -452,7 +465,59 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                 backgroundColor: AppColors.barBg,
               ),
             ),
-            const SizedBox(height: 16),
+            if (_lessonExplanation.isNotEmpty) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('1. Explication', style: AppTextStyles.h2.copyWith(fontSize: 17)),
+                    const SizedBox(height: 8),
+                    Text(_lessonExplanation, style: AppTextStyles.body),
+                  ],
+                ),
+              ),
+              if (_lessonExamples.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Text('2. Démonstration et exemples',
+                    style: AppTextStyles.h2.copyWith(fontSize: 17)),
+                const SizedBox(height: 8),
+                for (final example in _lessonExamples)
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(13),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(example['sentence']?.toString() ?? '',
+                            style: AppTextStyles.label),
+                        const SizedBox(height: 4),
+                        Text(example['translation']?.toString() ?? '',
+                            style: AppTextStyles.bodySecondary),
+                        if ((example['explanation']?.toString() ?? '').isNotEmpty) ...[
+                          const SizedBox(height: 5),
+                          Text(example['explanation'].toString(),
+                              style: AppTextStyles.body),
+                        ],
+                      ],
+                    ),
+                  ),
+              ],
+              const SizedBox(height: 14),
+              Text('3. Entraînement oral', style: AppTextStyles.h2.copyWith(fontSize: 17)),
+              const SizedBox(height: 8),
+            ],
 
             // ── Carte « série » avec image
             Container(
