@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../services/settings_controller.dart';
 import 'app_colors.dart';
@@ -107,11 +108,18 @@ class DarkModeLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: SettingsController.instance,
-      builder: (context, _) => isDarkMode
-          ? ColorFiltered(colorFilter: kDarkModeFilter, child: child)
-          : child,
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      initialData: FirebaseAuth.instance.currentUser,
+      builder: (context, authSnapshot) {
+        final isInsideApp = authSnapshot.data != null;
+        return ListenableBuilder(
+          listenable: SettingsController.instance,
+          builder: (context, _) => isInsideApp && isDarkMode
+              ? ColorFiltered(colorFilter: kDarkModeFilter, child: child)
+              : child,
+        );
+      },
     );
   }
 }
