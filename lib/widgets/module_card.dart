@@ -63,8 +63,8 @@ class ModuleCard extends StatelessWidget {
 
     return ImageFiltered(
       imageFilter: ImageFilter.blur(
-        sigmaX: isLocked ? 0.35 : 0,
-        sigmaY: isLocked ? 0.35 : 0,
+        sigmaX: 0,
+        sigmaY: 0,
       ),
       child: Container(
       width: double.infinity,
