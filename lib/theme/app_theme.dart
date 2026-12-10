@@ -1,6 +1,3 @@
-import 'dart:ui' show ColorFilter;
-
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/settings_controller.dart';
