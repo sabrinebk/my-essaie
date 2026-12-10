@@ -250,16 +250,34 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
     final total = lesson.exercises.length;
     final correct = _attempts.where((attempt) => attempt.isCorrect).length;
     final percentage = total == 0 ? 0 : (correct * 100 / total).round();
-    final passed = percentage >= 60;
-
     final alreadyCompleted = await VocabularyService.instance.isModuleCompleted(
       levelId: widget.levelId,
       unitId: widget.unitId,
       moduleId: widget.moduleId,
     );
 
-    // XP seulement la première fois que le module est réussi.
-    final xpEarned = alreadyCompleted ? 0 : correct * kXpPerCorrect;
+    Map<String, dynamic> serverAttempt;
+    try {
+      serverAttempt = await ApiService.instance.recordModuleAttempt(
+        level: widget.levelId,
+        unitId: widget.unitId,
+        moduleId: widget.moduleId,
+        score: correct,
+        total: total,
+        duration: DateTime.now().difference(_startedAt),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _finishing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Impossible d’enregistrer ta tentative : $error')),
+      );
+      return;
+    }
+    final passed = serverAttempt['passed'] == true;
+
+    // XP seulement la première fois que le serveur valide le module.
+    final xpEarned = passed && !alreadyCompleted ? correct * kXpPerCorrect : 0;
 
     // Mots maîtrisés = mots des exercices réussis.
     final mastered = <String>{};
@@ -273,16 +291,6 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
       }
     }
 
-    await _safe(() async {
-      await ApiService.instance.recordModuleAttempt(
-        level: widget.levelId,
-        unitId: widget.unitId,
-        moduleId: widget.moduleId,
-        score: correct,
-        total: total,
-        duration: DateTime.now().difference(_startedAt),
-      );
-    });
     await _safe(() => _firestore.addXp(xpEarned));
     await _safe(() => _firestore.updateSkill('vocabulary', percentage));
     await _safe(() => _firestore.markWordsMastered(mastered.toList()));
