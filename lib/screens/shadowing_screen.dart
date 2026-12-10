@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../core/constants.dart';
 import '../data/genres.dart';
+import '../data/learning_units.dart';
 import '../models/learning.dart';
 import '../services/api_service.dart';
 import '../services/audio_service.dart';
@@ -94,7 +95,11 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           topic: widget.topic!,
         );
       } catch (apiError) {
-        // Firestore keeps the common lesson available if the API is temporarily offline.
+        debugPrint('Shadowing API unavailable; trying Firestore cache: $apiError');
+      }
+
+      // Firestore cache is the first fallback when the API cannot be reached.
+      if (content == null || content['texts'] is! List) {
         try {
           final snapshot = await FirebaseFirestore.instance
               .collection('levels')
@@ -108,20 +113,21 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           if (rawContent is Map) {
             content = Map<String, dynamic>.from(rawContent);
           }
-        } catch (_) {
-          debugPrint('Shadowing cache unavailable after API error: $apiError');
+        } catch (error) {
+          debugPrint('Shadowing Firestore cache unavailable: $error');
         }
       }
-      if (content == null) throw Exception('Le contenu de shadowing est indisponible.');
-      final rawExplanation = content['explanation']?.toString().trim() ?? '';
-      final rawExamples = content['examples'];
-      final lessonExamples = rawExamples is List
+
+      final rawExplanation = content?['explanation']?.toString().trim() ?? '';
+      final rawExamples = content?['examples'];
+      var lessonExamples = rawExamples is List
           ? rawExamples.whereType<Map>()
               .map((item) => Map<String, dynamic>.from(item))
               .toList()
           : <Map<String, dynamic>>[];
-      final raw = content['texts'];
+
       final generated = <ShadowText>[];
+      final raw = content?['texts'];
       if (raw is List) {
         for (var i = 0; i < raw.length; i++) {
           final item = raw[i];
@@ -138,11 +144,44 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           ));
         }
       }
-      if (generated.isEmpty) throw Exception('Aucune phrase de shadowing valide reçue.');
+
+      // Final offline fallback: reuse the 50 original phrases recovered from
+      // dev-meriem's local A1-C1 curriculum, matched by level and unit order.
+      if (generated.isEmpty) {
+        final localUnit = await _findLocalUnit();
+        if (localUnit != null) {
+          final seeds = localUnit.shadowing;
+          for (var i = 0; i < seeds.length; i++) {
+            final seed = seeds[i];
+            generated.add(ShadowText(
+              id: '${widget.unitId}-${widget.moduleId}-local${i + 1}',
+              unitId: widget.unitId!,
+              level: widget.levelId!,
+              genre: seed.genre,
+              title: seed.title,
+              text: seed.text,
+            ));
+          }
+          if (lessonExamples.isEmpty) {
+            lessonExamples = localUnit.passageSentences.take(3).map((sentence) => {
+              'sentence': sentence,
+              'translation': '',
+              'explanation': 'Exemple de phrase tiré du thème de cette unité.',
+            }).toList();
+          }
+        }
+      }
+
+      if (generated.isEmpty) {
+        throw Exception('Le contenu de shadowing est indisponible pour cette unité.');
+      }
       if (!mounted) return;
       setState(() {
         _texts = generated;
-        _lessonExplanation = rawExplanation;
+        _lessonExplanation = rawExplanation.isNotEmpty
+            ? rawExplanation
+            : 'Écoute chaque phrase, observe sa structure et répète-la à voix haute. '
+                'Tu peux écouter la version normale ou ralentie, puis vérifier ta prononciation.';
         _lessonExamples = lessonExamples;
       });
     } catch (error) {
@@ -151,6 +190,40 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
     } finally {
       if (mounted) setState(() => _loadingTexts = false);
     }
+  }
+
+  Future<LearningUnit?> _findLocalUnit() async {
+    final level = widget.levelId!.trim().toUpperCase();
+    final unitId = widget.unitId!.trim().toLowerCase();
+    final levelUnits = unitsForLevel(level);
+    if (levelUnits.isEmpty) return null;
+
+    // Prefer the numeric suffix of Firestore IDs such as A1_U1 or unit_2.
+    final match = RegExp(r'(\\d+)$').firstMatch(unitId);
+    if (match != null) {
+      final number = int.tryParse(match.group(1)!);
+      if (number != null && number >= 1 && number <= levelUnits.length) {
+        return levelUnits[number - 1];
+      }
+    }
+
+    // Firestore order is the canonical unit position within a CEFR level.
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('levels')
+          .doc(widget.levelId)
+          .collection('units')
+          .doc(widget.unitId)
+          .get();
+      final order = snapshot.data()?['order'];
+      if (order is num && order.toInt() >= 1 && order.toInt() <= levelUnits.length) {
+        return levelUnits[order.toInt() - 1];
+      }
+    } catch (error) {
+      debugPrint('Could not match local shadowing unit: $error');
+    }
+
+    return levelUnits.first;
   }
 
   @override
@@ -503,8 +576,9 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                         Text(example['sentence']?.toString() ?? '',
                             style: AppTextStyles.label),
                         const SizedBox(height: 4),
-                        Text(example['translation']?.toString() ?? '',
-                            style: AppTextStyles.bodySecondary),
+                        if ((example['translation']?.toString() ?? '').trim().isNotEmpty)
+                          Text(example['translation'].toString(),
+                              style: AppTextStyles.bodySecondary),
                         if ((example['explanation']?.toString() ?? '').isNotEmpty) ...[
                           const SizedBox(height: 5),
                           Text(example['explanation'].toString(),
