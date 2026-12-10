@@ -40,8 +40,6 @@ class _ListeningScreenState extends State<ListeningScreen> {
   final Random _random = Random();
 
   bool _isLoading = true;
-  bool _isPlaying = false;
-  bool _showText = false;
   bool _isExercise = false;
   bool _isQuiz = false;
   bool _isFinishing = false;
