@@ -32,6 +32,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
   String? _selected;
   bool _checked = false;
   bool _finished = false;
+  int _lessonStep = 0; // 0: explanation, 1: examples, 2: practice
   int _correctCount = 0;
   int _percentage = 0;
   int _xpEarned = 0;
@@ -121,6 +122,12 @@ class _GrammarScreenState extends State<GrammarScreen> {
     });
   }
 
+  void _nextLessonStep() {
+    if (_lessonStep < 2) {
+      setState(() => _lessonStep++);
+    }
+  }
+
   void _checkAnswer() {
     if (_selected == null || _checked || _exercises.isEmpty) return;
     final correct = _selected == _exercises[_exerciseIndex]['answer'];
@@ -205,11 +212,8 @@ class _GrammarScreenState extends State<GrammarScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  _error ?? 'Leçon introuvable.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.error),
-                ),
+                Text(_error ?? 'Leçon introuvable.', textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.error)),
                 const SizedBox(height: 20),
                 ElevatedButton(onPressed: _load, child: const Text('Réessayer')),
               ],
@@ -221,138 +225,153 @@ class _GrammarScreenState extends State<GrammarScreen> {
 
     final content = _content!;
     final examples = (content['examples'] as List?) ?? [];
-    final current = _exercises.isNotEmpty && !_finished
-        ? _exercises[_exerciseIndex]
-        : null;
+    final current = _exercises.isNotEmpty && !_finished ? _exercises[_exerciseIndex] : null;
     final options = (current?['options'] as List?) ?? [];
     final isCorrect = current != null && _selected == current['answer'];
+
+    Widget page;
+    String stepTitle;
+    if (_finished) {
+      stepTitle = 'Résultat';
+      page = Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Icon(Icons.emoji_events_rounded, size: 72, color: AppColors.primary),
+              const SizedBox(height: 16),
+              Text('Leçon terminée', textAlign: TextAlign.center, style: AppTextStyles.h2),
+              const SizedBox(height: 18),
+              Text('$_percentage%', textAlign: TextAlign.center,
+                  style: AppTextStyles.h1.copyWith(fontSize: 48, color: AppColors.primary)),
+              Text('$_correctCount / ${_exercises.length} bonnes réponses',
+                  textAlign: TextAlign.center, style: AppTextStyles.body),
+              const SizedBox(height: 10),
+              Text('Durée : ${_formatLessonDuration(_elapsed)} • +$_xpEarned XP',
+                  textAlign: TextAlign.center, style: AppTextStyles.bodySecondary),
+              const SizedBox(height: 28),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Retour à l’unité'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } else if (_lessonStep == 0) {
+      stepTitle = 'Explication';
+      page = SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(content['rule_title']?.toString() ?? widget.moduleTitle, style: AppTextStyles.h2),
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(16)),
+            child: Text(content['explanation']?.toString() ?? '', style: AppTextStyles.body),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton(onPressed: _nextLessonStep, child: const Text('Suivant')),
+        ]),
+      );
+    } else if (_lessonStep == 1) {
+      stepTitle = 'Exemples';
+      page = SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Exemples', style: AppTextStyles.h2),
+          const SizedBox(height: 14),
+          if (examples.isEmpty)
+            const Text('Aucun exemple supplémentaire pour cette leçon.')
+          else
+            for (final raw in examples)
+              if (raw is Map)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.border)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(raw['sentence']?.toString() ?? '', style: AppTextStyles.label),
+                    const SizedBox(height: 6),
+                    Text(raw['translation']?.toString() ?? '', style: AppTextStyles.bodySecondary),
+                    if ((raw['explanation']?.toString() ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(raw['explanation'].toString(), style: AppTextStyles.body),
+                    ],
+                  ]),
+                ),
+          const SizedBox(height: 12),
+          ElevatedButton(onPressed: _nextLessonStep, child: const Text('Suivant')),
+        ]),
+      );
+    } else {
+      stepTitle = 'Entraînement';
+      page = SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Entraînement personnalisé', style: AppTextStyles.h2),
+          const SizedBox(height: 16),
+          if (current == null)
+            const Text('Aucun exercice disponible pour ce module.')
+          else ...[
+            Text('Question ${_exerciseIndex + 1} / ${_exercises.length}', style: AppTextStyles.bodySecondary),
+            const SizedBox(height: 10),
+            Text(current['question']?.toString() ?? '', style: AppTextStyles.label),
+            const SizedBox(height: 12),
+            RadioGroup<String>(
+              groupValue: _selected,
+              onChanged: (value) {
+                if (!_checked) setState(() => _selected = value);
+              },
+              child: Column(children: [
+                for (final rawOption in options)
+                  RadioListTile<String>(
+                    value: rawOption.toString(),
+                    title: Text(rawOption.toString()),
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                  ),
+              ]),
+            ),
+            if (_checked)
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: isCorrect ? AppColors.successLight : AppColors.inputFill,
+                  borderRadius: BorderRadius.circular(10)),
+                child: Text(
+                  '${isCorrect ? 'Bonne réponse !' : 'La bonne réponse est : ${current['answer']}'}\n${current['explanation'] ?? ''}',
+                  style: AppTextStyles.body),
+              ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: !_checked ? (_selected == null ? null : _checkAnswer) : _nextExercise,
+                child: Text(_checked
+                    ? (_exerciseIndex == _exercises.length - 1 ? 'Terminé' : 'Question suivante')
+                    : 'Vérifier'),
+              ),
+            ),
+          ],
+        ]),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(widget.moduleTitle),
+        title: Text('${widget.moduleTitle} · $stepTitle'),
         backgroundColor: AppColors.background,
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(content['rule_title']?.toString() ?? 'Règle', style: AppTextStyles.h2),
-              const SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(content['explanation']?.toString() ?? '', style: AppTextStyles.body),
-              ),
-              if (examples.isNotEmpty) ...[
-                const SizedBox(height: 22),
-                Text('Exemples', style: AppTextStyles.h2.copyWith(fontSize: 18)),
-                const SizedBox(height: 10),
-                for (final raw in examples)
-                  if (raw is Map)
-                    Container(
-                      width: double.infinity,
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(raw['sentence']?.toString() ?? '', style: AppTextStyles.label),
-                          const SizedBox(height: 4),
-                          Text(raw['translation']?.toString() ?? '', style: AppTextStyles.bodySecondary),
-                          if ((raw['explanation']?.toString() ?? '').isNotEmpty) ...[
-                            const SizedBox(height: 6),
-                            Text(raw['explanation'].toString(), style: AppTextStyles.body),
-                          ],
-                        ],
-                      ),
-                    ),
-              ],
-              const SizedBox(height: 24),
-              Text('Entraînement personnalisé', style: AppTextStyles.h2.copyWith(fontSize: 18)),
-              const SizedBox(height: 8),
-              if (_finished)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    'Série terminée : $_correctCount / ${_exercises.length} bonnes réponses.\\n'
-                    'Résultat : $_percentage% • Durée : ${_formatLessonDuration(_elapsed)}\\n'
-                    '+$_xpEarned XP',
-                    style: AppTextStyles.label,
-                  ),
-                )
-              else if (current == null)
-                const Text('Aucun exercice disponible pour ce module.')
-              else ...[
-                Text('Question ${_exerciseIndex + 1} / ${_exercises.length}', style: AppTextStyles.bodySecondary),
-                const SizedBox(height: 8),
-                Text(current['question']?.toString() ?? '', style: AppTextStyles.label),
-                const SizedBox(height: 12),
-                RadioGroup<String>(
-                  groupValue: _selected,
-                  onChanged: (value) {
-                    if (_checked) return;
-                    setState(() => _selected = value);
-                  },
-                  child: Column(
-                    children: [
-                      for (final rawOption in options)
-                        RadioListTile<String>(
-                          value: rawOption.toString(),
-                          title: Text(rawOption.toString()),
-                          contentPadding: EdgeInsets.zero,
-                          dense: true,
-                        ),
-                    ],
-                  ),
-                ),
-                if (_checked)
-                  Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.only(top: 8),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: isCorrect ? AppColors.successLight : AppColors.inputFill,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      '${isCorrect ? 'Bonne réponse !' : 'La bonne réponse est : ${current['answer']}'}\n${current['explanation'] ?? ''}',
-                      style: AppTextStyles.body,
-                    ),
-                  ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: !_checked
-                        ? (_selected == null ? null : _checkAnswer)
-                        : _nextExercise,
-                    child: Text(_checked
-                        ? (_exerciseIndex == _exercises.length - 1 ? 'Terminer' : 'Question suivante')
-                        : 'Vérifier'),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
+      body: SafeArea(child: page),
     );
   }
 }
