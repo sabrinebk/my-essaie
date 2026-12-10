@@ -101,6 +101,7 @@ def record_module_attempt(req: ModuleAttemptRequest, user=Depends(current_user))
         "unitId": req.unit_id,
         "moduleId": req.module_id,
         "moduleType": module_type,
+        "moduleTitle": str(module_data.get("title") or req.module_id),
         "score": req.score,
         "total": req.total,
         "percentage": percentage,
