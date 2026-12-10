@@ -143,8 +143,6 @@ class DashboardScreen extends StatelessWidget {
                       (data['completedModules'] as List?)?.length ?? 0;
                   final completedUnits =
                       (data['completedUnits'] as List?)?.length ?? 0;
-                  final completedQuizzes =
-                      (data['completedLevelQuizzes'] as List?)?.length ?? 0;
                   final todayMinutes =
                       (data['todayMinutes'] as num?)?.toInt() ??
                           profile.todayMinutes;
@@ -173,14 +171,6 @@ class DashboardScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          Expanded(
-                            child: _StatCard(
-                              icon: Icons.quiz_outlined,
-                              title: 'Quiz de niveau',
-                              value: completedQuizzes.toString(),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
                           Expanded(
                             child: _StatCard(
                               icon: Icons.access_time_rounded,
