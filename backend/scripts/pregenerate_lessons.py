@@ -44,9 +44,21 @@ def main() -> int:
     failed = 0
 
     print(f"Fournisseur IA : {settings.llm_provider}")
-    print(f"Version de base du contenu : {settings.lesson_content_version}")\n    print("Mode forcé : toutes les leçons du niveau ciblé seront régénérées." if args.force else "Mode cache : seules les leçons obsolètes seront régénérées.")
+    print(f"Version de base du contenu : {settings.lesson_content_version}")
+    print(
+        "Mode forcé : toutes les leçons du niveau ciblé seront régénérées."
+        if args.force
+        else "Mode cache : seules les leçons obsolètes seront régénérées."
+    )
 
     for level in levels:
+        # Apply the A1 curriculum metadata migration before reading modules so the
+        # new A1_U1/A1_U2 structure is present in Firestore before generation.
+        if level == "A1":
+            for migration_unit in ("A1_U1", "A1_U2"):
+                if args.unit is None or args.unit == migration_unit:
+                    _apply_a1_curriculum_migration(database, level, migration_unit)
+
         units = list(database.collection("levels").document(level).collection("units").stream())
         for unit_doc in units:
             if args.unit and unit_doc.id != args.unit:
