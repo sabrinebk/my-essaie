@@ -172,6 +172,17 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         }
       }
 
+      if (lessonExamples.isEmpty) {
+        final localUnit = await _findLocalUnit();
+        if (localUnit != null) {
+          lessonExamples = localUnit.passageSentences.take(3).map((sentence) => {
+            'sentence': sentence,
+            'translation': '',
+            'explanation': 'Exemple de phrase tiré du thème de cette unité.',
+          }).toList();
+        }
+      }
+
       if (generated.isEmpty) {
         throw Exception('Le contenu de shadowing est indisponible pour cette unité.');
       }
