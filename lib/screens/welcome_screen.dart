@@ -50,7 +50,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   void _scheduleAutoAdvance() {
     _autoAdvanceTimer?.cancel();
-    _autoAdvanceTimer = Timer(const Duration(seconds: 5), _advanceAutomatically);
+    _autoAdvanceTimer = Timer(const Duration(milliseconds: 2500), _advanceAutomatically);
   }
 
   void _advanceAutomatically() {
