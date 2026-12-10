@@ -594,7 +594,7 @@ class _ListeningScreenState extends State<ListeningScreen> {
         duration: DateTime.now().difference(_start),
       );
       final passed = attempt['passed'] == true;
-      final xp = passed && !alreadyCompleted ? 15 + (totalCorrect * 5) : 0;
+      final xp = passed && !alreadyCompleted ? 5 + (totalCorrect * 2) : 0;
 
       // Save additional statistics without blocking completion.
       try {
