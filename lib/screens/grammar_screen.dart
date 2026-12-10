@@ -162,7 +162,6 @@ class _GrammarScreenState extends State<GrammarScreen> {
         duration: duration,
       );
       await FirestoreService.instance.updateSkill('grammar', percentage);
-      await FirestoreService.instance.addStudyTime(duration);
       await FirestoreService.instance.addXp(xp);
       await FirestoreService.instance.touchStreak();
     } catch (error) {
