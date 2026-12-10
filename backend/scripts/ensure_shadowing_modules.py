@@ -1,8 +1,9 @@
-"""Ensure every Firestore unit follows Grammar -> Vocabulary -> Listening -> Shadowing.
+"""Ensure each Firestore unit has Grammar -> Vocabulary -> Listening -> Shadowing.
 
+Writes are batched per unit to avoid one network round-trip per module.
 Run from backend/:
-    python scripts/ensure_shadowing_modules.py
     python scripts/ensure_shadowing_modules.py --level A1
+    python scripts/ensure_shadowing_modules.py
 """
 from __future__ import annotations
 
@@ -24,35 +25,6 @@ REQUIRED_MODULES = (
     ("listening", "LISTENING", "Listening", "7 min"),
     ("speaking", "VOICE_SHADOWING", "Voice Shadowing", "8 min"),
 )
-
-
-def _create_module(unit_ref, unit_title: str, module_type: str, base_id: str,
-                  title: str, duration: str):
-    modules_ref = unit_ref.collection("modules")
-    module_id = base_id
-    suffix = 1
-    ref = modules_ref.document(module_id)
-    while ref.get().exists:
-        suffix += 1
-        module_id = f"{base_id}_{suffix}"
-        ref = modules_ref.document(module_id)
-
-    ref.set(
-        {
-            "title": title,
-            "description": (
-                "Écouter, répéter et améliorer la prononciation."
-                if module_type == "speaking"
-                else f"Leçon de {title.lower()} liée au thème de cette unité."
-            ),
-            "type": module_type,
-            "topic": f"{title}: {unit_title}",
-            "duration": duration,
-            "order": 0,
-        },
-        merge=True,
-    )
-    return ref.get()
 
 
 def main() -> int:
@@ -87,43 +59,83 @@ def main() -> int:
                 unit_data.get("title") or unit_data.get("name") or unit.id
             ).strip()
             modules_ref = unit.reference.collection("modules")
-            modules = list(modules_ref.stream())
+            module_docs = list(modules_ref.stream())
 
             selected = {}
             extras = []
-            for module_doc in modules:
+            used_ids = {doc.id for doc in module_docs}
+
+            for module_doc in module_docs:
                 module_data = module_doc.to_dict() or {}
                 module_type = str(module_data.get("type") or "").strip().lower()
                 if module_type == "shadowing":
                     module_type = "speaking"
-                if module_type in {item[0] for item in REQUIRED_MODULES} and module_type not in selected:
-                    selected[module_type] = module_doc
+                if (
+                    module_type in {item[0] for item in REQUIRED_MODULES}
+                    and module_type not in selected
+                ):
+                    selected[module_type] = (
+                        module_doc.reference,
+                        module_data,
+                        False,
+                    )
                 else:
-                    extras.append(module_doc)
+                    extras.append((module_doc.reference, module_data, False))
 
             for module_type, base_id, title, duration in REQUIRED_MODULES:
-                if module_type not in selected:
-                    selected[module_type] = _create_module(
-                        unit.reference, unit_title, module_type, base_id, title, duration
-                    )
-                    created += 1
-                    print(f"[ADD] {level}/{unit.id}/{module_type}")
+                if module_type in selected:
+                    continue
 
-            # The three core lessons come first. Any additional legacy module
-            # remains available after Listening, and Shadowing is always last.
-            ordered_docs = [
+                module_id = base_id
+                suffix = 1
+                while module_id in used_ids:
+                    suffix += 1
+                    module_id = f"{base_id}_{suffix}"
+                used_ids.add(module_id)
+
+                module_data = {
+                    "title": title,
+                    "description": (
+                        "Écouter, répéter et améliorer la prononciation."
+                        if module_type == "speaking"
+                        else f"Leçon de {title.lower()} liée au thème de cette unité."
+                    ),
+                    "type": module_type,
+                    "topic": f"{title}: {unit_title}",
+                    "duration": duration,
+                }
+                selected[module_type] = (
+                    modules_ref.document(module_id),
+                    module_data,
+                    True,
+                )
+                created += 1
+                print(f"[ADD] {level}/{unit.id}/{module_type}")
+
+            ordered_modules = [
                 selected["grammar"],
                 selected["vocabulary"],
                 selected["listening"],
                 *extras,
                 selected["speaking"],
             ]
-            for order, module_doc in enumerate(ordered_docs, start=1):
-                current_order = (module_doc.to_dict() or {}).get("order")
-                if current_order != order:
-                    module_doc.reference.set({"order": order}, merge=True)
-                    reordered += 1
 
+            # One batched write per unit. Each document is written only once.
+            batch = database.batch()
+            unit_changes = 0
+            for order, (module_ref, module_data, is_new) in enumerate(
+                ordered_modules, start=1
+            ):
+                if module_data.get("order") != order or is_new:
+                    payload = dict(module_data) if is_new else {}
+                    payload["order"] = order
+                    batch.set(module_ref, payload, merge=True)
+                    unit_changes += 1
+                    if not is_new:
+                        reordered += 1
+
+            if unit_changes:
+                batch.commit()
             completed_units += 1
 
     print("\n--- Résultat ---")
