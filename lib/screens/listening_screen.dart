@@ -48,8 +48,6 @@ class _ListeningScreenState extends State<ListeningScreen> {
 
   String _passageTitle = '';
   String _passage = '';
-  String _passageTranslation = '';
-  String _lessonExplanation = '';
 
   List<Vocab> _vocab = [];
   int _vocabIndex = 0;
@@ -202,8 +200,6 @@ class _ListeningScreenState extends State<ListeningScreen> {
     final passageTitle = savedTitle.isNotEmpty
         ? savedTitle
         : localUnit?.passageTitle ?? widget.moduleTitle;
-    final passageTranslation = _readString(content, ['translation']);
-    final lessonExplanation = _readString(content, ['explanation']);
 
     final vocab = _readVocab(content['vocab']);
 
@@ -214,8 +210,6 @@ class _ListeningScreenState extends State<ListeningScreen> {
     setState(() {
       _passage = passage;
       _passageTitle = passageTitle;
-      _passageTranslation = passageTranslation;
-      _lessonExplanation = lessonExplanation;
       _vocab = vocab.isNotEmpty ? vocab : (localUnit?.vocab ?? []);
       _sentences = sentences;
       _isLoading = false;
@@ -350,57 +344,11 @@ class _ListeningScreenState extends State<ListeningScreen> {
   // AUDIO
   // =========================================================
 
-  Future<void> _playAudio({bool slow = false}) async {
-    if (_isPlaying || _passage.isEmpty) return;
-
-    setState(() {
-      _isPlaying = true;
-    });
-
-    try {
-      if (slow) {
-        await AudioService.instance.speakLocal(
-          _passage,
-          slow: true,
-        );
-      } else {
-        await AudioService.instance.speakCached(_passage);
-      }
-    } catch (e) {
-      debugPrint('Audio playback error: $e');
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Impossible de lire l’audio : $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isPlaying = false;
-        });
-      }
-    }
-  }
-
   Future<void> _speakWord(String word) async {
     try {
       await AudioService.instance.speakLocal(word);
     } catch (e) {
       debugPrint('Vocabulary audio error: $e');
-    }
-  }
-
-  Future<void> _stopAudio() async {
-    await AudioService.instance.stopPlayback();
-
-    if (mounted) {
-      setState(() {
-        _isPlaying = false;
-      });
     }
   }
 
@@ -631,12 +579,6 @@ class _ListeningScreenState extends State<ListeningScreen> {
     }
   }
 
-  String _formatLessonDuration(Duration duration) {
-    final minutes = duration.inMinutes;
-    final seconds = duration.inSeconds.remainder(60);
-    return minutes > 0 ? '$minutes min ${seconds.toString().padLeft(2, '0')} s' : '$seconds s';
-  }
-
   // =========================================================
   // UI
   // =========================================================
@@ -861,90 +803,6 @@ class _ListeningScreenState extends State<ListeningScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 15),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _sectionTitle(String title) {
-    return Text(
-      title,
-      style: AppTextStyles.h2,
-    );
-  }
-
-  Widget _audioButton({
-    required IconData icon,
-    required String label,
-    required VoidCallback? onPressed,
-  }) {
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        disabledBackgroundColor: AppColors.border,
-        padding: const EdgeInsets.symmetric(
-          horizontal: 6,
-          vertical: 13,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 22),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 12),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildVocabCard(Vocab vocab) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 15,
-        vertical: 12,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  vocab.en,
-                  style: AppTextStyles.body.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  vocab.fr,
-                  style: AppTextStyles.bodySecondary,
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: () => _speakWord(vocab.en),
-            icon: const Icon(
-              Icons.volume_up_rounded,
-              color: AppColors.primary,
             ),
           ),
         ],
