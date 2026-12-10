@@ -239,3 +239,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
+
+
+class _Stat extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _Stat(this.label, this.value);
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.all(AppDimensions.spaceM),
+          decoration: BoxDecoration(
+            color: AppPalette.of(context).primaryLight,
+            borderRadius: BorderRadius.circular(AppDimensions.borderRadius),
+          ),
+          child: Column(
+            children: [
+              Text(
+                value,
+                style: AppTextStyles.h2.copyWith(color: AppColors.primary),
+              ),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodySecondary.copyWith(
+                  color: AppPalette.of(context).textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+}
