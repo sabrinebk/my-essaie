@@ -1,10 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/user_profile.dart';
 import '../services/firestore_service.dart';
-import 'unit_details_screen.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
@@ -34,7 +31,7 @@ class DashboardScreen extends StatelessWidget {
             children: [
               const SizedBox(height: 15),
 
-              // HEADER — design conservé de la première version.
+              // HEADER
               Text(
                 'BONJOUR 👋',
                 style: AppTextStyles.label.copyWith(
@@ -51,7 +48,7 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 28),
 
-              // CARTE DU NIVEAU — conservée avec son fond orange.
+              // LEVEL CARD
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(22),
@@ -93,11 +90,15 @@ class DashboardScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     const Text(
                       'Continue à apprendre pour atteindre le niveau suivant !',
-                      style: TextStyle(color: Colors.white, fontSize: 13),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
               ),
+
               const SizedBox(height: 25),
 
               Text(
@@ -109,14 +110,14 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
 
-              // STATISTIQUES — XP, série et progression personnelle depuis Firestore.
+              // STATISTICS
               Row(
                 children: [
                   Expanded(
                     child: _StatCard(
                       icon: Icons.stars_rounded,
                       title: 'XP',
-                      value: profile.xp.toString(),
+                      value: '${profile.xp}',
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -130,63 +131,16 @@ class DashboardScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                stream: FirebaseAuth.instance.currentUser == null
-                    ? null
-                    : FirebaseFirestore.instance
-                        .collection('users')
-                        .doc(FirebaseAuth.instance.currentUser!.uid)
-                        .snapshots(),
-                builder: (context, snapshot) {
-                  final data = snapshot.data?.data() ?? <String, dynamic>{};
-                  final completedModules =
-                      (data['completedModules'] as List?)?.length ?? 0;
-                  final completedUnits =
-                      (data['completedUnits'] as List?)?.length ?? 0;
-                  final todayMinutes =
-                      (data['todayMinutes'] as num?)?.toInt() ??
-                          profile.todayMinutes;
-
-                  return Column(
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _StatCard(
-                              icon: Icons.menu_book_rounded,
-                              title: 'Modules validés',
-                              value: completedModules.toString(),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _StatCard(
-                              icon: Icons.check_circle_outline_rounded,
-                              title: 'Unités terminées',
-                              value: completedUnits.toString(),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _StatCard(
-                              icon: Icons.access_time_rounded,
-                              title: 'Aujourd’hui',
-                              value: '$todayMinutes min',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  );
-                },
+              _StatCard(
+                icon: Icons.access_time_rounded,
+                title: 'Temps étudié aujourd’hui',
+                value: '${profile.todayMinutes} min',
+                fullWidth: true,
               ),
+
               const SizedBox(height: 30),
 
-              // APPRENTISSAGE — carte de la V1, avec la prochaine unité de la V2.
+              // LEARNING SECTION
               Text(
                 'CONTINUE TON PARCOURS',
                 style: AppTextStyles.label.copyWith(
@@ -195,99 +149,64 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              FutureBuilder<Map<String, dynamic>?>(
-                future: FirestoreService.instance.getNextIncompleteUnit(),
-                builder: (context, snapshot) {
-                  final next = snapshot.data;
-                  final canContinue = next != null;
-
-                  return Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 12,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 12,
+                      offset: const Offset(0, 5),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          Icons.menu_book_rounded,
-                          color: AppColors.primary,
-                          size: 34,
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Continuer à apprendre',
-                          style: AppTextStyles.h2,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          snapshot.connectionState == ConnectionState.waiting
-                              ? 'Recherche de ta prochaine unité…'
-                              : canContinue
-                                  ? "${next['title']} • ${next['levelName']}"
-                                  : 'Toutes les unités accessibles sont terminées.',
-                          style: AppTextStyles.bodySecondary,
-                        ),
-                        const SizedBox(height: 18),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: canContinue
-                                ? () async {
-                                    await Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => UnitDetailsScreen(
-                                          unitTitle: next['title'].toString(),
-                                          unitNumber: next['number'].toString(),
-                                          unitId: next['unitId'].toString(),
-                                          levelId: next['levelId'].toString(),
-                                          levelName:
-                                              next['levelName'].toString(),
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                : null,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
-                              disabledBackgroundColor:
-                                  AppColors.primary.withValues(alpha: 0.35),
-                              disabledForegroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 15),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: Text(
-                              snapshot.connectionState == ConnectionState.waiting
-                                  ? 'Chargement...'
-                                  : canContinue
-                                      ? 'Continuer à apprendre'
-                                      : 'Parcours terminé',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.menu_book_rounded,
+                      color: AppColors.primary,
+                      size: 34,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Prêt pour ta prochaine leçon ?',
+                      style: AppTextStyles.h2,
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Découvre tes unités et continue à améliorer ton anglais.',
+                      style: AppTextStyles.bodySecondary,
+                    ),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: onViewPath,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                      ],
+                        child: const Text(
+                          'Commencer à apprendre',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
                     ),
-                  );
-                },
+                  ],
+                ),
               ),
+
               const SizedBox(height: 30),
 
-              // COMPÉTENCES — ajoutées depuis la deuxième version.
+              // COMPÉTENCES — seule section ajoutée depuis la deuxième version.
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -448,10 +367,7 @@ class _SkillRow extends StatelessWidget {
               ),
               Text(
                 '$score%',
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: TextStyle(color: color, fontWeight: FontWeight.w800),
               ),
             ],
           ),
