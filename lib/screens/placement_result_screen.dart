@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants.dart';
 import '../models/placement_result.dart';
 import '../services/ai_feedback_service.dart';
+import '../services/api_service.dart';
 import '../services/firestore_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimensions.dart';
@@ -88,25 +89,15 @@ class _PlacementResultViewState extends State<PlacementResultView> {
 
     final firestore = FirestoreService.instance;
 
-    // Détails, XP et série : facultatifs (ne bloquent pas l'enregistrement du niveau).
     try {
-      await firestore.savePlacementResult(
-        level: widget.level,
-        score: _correct,
-        total: _total,
-        answers: widget.answers.map((a) => a.toMap()).toList(),
+      final saved = await ApiService.instance.recordPlacement(
+        answers: widget.answers.map((answer) => answer.toMap()).toList(),
       );
+      if (saved['level']?.toString().toUpperCase() != widget.level.toUpperCase()) {
+        throw Exception('Le niveau calculé par le serveur ne correspond pas au résultat affiché.');
+      }
       await firestore.addXp(_xp);
       await firestore.touchStreak();
-    } catch (error, stackTrace) {
-      debugPrint('ERREUR DÉTAIL PLACEMENT: $error');
-      debugPrintStack(stackTrace: stackTrace);
-    }
-
-    try {
-      // Enregistrer le niveau et mettre à jour les verrous Firestore.
-      // En dernier : AuthGate bascule vers l'application dès que placementCompleted = true.
-      await firestore.saveLevel(widget.level);
 
       if (!mounted) return;
 
