@@ -804,21 +804,19 @@ class _ListeningScreenState extends State<ListeningScreen> {
   // LESSON PAGE
   // =========================================================
 
+  // Expressions, their translations and audio are presented first.
+  // The learner then moves directly to the existing exercises.
   Widget _buildLesson() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Purple lesson card.
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [
-                  Color(0xFF8065D8),
-                  Color(0xFF5944AE),
-                ],
+                colors: [Color(0xFF8065D8), Color(0xFF5944AE)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -827,245 +825,90 @@ class _ListeningScreenState extends State<ListeningScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.headphones_rounded,
-                  color: Colors.white,
-                  size: 42,
-                ),
-                const SizedBox(height: 18),
-                const Text(
-                  'LISTENING PRACTICE',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
-                  ),
-                ),
+                const Icon(Icons.headphones_rounded, color: Colors.white, size: 42),
+                const SizedBox(height: 14),
+                const Text('ÉCOUTE ET APPRENDS',
+                    style: TextStyle(color: Colors.white70, fontSize: 12,
+                        fontWeight: FontWeight.bold, letterSpacing: 1.3)),
                 const SizedBox(height: 8),
-                Text(
-                  _passageTitle,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  widget.moduleTitle,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14,
-                  ),
-                ),
+                Text(_passageTitle,
+                    style: const TextStyle(color: Colors.white, fontSize: 23,
+                        fontWeight: FontWeight.bold)),
+                const SizedBox(height: 6),
+                Text(widget.moduleTitle,
+                    style: const TextStyle(color: Colors.white70, fontSize: 14)),
               ],
             ),
           ),
-
           if (_lessonExplanation.isNotEmpty) ...[
-            _sectionTitle('1. Explication'),
+            const SizedBox(height: 20),
+            _sectionTitle('À comprendre'),
             const SizedBox(height: 10),
             Container(
-              width: double.infinity,
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.primaryLight,
-                borderRadius: BorderRadius.circular(14),
-              ),
+              decoration: BoxDecoration(color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(14)),
               child: Text(_lessonExplanation, style: AppTextStyles.body),
             ),
-            const SizedBox(height: 22),
           ],
-
-          // 2. Audio demonstration.
-          _sectionTitle('2. Démonstration : écoute et observe'),
-
-          const SizedBox(height: 12),
-
-          // Audio controls.
-
-          const SizedBox(height: 12),
-
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              children: [
-                const Icon(
-                  Icons.graphic_eq_rounded,
-                  size: 42,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _audioButton(
-                        icon: Icons.play_arrow_rounded,
-                        label: 'Écouter',
-                        onPressed: _isPlaying
-                            ? null
-                            : () => _playAudio(),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _audioButton(
-                        icon: Icons.slow_motion_video,
-                        label: 'Lent',
-                        onPressed: _isPlaying
-                            ? null
-                            : () => _playAudio(slow: true),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _audioButton(
-                        icon: Icons.stop_rounded,
-                        label: 'Stop',
-                        onPressed: _stopAudio,
-                      ),
-                    ),
-                  ],
-                ),
-                if (_isPlaying) ...[
-                  const SizedBox(height: 14),
-                  const LinearProgressIndicator(),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Lecture en cours...',
-                    style: AppTextStyles.bodySecondary,
+          const SizedBox(height: 22),
+          _sectionTitle('Expressions et traductions'),
+          const SizedBox(height: 10),
+          if (_vocab.isEmpty)
+            _emptyCard('Aucune expression disponible pour cette leçon.')
+          else
+            ..._vocab.map((item) => Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.border)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.en, style: AppTextStyles.label.copyWith(
+                          color: AppColors.primary, fontSize: 16)),
+                      const SizedBox(height: 6),
+                      Text(item.fr, style: AppTextStyles.body),
+                    ],
+                  )),
+                  IconButton(
+                    tooltip: 'Écouter cette expression',
+                    onPressed: () => AudioService.instance.speakCached(item.en),
+                    icon: const Icon(Icons.volume_up_rounded, color: AppColors.primary),
                   ),
                 ],
-              ],
+              ),
+            )),
+          if (_passageTranslation.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            _sectionTitle('Traduction du passage'),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.border)),
+              child: Text(_passageTranslation, style: AppTextStyles.body),
             ),
-          ),
-
-          const SizedBox(height: 20),
-
-          // Passage visibility.
-          Material(
-            color: AppColors.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: AppColors.border),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(
-                    Icons.menu_book_rounded,
-                    color: AppColors.primary,
-                  ),
-                  title: const Text(
-                    'Texte du passage',
-                    style: AppTextStyles.body,
-                  ),
-                  trailing: Icon(
-                    _showText
-                        ? Icons.keyboard_arrow_up
-                        : Icons.keyboard_arrow_down,
-                  ),
-                  onTap: () {
-                    setState(() {
-                      _showText = !_showText;
-                    });
-                  },
-                ),
-                if (_showText)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _passage,
-                          style: AppTextStyles.body.copyWith(height: 1.7),
-                        ),
-                        if (_passageTranslation.isNotEmpty) ...[
-                          const SizedBox(height: 12),
-                          const Divider(),
-                          Text(
-                            _passageTranslation,
-                            style: AppTextStyles.bodySecondary.copyWith(height: 1.6),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-
+          ],
           const SizedBox(height: 24),
-
-          // Vocabulary.
-          _sectionTitle('Vocabulaire'),
-
-          const SizedBox(height: 12),
-
-          if (_vocab.isEmpty)
-            _emptyCard('Aucun vocabulaire disponible pour cette leçon.')
-          else
-            ..._vocab.map(_buildVocabCard),
-
-          const SizedBox(height: 24),
-
-          // Start exercise.
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              children: [
-                const Icon(
-                  Icons.extension_rounded,
-                  size: 40,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  '3. Questions et exercices',
-                  style: AppTextStyles.h2,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'À toi de jouer !',
-                  style: AppTextStyles.h2,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Écoute les phrases puis remets les mots dans le bon ordre.',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.bodySecondary,
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: _sentences.isEmpty ? null : _startExercise,
-                    icon: const Icon(Icons.play_arrow_rounded),
-                    label: const Text('Commencer l’exercice'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _sentences.isEmpty ? null : _startExercise,
+              icon: const Icon(Icons.arrow_forward_rounded),
+              label: const Text('Passer à l’entraînement'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 15),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
             ),
           ),
         ],
