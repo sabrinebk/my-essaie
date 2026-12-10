@@ -224,6 +224,17 @@ class _GrammarScreenState extends State<GrammarScreen> {
       );
     }
 
+    if (_finished) {
+      return ModuleResultScreen(
+        moduleTitle: widget.moduleTitle,
+        correct: _correctCount,
+        total: _exercises.length,
+        duration: _elapsed,
+        xpEarned: _xpEarned,
+        passed: _percentage >= 60,
+      );
+    }
+
     final content = _content!;
     final examples = (content['examples'] as List?) ?? [];
     final current = _exercises.isNotEmpty && !_finished ? _exercises[_exerciseIndex] : null;
