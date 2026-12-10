@@ -51,8 +51,6 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   final DateTime _start = DateTime.now();
   final List<int> _scores = [];
   List<ShadowText> _texts = [];
-  String _lessonExplanation = '';
-  List<Map<String, dynamic>> _lessonExamples = [];
   bool _loadingTexts = false;
   String? _loadError;
 
@@ -119,14 +117,6 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         }
       }
 
-      final rawExplanation = content?['explanation']?.toString().trim() ?? '';
-      final rawExamples = content?['examples'];
-      var lessonExamples = rawExamples is List
-          ? rawExamples.whereType<Map>()
-              .map((item) => Map<String, dynamic>.from(item))
-              .toList()
-          : <Map<String, dynamic>>[];
-
       final generated = <ShadowText>[];
       final raw = content?['texts'];
       if (raw is List) {
@@ -163,24 +153,6 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
               text: seed.text,
             ));
           }
-          if (lessonExamples.isEmpty) {
-            lessonExamples = localUnit.passageSentences.take(3).map((sentence) => {
-              'sentence': sentence,
-              'translation': '',
-              'explanation': 'Exemple de phrase tiré du thème de cette unité.',
-            }).toList();
-          }
-        }
-      }
-
-      if (lessonExamples.isEmpty) {
-        final localUnit = await _findLocalUnit();
-        if (localUnit != null) {
-          lessonExamples = localUnit.passageSentences.take(3).map((sentence) => {
-            'sentence': sentence,
-            'translation': '',
-            'explanation': 'Exemple de phrase tiré du thème de cette unité.',
-          }).toList();
         }
       }
 
@@ -190,11 +162,6 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       if (!mounted) return;
       setState(() {
         _texts = generated;
-        _lessonExplanation = rawExplanation.isNotEmpty
-            ? rawExplanation
-            : 'Écoute chaque phrase, observe sa structure et répète-la à voix haute. '
-                'Tu peux écouter la version normale ou ralentie, puis vérifier ta prononciation.';
-        _lessonExamples = lessonExamples;
       });
     } catch (error) {
       if (!mounted) return;
@@ -414,8 +381,6 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   }
 
   Future<void> _showSummary() async {
-    final avg = _scores.isEmpty ? 0 : (_scores.reduce((a, b) => a + b) / _scores.length).round();
-
     // Every completed shadowing session is recorded by the backend.
     if (_texts.isNotEmpty && widget.levelId != null &&
         widget.unitId != null && widget.moduleId != null) {
@@ -450,14 +415,6 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         ),
       ),
     );
-  }
-
-  String _formatDuration(Duration duration) {
-    final minutes = duration.inMinutes;
-    final seconds = duration.inSeconds.remainder(60);
-    return minutes > 0
-        ? '$minutes min ${seconds.toString().padLeft(2, '0')} s'
-        : '$seconds s';
   }
 
   // ───────────────────────── Affichage ─────────────────────────
