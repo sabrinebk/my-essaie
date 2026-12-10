@@ -6,7 +6,7 @@ import 'unit_details_screen.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
-class DashboardScreen extends StatefulWidget {
+class DashboardScreen extends StatelessWidget {
   final UserProfile profile;
   final VoidCallback onViewPath;
 
@@ -16,30 +16,9 @@ class DashboardScreen extends StatefulWidget {
     required this.onViewPath,
   });
 
-  @override
-  State<DashboardScreen> createState() => _DashboardScreenState();
-}
-
-class _DashboardScreenState extends State<DashboardScreen> {
-  late Future<Map<String, int>> _overviewFuture;
-  late Future<Map<String, dynamic>?> _nextUnitFuture;
-  late Future<Map<String, Map<String, int>>> _skillStatsFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadProgress();
-  }
-
-  void _loadProgress() {
-    _overviewFuture = FirestoreService.instance.getDashboardOverview();
-    _nextUnitFuture = FirestoreService.instance.getNextIncompleteUnit();
-    _skillStatsFuture = FirestoreService.instance.getSkillUnitStats();
-  }
-
   int _dailyGoal() {
-    final value = widget.profile.settings['dailyGoalMinutes'] ??
-        widget.profile.settings['dailyGoal'] ??
+    final value = profile.settings['dailyGoalMinutes'] ??
+        profile.settings['dailyGoal'] ??
         20;
     if (value is num) return value.toInt().clamp(1, 240).toInt();
     return int.tryParse(value.toString())?.clamp(1, 240).toInt() ?? 20;
@@ -47,15 +26,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final profile = widget.profile;
     final userName = profile.name.trim().isEmpty
         ? 'Apprenant'
         : profile.name.trim();
     final goal = _dailyGoal();
     final goalRatio = (profile.todayMinutes / goal).clamp(0.0, 1.0).toDouble();
-    final bestStreak = profile.bestStreak > profile.streak
-        ? profile.bestStreak
-        : profile.streak;
+    final level = (profile.level ?? '').trim().isEmpty
+        ? 'À définir'
+        : profile.level!.trim();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -161,7 +139,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             const SizedBox(height: 12),
             FutureBuilder<Map<String, int>>(
-              future: _overviewFuture,
+              future: FirestoreService.instance.getDashboardOverview(),
               builder: (context, snapshot) {
                 final stats = snapshot.data ?? const <String, int>{};
                 return Wrap(
@@ -171,9 +149,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     _Metric(label: 'Modules validés', value: '${stats['modules'] ?? 0}'),
                     _Metric(label: 'Unités terminées', value: '${stats['units'] ?? 0}'),
                     _Metric(label: 'Aujourd’hui', value: '${profile.todayMinutes} min'),
-                    _Metric(label: 'Niveau', value: profile.level ?? '—'),
-                    _Metric(label: 'Mots maîtrisés', value: '${profile.wordsMastered}'),
-                    _Metric(label: 'Record de série', value: '$bestStreak jours'),
                   ],
                 );
               },
@@ -182,7 +157,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
             // Continuer directement dans la première unité ayant des modules restants.
             FutureBuilder<Map<String, dynamic>?>(
-              future: _nextUnitFuture,
+              future: FirestoreService.instance.getNextIncompleteUnit(),
               builder: (context, snapshot) {
                 final next = snapshot.data;
                 final canContinue = next != null;
@@ -201,7 +176,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           levelName: next['levelName'].toString(),
                         ),
                       ));
-                      if (mounted) setState(_loadProgress);
                     } : null,
                     child: Row(children: [
                       Container(
@@ -245,14 +219,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Text('TES COMPÉTENCES',
                     style: AppTextStyles.h2.copyWith(fontSize: 18)),
                 TextButton(
-                  onPressed: widget.onViewPath,
+                  onPressed: onViewPath,
                   child: const Text('Voir le parcours'),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             FutureBuilder<Map<String, Map<String, int>>>(
-              future: _skillStatsFuture,
+              future: FirestoreService.instance.getSkillUnitStats(),
               builder: (context, snapshot) {
                 final skillStats = snapshot.data ?? const <String, Map<String, int>>{};
                 return Column(children: [
