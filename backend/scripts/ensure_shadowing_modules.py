@@ -1,4 +1,4 @@
-"""Ensure every Firestore unit ends with one Voice Shadowing module.
+"""Ensure every Firestore unit follows Grammar -> Vocabulary -> Listening -> Shadowing.
 
 Run from backend/:
     python scripts/ensure_shadowing_modules.py
@@ -17,11 +17,46 @@ if str(BACKEND_DIR) not in sys.path:
 from app.services.lesson_store import db as firestore_db
 
 LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
+REQUIRED_MODULES = (
+    ("grammar", "GRAMMAR", "Grammar", "8 min"),
+    ("vocabulary", "VOCABULARY", "Vocabulary", "8 min"),
+    ("listening", "LISTENING", "Listening", "7 min"),
+    ("speaking", "VOICE_SHADOWING", "Voice Shadowing", "8 min"),
+)
+
+
+def _create_module(unit_ref, unit_title: str, module_type: str, base_id: str,
+                  title: str, duration: str):
+    modules_ref = unit_ref.collection("modules")
+    module_id = base_id
+    suffix = 1
+    ref = modules_ref.document(module_id)
+    while ref.get().exists:
+        suffix += 1
+        module_id = f"{base_id}_{suffix}"
+        ref = modules_ref.document(module_id)
+
+    ref.set(
+        {
+            "title": title,
+            "description": (
+                "Écouter, répéter et améliorer la prononciation."
+                if module_type == "speaking"
+                else f"Leçon de {title.lower()} liée au thème de cette unité."
+            ),
+            "type": module_type,
+            "topic": f"{title}: {unit_title}",
+            "duration": duration,
+            "order": 0,
+        },
+        merge=True,
+    )
+    return ref.get()
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Ajoute un module Voice Shadowing à la fin de chaque unité Firestore."
+        description="Vérifie et ordonne les quatre leçons de chaque unité Firestore."
     )
     parser.add_argument("--level", choices=LEVELS, help="Ne traiter qu'un niveau.")
     args = parser.parse_args()
@@ -30,7 +65,7 @@ def main() -> int:
     levels = [args.level] if args.level else list(LEVELS)
     created = 0
     reordered = 0
-    skipped = 0
+    completed_units = 0
 
     for level in levels:
         level_ref = database.collection("levels").document(level)
@@ -43,66 +78,51 @@ def main() -> int:
 
         for unit in units:
             unit_data = unit.to_dict() or {}
-            modules_ref = unit.reference.collection("modules")
-            modules = list(modules_ref.stream())
-            modules.sort(key=lambda doc: (doc.to_dict() or {}).get("order", 999))
-
-            shadow_modules = []
-            for module_doc in modules:
-                module_data = module_doc.to_dict() or {}
-                module_type = str(module_data.get("type") or "").strip().lower()
-                if module_type in {"speaking", "shadowing"}:
-                    shadow_modules.append(module_doc)
-
-            shadow_module_ids = {doc.id for doc in shadow_modules}
-            other_orders = [
-                int((doc.to_dict() or {}).get("order", 0) or 0)
-                for doc in modules
-                if doc.id not in shadow_module_ids
-            ]
-            next_order = max(other_orders, default=0) + 1
-
-            if shadow_modules:
-                # Keep existing lesson content and move speaking modules after
-                # Grammar, Vocabulary and Listening without duplicating them.
-                for offset, module_doc in enumerate(shadow_modules):
-                    target_order = next_order + offset
-                    current_order = (module_doc.to_dict() or {}).get("order")
-                    if current_order != target_order:
-                        module_doc.reference.set({"order": target_order}, merge=True)
-                        reordered += 1
-                skipped += 1
-                continue
-
-            module_id = "VOICE_SHADOWING"
-            suffix = 1
-            new_ref = modules_ref.document(module_id)
-            while new_ref.get().exists:
-                suffix += 1
-                module_id = f"VOICE_SHADOWING_{suffix}"
-                new_ref = modules_ref.document(module_id)
-
             unit_title = str(
                 unit_data.get("title") or unit_data.get("name") or unit.id
             ).strip()
-            new_ref.set(
-                {
-                    "title": "Voice Shadowing",
-                    "description": "Écouter, répéter et améliorer la prononciation.",
-                    "type": "speaking",
-                    "topic": f"Speaking practice: {unit_title}",
-                    "duration": "8 min",
-                    "order": next_order,
-                },
-                merge=True,
-            )
-            created += 1
-            print(f"[ADD] {level}/{unit.id}/{module_id} (order={next_order})")
+            modules_ref = unit.reference.collection("modules")
+            modules = list(modules_ref.stream())
+
+            selected = {}
+            extras = []
+            for module_doc in modules:
+                module_data = module_doc.to_dict() or {}
+                module_type = str(module_data.get("type") or "").strip().lower()
+                if module_type in {item[0] for item in REQUIRED_MODULES} and module_type not in selected:
+                    selected[module_type] = module_doc
+                else:
+                    extras.append(module_doc)
+
+            for module_type, base_id, title, duration in REQUIRED_MODULES:
+                if module_type not in selected:
+                    selected[module_type] = _create_module(
+                        unit.reference, unit_title, module_type, base_id, title, duration
+                    )
+                    created += 1
+                    print(f"[ADD] {level}/{unit.id}/{module_type}")
+
+            # The three core lessons come first. Any additional legacy module
+            # remains available after Listening, and Shadowing is always last.
+            ordered_docs = [
+                selected["grammar"],
+                selected["vocabulary"],
+                selected["listening"],
+                *extras,
+                selected["speaking"],
+            ]
+            for order, module_doc in enumerate(ordered_docs, start=1):
+                current_order = (module_doc.to_dict() or {}).get("order")
+                if current_order != order:
+                    module_doc.reference.set({"order": order}, merge=True)
+                    reordered += 1
+
+            completed_units += 1
 
     print("\n--- Résultat ---")
+    print(f"Unités vérifiées : {completed_units}")
     print(f"Modules ajoutés : {created}")
-    print(f"Modules replacés à la fin : {reordered}")
-    print(f"Unités déjà équipées : {skipped}")
+    print(f"Ordres corrigés : {reordered}")
     return 0
 
 
