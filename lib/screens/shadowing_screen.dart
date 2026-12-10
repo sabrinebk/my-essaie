@@ -423,8 +423,8 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           level: widget.levelId!,
           unitId: widget.unitId!,
           moduleId: widget.moduleId!,
-          score: avg,
-          total: 100,
+          score: _done.length,
+          total: _texts.length,
           duration: DateTime.now().difference(_start),
         );
         await FirestoreService.instance.touchStreak();
