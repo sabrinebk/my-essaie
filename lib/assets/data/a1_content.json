@@ -60,19 +60,19 @@
           },
           {
             "id": "A1_U2_M2",
-            "title": "Le verbe to be",
-            "topic": "The verb to be in simple introductions",
-            "type": "grammar",
-            "duration": "5 min",
+            "title": "Le vocabulaire des salutations et présentations",
+            "topic": "Vocabulary for greetings, introductions and polite expressions",
+            "type": "vocabulary",
+            "duration": "6 min",
             "order": 2,
             "isLocked": true
           },
           {
             "id": "A1_U2_M3",
-            "title": "Pays et nationalités",
-            "topic": "Countries and nationalities",
-            "type": "vocabulary",
-            "duration": "5 min",
+            "title": "Écouter un premier dialogue de présentation",
+            "topic": "Listening: a first meeting, greetings and introductions",
+            "type": "listening",
+            "duration": "7 min",
             "order": 3,
             "isLocked": true
           }
