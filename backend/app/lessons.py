@@ -441,6 +441,7 @@ Return:
 {
   "title": "Short title",
   "topic": "Exact required topic",
+  "explanation": "Short French explanation of the listening objective and strategy",
   "audio_text": "Natural English listening script",
   "translation": "French translation",
   "vocab": [{"en": "English word", "fr": "French translation"}],
@@ -450,7 +451,8 @@ Return:
      "correct_index": 0, "explanation": "French explanation"}
   ]
 }
-Teaching order is mandatory: present the listening goal, then the complete natural audio_text
+Teaching order is mandatory: first explain in French what the learner should listen for and
+how to identify the key information; then present the complete natural audio_text
 and its French translation as the demonstration, then explain 4–8 useful words from the passage
 with French meanings, and include 3 exact sentences from audio_text for guided practice.
 Only after the passage, translation and vocabulary demonstration, put exactly 5 comprehension
@@ -566,6 +568,8 @@ def _validate_content(content: dict, req: LessonReq) -> None:
                 raise ValueError("Fill-in-the-blank exercise must contain one blank.")
 
     elif req.type == "listening":
+        if not content.get("explanation"):
+            raise ValueError("Listening lesson must explain its objective before the audio demonstration.")
         if not content.get("audio_text"):
             raise ValueError("Missing listening audio text.")
         questions = content.get("questions")
