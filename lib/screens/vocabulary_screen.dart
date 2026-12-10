@@ -284,9 +284,6 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
     await _safe(() => _firestore.addXp(xpEarned));
     await _safe(() => _firestore.updateSkill('vocabulary', percentage));
     await _safe(() => _firestore.markWordsMastered(mastered.toList()));
-    await _safe(
-          () => _firestore.addStudyTime(DateTime.now().difference(_startedAt)),
-    );
     await _safe(_firestore.touchStreak);
 
 
