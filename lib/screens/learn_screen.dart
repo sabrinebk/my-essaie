@@ -210,8 +210,8 @@ class LearnScreen extends StatelessWidget {
                                         children: [
                                           ImageFiltered(
                                             imageFilter: ImageFilter.blur(
-                                              sigmaX: isLocked ? 3 : 0,
-                                              sigmaY: isLocked ? 3 : 0,
+                                              sigmaX: isLocked ? 0.35 : 0,
+                                              sigmaY: isLocked ? 0.35 : 0,
                                             ),
                                             child: Container(
                                             width: 80,
