@@ -924,7 +924,7 @@ class _ListeningScreenState extends State<ListeningScreen> {
             color: AppColors.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: AppColors.border),
+              side: const BorderSide(color: AppColors.border),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
