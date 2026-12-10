@@ -128,12 +128,16 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
     final duration = DateTime.now().difference(_startedAt);
     if (passed) {
       try {
+        final alreadyPassed =
+            await FirestoreService.instance.hasCompletedLevelQuiz(widget.levelId);
         await FirestoreService.instance.completeLevelQuiz(
           levelId: widget.levelId,
           score: _correct,
           total: _questions.length,
         );
-        await FirestoreService.instance.addXp(25);
+        if (!alreadyPassed) {
+          await FirestoreService.instance.addXp(25);
+        }
         await FirestoreService.instance.addStudyTime(duration);
         await FirestoreService.instance.touchStreak();
       } catch (error) {
