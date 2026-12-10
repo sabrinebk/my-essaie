@@ -44,6 +44,11 @@ class _ListeningScreenState extends State<ListeningScreen> {
   bool _isQuiz = false;
   bool _isFinishing = false;
 
+  bool get _isDaysMonthsLesson =>
+      widget.levelId.toUpperCase() == 'A1' &&
+      widget.unitId.toUpperCase() == 'A1_U1' &&
+      widget.moduleId.toUpperCase() == 'A1_U1_M3';
+
   String _passageTitle = '';
   String _passage = '';
 
@@ -123,20 +128,22 @@ class _ListeningScreenState extends State<ListeningScreen> {
       );
       if (generated.isNotEmpty) firestoreContent = generated;
 
-      final personalized = await ApiService.instance.generatePersonalizedExercises(
-        level: widget.levelId,
-        unitId: widget.unitId,
-        moduleId: widget.moduleId,
-        moduleType: 'listening',
-        topic: widget.topic,
-        lesson: generated,
-      );
-      final privateQuestions = personalized?['questions'];
-      if (privateQuestions is List) {
-        _questions = privateQuestions
-            .whereType<Map>()
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList();
+      if (!_isDaysMonthsLesson) {
+        final personalized = await ApiService.instance.generatePersonalizedExercises(
+          level: widget.levelId,
+          unitId: widget.unitId,
+          moduleId: widget.moduleId,
+          moduleType: 'listening',
+          topic: widget.topic,
+          lesson: generated,
+        );
+        final privateQuestions = personalized?['questions'];
+        if (privateQuestions is List) {
+          _questions = privateQuestions
+              .whereType<Map>()
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList();
+        }
       }
     } catch (e) {
       debugPrint('Listening AI unavailable; using Firestore/local fallback: $e');
@@ -166,7 +173,7 @@ class _ListeningScreenState extends State<ListeningScreen> {
 
     // 4. Use generated/Firestore content first, then local lesson data.
     final content = firestoreContent ?? {};
-    if (_questions.isEmpty && content['questions'] is List) {
+    if (!_isDaysMonthsLesson && _questions.isEmpty && content['questions'] is List) {
       _questions = (content['questions'] as List)
           .whereType<Map>()
           .map((item) => Map<String, dynamic>.from(item))
@@ -199,17 +206,23 @@ class _ListeningScreenState extends State<ListeningScreen> {
         ? savedTitle
         : localUnit?.passageTitle ?? widget.moduleTitle;
 
-    final vocab = _readVocab(content['vocab']);
+    final loadedVocab = _readVocab(content['vocab']);
+    final vocab = _isDaysMonthsLesson
+        ? _daysMonthsVocabulary(loadedVocab)
+        : (loadedVocab.isNotEmpty ? loadedVocab : (localUnit?.vocab ?? []));
 
-    final sentences = _readSentences(content, passage, localUnit);
+    final sentences = _isDaysMonthsLesson
+        ? vocab.map((item) => item.en).toList()
+        : _readSentences(content, passage, localUnit);
 
     if (!mounted) return;
 
     setState(() {
       _passage = passage;
       _passageTitle = passageTitle;
-      _vocab = vocab.isNotEmpty ? vocab : (localUnit?.vocab ?? []);
+      _vocab = vocab;
       _sentences = sentences;
+      if (_isDaysMonthsLesson) _questions = [];
       _isLoading = false;
     });
   }
@@ -298,6 +311,27 @@ class _ListeningScreenState extends State<ListeningScreen> {
     return result;
   }
 
+  List<Vocab> _daysMonthsVocabulary(List<Vocab> source) {
+    Vocab? days;
+    Vocab? months;
+
+    for (final item in source) {
+      final expression = item.en.toLowerCase();
+      if (expression.contains('day') &&
+          (expression.contains('7') || expression.contains('seven'))) {
+        days = item;
+      } else if (expression.contains('month') &&
+          (expression.contains('2') || expression.contains('two'))) {
+        months = item;
+      }
+    }
+
+    return [
+      days ?? Vocab('every 7 days', 'tous les 7 jours'),
+      months ?? Vocab('every 2 months', 'tous les 2 mois'),
+    ];
+  }
+
   List<String> _readSentences(
     Map<String, dynamic> content,
     String passage,
@@ -383,6 +417,16 @@ class _ListeningScreenState extends State<ListeningScreen> {
   void _loadSentence() {
     final sentence = _sentences[_sentenceIndex];
 
+    if (_isDaysMonthsLesson) {
+      setState(() {
+        _pool = ['days', 'months'];
+        _answer = [];
+        _isCorrect = null;
+      });
+      unawaited(AudioService.instance.speakCached(sentence));
+      return;
+    }
+
     final words = sentence
         .split(RegExp(r'\s+'))
         .where((word) => word.isNotEmpty)
@@ -435,6 +479,21 @@ class _ListeningScreenState extends State<ListeningScreen> {
   }
 
   void _checkAnswer() {
+    if (_isDaysMonthsLesson) {
+      final heardExpression = _sentences[_sentenceIndex].toLowerCase();
+      final expected = RegExp(r'\bmonths?\b').hasMatch(heardExpression)
+          ? 'months'
+          : 'days';
+      final actual = _answer.isEmpty ? '' : _answer.single.toLowerCase();
+      final correct = actual == expected;
+
+      setState(() {
+        _isCorrect = correct;
+        if (correct) _correctCount++;
+      });
+      return;
+    }
+
     final expected = _sentences[_sentenceIndex]
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim()
@@ -825,10 +884,132 @@ class _ListeningScreenState extends State<ListeningScreen> {
   }
 
   // =========================================================
+  // DAYS / MONTHS LISTENING EXERCISE
+  // =========================================================
+
+  Widget _buildDaysMonthsExercise() {
+    final expression = _sentences[_sentenceIndex];
+    final isLast = _sentenceIndex == _sentences.length - 1;
+    final correctWord =
+        RegExp(r'\bmonths?\b').hasMatch(expression.toLowerCase())
+            ? 'months'
+            : 'days';
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LinearProgressIndicator(
+            value: (_sentenceIndex + 1) / _sentences.length,
+            minHeight: 7,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          const SizedBox(height: 22),
+          Text(
+            'Écoute ' + (_sentenceIndex + 1).toString() + ' sur ' + _sentences.length.toString(),
+            style: AppTextStyles.label.copyWith(color: AppColors.primary),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Quel mot indique l’unité de temps entendue ?',
+            style: AppTextStyles.h2,
+          ),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              children: [
+                const Icon(Icons.headphones_rounded,
+                    color: AppColors.primary, size: 40),
+                const SizedBox(height: 12),
+                const Text(
+                  'Écoute attentivement l’expression.',
+                  style: AppTextStyles.bodySecondary,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 14),
+                ElevatedButton.icon(
+                  onPressed: () => AudioService.instance.speakCached(expression),
+                  icon: const Icon(Icons.volume_up_rounded),
+                  label: const Text('Réécouter'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          const Text('Choisis le mot entendu :', style: AppTextStyles.h2),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            alignment: WrapAlignment.center,
+            children: ['days', 'months'].map((word) {
+              return ChoiceChip(
+                label: Text(word),
+                selected: _answer.contains(word),
+                onSelected: _isCorrect == null
+                    ? (_) => setState(() => _answer = [word])
+                    : null,
+              );
+            }).toList(),
+          ),
+          if (_isCorrect != null) ...[
+            const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: _isCorrect!
+                    ? AppColors.successLight
+                    : AppColors.error.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                _isCorrect!
+                    ? 'Bravo ! Bonne réponse.'
+                    : 'La bonne réponse est « $correctWord ». Réécoute et réessaie.',
+                style: AppTextStyles.body,
+              ),
+            ),
+          ],
+          const SizedBox(height: 20),
+          if (_isCorrect == null)
+            ElevatedButton(
+              onPressed: _answer.isEmpty ? null : _checkAnswer,
+              child: const Text('Vérifier ma réponse'),
+            )
+          else if (!_isCorrect!)
+            OutlinedButton(
+              onPressed: () => setState(() {
+                _answer = [];
+                _isCorrect = null;
+              }),
+              child: const Text('Réessayer'),
+            )
+          else
+            ElevatedButton(
+              onPressed: _isFinishing ? null : _nextSentence,
+              child: _isFinishing
+                  ? const CircularProgressIndicator()
+                  : Text(isLast ? 'Terminer la leçon' : 'Expression suivante'),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
   // WORD ORDER EXERCISE PAGE
   // =========================================================
 
   Widget _buildExercise() {
+    if (_isDaysMonthsLesson) return _buildDaysMonthsExercise();
+
     final currentSentence = _sentences[_sentenceIndex];
 
     return SingleChildScrollView(
