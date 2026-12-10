@@ -245,7 +245,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
           passed: _percentage >= 60,
         ),
       );
-else if (_lessonStep == 0) {
+    } else if (_lessonStep == 0) {
       stepTitle = 'Explication';
       page = SingleChildScrollView(
         padding: const EdgeInsets.all(20),
