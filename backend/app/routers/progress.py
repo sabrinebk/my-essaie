@@ -90,7 +90,7 @@ def record_module_attempt(req: ModuleAttemptRequest, user=Depends(current_user))
     module_type = str(module_data.get("type") or "").lower()
     if req.score > req.total:
         raise HTTPException(status_code=400, detail="Score cannot exceed total questions.")
-    threshold = 100 if module_type in {"speaking", "shadowing"} else 60
+    threshold = 50 if module_type in {"speaking", "shadowing"} else 60
     percentage = round(req.score * 100 / req.total)
     passed = (req.score / req.total * 100) >= threshold
 
