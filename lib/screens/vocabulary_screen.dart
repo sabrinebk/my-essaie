@@ -151,7 +151,6 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
         _checked = false;
         _aiText = null;
       });
-      _autoSpeakExercise();
     }
   }
 
