@@ -331,4 +331,18 @@ class ApiService {
     return _decode(response);
   }
 
+
+  /// Persists the placement assessment and chosen starting level server-side.
+  Future<Map<String, dynamic>> recordPlacement({
+    required List<Map<String, dynamic>> answers,
+  }) async {
+    await _ensureOnline();
+    final response = await http.post(
+      Uri.parse('$kApiBaseUrl/progress/placement'),
+      headers: await _headers(),
+      body: jsonEncode({'answers': answers}),
+    ).timeout(_timeout);
+    return _decode(response);
+  }
+
 }
