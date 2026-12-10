@@ -48,9 +48,6 @@ def _assert_learning_access(
 
     completed_modules = set(profile.get("completedModules") or [])
 
-    def unit_key(level_name: str, unit_name: str) -> str:
-        return f"{level_name}/{unit_name}"
-
     def module_key(level_name: str, unit_name: str, module_name: str) -> str:
         return f"{level_name}/{unit_name}/{module_name}"
 
