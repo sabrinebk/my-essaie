@@ -153,17 +153,18 @@ class _GrammarScreenState extends State<GrammarScreen> {
     _elapsed = duration;
     _xpEarned = xp;
     try {
+      await ApiService.instance.recordModuleAttempt(
+        level: widget.levelId,
+        unitId: widget.unitId,
+        moduleId: widget.moduleId,
+        score: _correctCount,
+        total: _exercises.length,
+        duration: duration,
+      );
       await FirestoreService.instance.updateSkill('grammar', percentage);
       await FirestoreService.instance.addStudyTime(duration);
       await FirestoreService.instance.addXp(xp);
       await FirestoreService.instance.touchStreak();
-      if (passed) {
-        await FirestoreService.instance.completeModule(
-          levelId: widget.levelId,
-          unitId: widget.unitId,
-          moduleId: widget.moduleId,
-        );
-      }
     } catch (error) {
       debugPrint('GRAMMAR: sauvegarde de la progression impossible ($error)');
     }
