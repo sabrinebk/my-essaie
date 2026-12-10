@@ -1,0 +1,187 @@
+"""Authenticated, server-side learner progress and assessment history."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field, field_validator
+from firebase_admin import firestore
+
+from ..auth import current_user
+from ..lessons import _assert_learning_access
+from ..services.lesson_store import db as firestore_db
+
+router = APIRouter(prefix="/progress", tags=["progress"])
+
+
+class ModuleAttemptRequest(BaseModel):
+    level: Literal["A1", "A2", "B1", "B2", "C1", "C2"]
+    unit_id: str = Field(min_length=1, max_length=150)
+    module_id: str = Field(min_length=1, max_length=150)
+    score: int = Field(ge=0)
+    total: int = Field(gt=0)
+    duration_seconds: int = Field(default=0, ge=0, le=86400)
+    local_date: str = Field(min_length=10, max_length=10)
+
+    @field_validator("unit_id", "module_id")
+    @classmethod
+    def safe_id(cls, value: str) -> str:
+        value = value.strip()
+        if not value or "/" in value or value in {".", ".."}:
+            raise ValueError("Invalid Firestore document ID")
+        return value
+
+
+class LevelQuizRequest(BaseModel):
+    level: Literal["A1", "A2", "B1", "B2", "C1", "C2"]
+    score: int = Field(ge=0)
+    total: int = Field(gt=0)
+    duration_seconds: int = Field(default=0, ge=0, le=86400)
+    local_date: str = Field(min_length=10, max_length=10)
+
+
+def _record_study_time(database, uid: str, seconds: int, local_date: str) -> None:
+    if seconds <= 0:
+        return
+    user_ref = database.collection("users").document(uid)
+    day_ref = user_ref.collection("dailyStudy").document(local_date)
+    day_ref.set({
+        "date": local_date,
+        "seconds": firestore.Increment(seconds),
+        "updatedAt": firestore.SERVER_TIMESTAMP,
+    }, merge=True)
+    user_ref.set({
+        "dailySeconds": firestore.Increment(seconds),
+        "todayMinutes": seconds // 60,
+        "todayDate": local_date,
+        "updatedAt": firestore.SERVER_TIMESTAMP,
+    }, merge=True)
+
+
+@router.post("/module-attempt")
+def record_module_attempt(req: ModuleAttemptRequest, user=Depends(current_user)):
+    uid = user["uid"]
+    database = firestore_db()
+    _assert_learning_access(database, uid, req.level, req.unit_id, req.module_id)
+
+    module_snapshot = (
+        database.collection("levels").document(req.level)
+        .collection("units").document(req.unit_id)
+        .collection("modules").document(req.module_id).get()
+    )
+    module_data = module_snapshot.to_dict() or {}
+    module_type = str(module_data.get("type") or "").lower()
+    threshold = 70 if module_type in {"speaking", "shadowing"} else 60
+    percentage = round(req.score * 100 / req.total)
+    passed = (req.score / req.total * 100) >= threshold
+
+    user_ref = database.collection("users").document(uid)
+    attempt_ref = user_ref.collection("moduleAttempts").document()
+    attempt_ref.set({
+        "level": req.level,
+        "unitId": req.unit_id,
+        "moduleId": req.module_id,
+        "moduleType": module_type,
+        "score": req.score,
+        "total": req.total,
+        "percentage": percentage,
+        "passed": passed,
+        "durationSeconds": req.duration_seconds,
+        "completedAt": firestore.SERVER_TIMESTAMP,
+    })
+
+    _record_study_time(database, uid, req.duration_seconds, req.local_date)
+
+    if passed:
+        key = f"{req.level}/{req.unit_id}/{req.module_id}"
+        user_ref.set({
+            "completedModules": firestore.ArrayUnion([key]),
+            "updatedAt": firestore.SERVER_TIMESTAMP,
+        }, merge=True)
+
+        unit_ref = (
+            database.collection("levels").document(req.level)
+            .collection("units").document(req.unit_id)
+        )
+        module_docs = list(unit_ref.collection("modules").stream())
+        profile = user_ref.get().to_dict() or {}
+        completed = set(profile.get("completedModules") or [])
+        if module_docs and all(
+            f"{req.level}/{req.unit_id}/{doc.id}" in completed
+            for doc in module_docs
+        ):
+            user_ref.set({
+                "completedUnits": firestore.ArrayUnion([f"{req.level}/{req.unit_id}"]),
+                "updatedAt": firestore.SERVER_TIMESTAMP,
+            }, merge=True)
+
+    return {
+        "passed": passed,
+        "percentage": percentage,
+        "threshold": threshold,
+        "attempt_id": attempt_ref.id,
+    }
+
+
+@router.post("/level-quiz")
+def record_level_quiz(req: LevelQuizRequest, user=Depends(current_user)):
+    uid = user["uid"]
+    database = firestore_db()
+    user_ref = database.collection("users").document(uid)
+
+    # A final quiz is accepted only after every module in this level is complete.
+    units = list(
+        database.collection("levels").document(req.level)
+        .collection("units").stream()
+    )
+    profile = user_ref.get().to_dict() or {}
+    completed_modules = set(profile.get("completedModules") or [])
+    if not units:
+        raise HTTPException(status_code=404, detail="No units found for this level.")
+    for unit in units:
+        modules = list(unit.reference.collection("modules").stream())
+        if not modules or any(
+            f"{req.level}/{unit.id}/{module_doc.id}" not in completed_modules
+            for module_doc in modules
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail="Complete every module in this level before taking its final quiz.",
+            )
+
+    percentage = round(req.score * 100 / req.total)
+    passed = req.score / req.total >= 0.7
+    attempt_ref = user_ref.collection("levelQuizAttempts").document()
+    attempt_ref.set({
+        "level": req.level,
+        "score": req.score,
+        "total": req.total,
+        "percentage": percentage,
+        "passed": passed,
+        "durationSeconds": req.duration_seconds,
+        "completedAt": firestore.SERVER_TIMESTAMP,
+    })
+    _record_study_time(database, uid, req.duration_seconds, req.local_date)
+
+    update = {
+        "levelQuizResults": {
+            req.level: {
+                "score": req.score,
+                "total": req.total,
+                "percentage": percentage,
+                "completedAt": firestore.SERVER_TIMESTAMP,
+            }
+        },
+        "updatedAt": firestore.SERVER_TIMESTAMP,
+    }
+    if passed:
+        update["completedLevelQuizzes"] = firestore.ArrayUnion([req.level])
+    user_ref.set(update, merge=True)
+
+    return {
+        "passed": passed,
+        "percentage": percentage,
+        "threshold": 70,
+        "attempt_id": attempt_ref.id,
+    }
