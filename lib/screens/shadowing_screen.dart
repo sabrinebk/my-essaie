@@ -438,29 +438,18 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
 
     final duration = DateTime.now().difference(_start);
     final xpEarned = _scores.where((score) => score >= 70).length * kXpPerCorrect;
-    await showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        content: SingleChildScrollView(
-          child: ModuleResultSummary(
-            moduleTitle: widget.title,
-            correct: _done.length,
-            total: _texts.length,
-            duration: duration,
-            xpEarned: xpEarned,
-            passed: avg >= 60,
-          ),
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => ModuleResultScreen(
+          moduleTitle: widget.title,
+          correct: _done.length,
+          total: _texts.length,
+          duration: duration,
+          xpEarned: xpEarned,
+          passed: _texts.isNotEmpty && (_done.length / _texts.length) >= 0.6,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Continuer'),
-          ),
-        ],
       ),
     );
-    if (mounted) Navigator.pop(context);
   }
 
   String _formatDuration(Duration duration) {
