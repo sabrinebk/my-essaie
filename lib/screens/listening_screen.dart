@@ -576,10 +576,11 @@ class _ListeningScreenState extends State<ListeningScreen> {
       unitId: widget.unitId,
       moduleId: widget.moduleId,
     );
-    final xp = alreadyCompleted ? 0 : 15 + (totalCorrect * 5);
-
     try {
-      await ApiService.instance.recordModuleAttempt(
+      if (totalItems <= 0) {
+        throw Exception('Aucun exercice n’a été proposé pour cette leçon.');
+      }
+      final attempt = await ApiService.instance.recordModuleAttempt(
         level: widget.levelId,
         unitId: widget.unitId,
         moduleId: widget.moduleId,
@@ -587,6 +588,8 @@ class _ListeningScreenState extends State<ListeningScreen> {
         total: totalItems,
         duration: DateTime.now().difference(_start),
       );
+      final passed = attempt['passed'] == true;
+      final xp = passed && !alreadyCompleted ? 15 + (totalCorrect * 5) : 0;
 
       // Save additional statistics without blocking completion.
       try {
@@ -603,13 +606,13 @@ class _ListeningScreenState extends State<ListeningScreen> {
         barrierDismissible: false,
         builder: (dialogContext) {
           return AlertDialog(
-            title: const Text('Leçon terminée !'),
+            title: Text(passed ? 'Leçon validée !' : 'Continue à t’entraîner'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.check_circle,
-                  color: Colors.green,
+                Icon(
+                  passed ? Icons.check_circle : Icons.refresh,
+                  color: passed ? Colors.green : AppColors.primary,
                   size: 60,
                 ),
                 const SizedBox(height: 16),
@@ -636,8 +639,10 @@ class _ListeningScreenState extends State<ListeningScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Ta progression a été enregistrée.',
+                Text(
+                  passed
+                      ? 'Module validé et progression enregistrée.'
+                      : 'Il faut obtenir au moins 60 % pour valider ce module. Tu peux le refaire.',
                   textAlign: TextAlign.center,
                 ),
               ],
