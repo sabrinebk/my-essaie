@@ -52,10 +52,6 @@ class _VocabularyCorrectionScreenState
   int get _correct =>
       widget.attempts.where((attempt) => attempt.isCorrect).length;
 
-  int get _percentage => widget.attempts.isEmpty
-      ? 0
-      : (_correct * 100 / widget.attempts.length).round();
-
   Future<void> _askAi(int index) async {
     final attempt = widget.attempts[index];
 
@@ -217,6 +213,166 @@ class _VocabularyCorrectionScreenState
       ),
     );
   }
+
+  Widget _buildAttemptCard(AppPalette c, int index) {
+    final attempt = widget.attempts[index];
+    final exercise = attempt.exercise;
+    final ok = attempt.isCorrect;
+    final color = ok ? AppColors.success : AppColors.error;
+
+    final prompt = exercise.isFillBlank && exercise.hint.isNotEmpty
+        ? '${exercise.question}\n${exercise.hint}'
+        : exercise.question;
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: AppDimensions.paddingSmall),
+      padding: const EdgeInsets.all(AppDimensions.spaceM),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(AppDimensions.borderRadius),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(ok ? Icons.check_circle : Icons.cancel, color: color),
+              const SizedBox(width: AppDimensions.spaceS),
+              Expanded(
+                child: Text(
+                  'Question ${index + 1} · ${_typeName(exercise)}',
+                  style: AppTextStyles.label.copyWith(
+                    fontSize: 13,
+                    color: c.textPrimary,
+                  ),
+                ),
+              ),
+              Text(
+                ok ? '+$kXpPerCorrect XP' : 'À revoir',
+                style: AppTextStyles.label.copyWith(
+                  fontSize: 12,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppDimensions.spaceS),
+          Text(
+            prompt,
+            style: AppTextStyles.body.copyWith(color: c.textPrimary),
+          ),
+          const SizedBox(height: AppDimensions.spaceS),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppDimensions.spaceM),
+            decoration: BoxDecoration(
+              color: c.inputFill,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (ok)
+                  Text(
+                    'Ta réponse : ${attempt.selected}',
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.success,
+                    ),
+                  )
+                else ...[
+                  Text.rich(
+                    TextSpan(
+                      style: AppTextStyles.bodySecondary.copyWith(
+                        color: c.textSecondary,
+                      ),
+                      children: [
+                        const TextSpan(text: 'Choisi : '),
+                        TextSpan(
+                          text: attempt.selected,
+                          style: const TextStyle(
+                            decoration: TextDecoration.lineThrough,
+                            color: AppColors.error,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Correction : ${exercise.answer}',
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.success,
+                    ),
+                  ),
+                ],
+                if (exercise.explanation.isNotEmpty) ...[
+                  const SizedBox(height: AppDimensions.spaceS),
+                  Text(
+                    exercise.explanation,
+                    style: AppTextStyles.bodySecondary.copyWith(
+                      color: c.textPrimary,
+                    ),
+                  ),
+                ],
+                if (_aiTexts[index] != null) ...[
+                  const SizedBox(height: AppDimensions.spaceS),
+                  Text(
+                    _aiTexts[index]!,
+                    style: AppTextStyles.bodySecondary.copyWith(
+                      color: c.textPrimary,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (!ok && kApiConfigured && _aiTexts[index] == null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _aiLoading.contains(index)
+                    ? null
+                    : () => _askAi(index),
+                icon: _aiLoading.contains(index)
+                    ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+                    : const Icon(Icons.auto_awesome, size: 18),
+                label: const Text('Explication de l\'IA'),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  String _typeName(VocabExercise exercise) {
+    switch (exercise.type) {
+      case 'fill_blank':
+        return 'Phrase à compléter';
+      case 'translate':
+        return 'Traduction en anglais';
+      default:
+        return 'Sens du mot';
+    }
+  }
+}
+
+class _StatBox extends StatelessWidget {
+  final String label;
+  final String value;
+  final String detail;
+
+  const _StatBox({
+    required this.label,
+    required this.value,
+    required this.detail,
+  });
 
   @override
   Widget build(BuildContext context) {
