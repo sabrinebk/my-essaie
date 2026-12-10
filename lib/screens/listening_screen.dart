@@ -51,6 +51,7 @@ class _ListeningScreenState extends State<ListeningScreen> {
   String _lessonExplanation = '';
 
   List<Vocab> _vocab = [];
+  int _vocabIndex = 0;
   List<String> _sentences = [];
   List<Map<String, dynamic>> _questions = [];
   int _questionIndex = 0;
@@ -806,7 +807,12 @@ class _ListeningScreenState extends State<ListeningScreen> {
 
   // Expressions, their translations and audio are presented first.
   // The learner then moves directly to the existing exercises.
+  // Une expression à la fois : expression → Suivant → expression suivante → entraînement.
   Widget _buildLesson() {
+    final hasExpressions = _vocab.isNotEmpty;
+    final current = hasExpressions ? _vocab[_vocabIndex] : null;
+    final isLast = !hasExpressions || _vocabIndex == _vocab.length - 1;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -840,69 +846,60 @@ class _ListeningScreenState extends State<ListeningScreen> {
               ],
             ),
           ),
-          if (_lessonExplanation.isNotEmpty) ...[
-            const SizedBox(height: 20),
-            _sectionTitle('À comprendre'),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(14)),
-              child: Text(_lessonExplanation, style: AppTextStyles.body),
+          const SizedBox(height: 24),
+          if (hasExpressions) ...[
+            LinearProgressIndicator(
+              value: (_vocabIndex + 1) / _vocab.length,
+              minHeight: 7,
+              borderRadius: BorderRadius.circular(10),
             ),
-          ],
-          const SizedBox(height: 22),
-          _sectionTitle('Expressions et traductions'),
-          const SizedBox(height: 10),
-          if (_vocab.isEmpty)
-            _emptyCard('Aucune expression disponible pour cette leçon.')
-          else
-            ..._vocab.map((item) => Container(
+            const SizedBox(height: 12),
+            Text(
+              'Expression ${_vocabIndex + 1} sur ${_vocab.length}',
+              style: AppTextStyles.label.copyWith(color: AppColors.primary),
+            ),
+            const SizedBox(height: 12),
+            Container(
               width: double.infinity,
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border)),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(item.en, style: AppTextStyles.label.copyWith(
-                          color: AppColors.primary, fontSize: 16)),
-                      const SizedBox(height: 6),
-                      Text(item.fr, style: AppTextStyles.body),
-                    ],
-                  )),
-                  IconButton(
-                    tooltip: 'Écouter cette expression',
-                    onPressed: () => AudioService.instance.speakCached(item.en),
-                    icon: const Icon(Icons.volume_up_rounded, color: AppColors.primary),
+                  Text(current!.en,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.h1.copyWith(
+                        fontSize: 27,
+                        color: AppColors.primary,
+                      )),
+                  const SizedBox(height: 14),
+                  Text(current.fr,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.h2),
+                  const SizedBox(height: 18),
+                  OutlinedButton.icon(
+                    onPressed: () => _speakWord(current.en),
+                    icon: const Icon(Icons.volume_up_rounded),
+                    label: const Text('Écouter l’expression'),
                   ),
                 ],
               ),
-            )),
-          if (_passageTranslation.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            _sectionTitle('Traduction du passage'),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border)),
-              child: Text(_passageTranslation, style: AppTextStyles.body),
             ),
-          ],
+          ] else
+            _emptyCard('Aucune expression disponible pour cette leçon.'),
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: _sentences.isEmpty ? null : _startExercise,
-              icon: const Icon(Icons.arrow_forward_rounded),
-              label: const Text('Passer à l’entraînement'),
+              onPressed: !isLast
+                  ? () => setState(() => _vocabIndex++)
+                  : (_sentences.isEmpty ? null : _startExercise),
+              icon: Icon(isLast ? Icons.play_arrow_rounded : Icons.arrow_forward_rounded),
+              label: Text(isLast ? 'Passer à l’entraînement' : 'Suivant'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
