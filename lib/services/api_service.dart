@@ -273,4 +273,62 @@ class ApiService {
     }
     return response.bodyBytes;
   }
+
+  /// Records a module attempt through the authenticated backend.
+  /// The server validates access, applies the pass threshold and persists history.
+  Future<Map<String, dynamic>> recordModuleAttempt({
+    required String level,
+    required String unitId,
+    required String moduleId,
+    required int score,
+    required int total,
+    required Duration duration,
+  }) async {
+    await _ensureOnline();
+    final now = DateTime.now();
+    final localDate = '${now.year.toString().padLeft(4, '0')}-'
+        '${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+    final response = await http.post(
+      Uri.parse('$kApiBaseUrl/progress/module-attempt'),
+      headers: await _headers(),
+      body: jsonEncode({
+        'level': level.toUpperCase(),
+        'unit_id': unitId,
+        'module_id': moduleId,
+        'score': score,
+        'total': total,
+        'duration_seconds': duration.inSeconds,
+        'local_date': localDate,
+      }),
+    ).timeout(_timeout);
+    return _decode(response);
+  }
+
+  /// Records every final-level-quiz attempt; the server alone grants the unlock.
+  Future<Map<String, dynamic>> recordLevelQuiz({
+    required String level,
+    required int score,
+    required int total,
+    required Duration duration,
+  }) async {
+    await _ensureOnline();
+    final now = DateTime.now();
+    final localDate = '${now.year.toString().padLeft(4, '0')}-'
+        '${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+    final response = await http.post(
+      Uri.parse('$kApiBaseUrl/progress/level-quiz'),
+      headers: await _headers(),
+      body: jsonEncode({
+        'level': level.toUpperCase(),
+        'score': score,
+        'total': total,
+        'duration_seconds': duration.inSeconds,
+        'local_date': localDate,
+      }),
+    ).timeout(_timeout);
+    return _decode(response);
+  }
+
 }
