@@ -87,7 +87,7 @@ class ProgressHistoryScreen extends StatelessWidget {
                       final duration = (data['durationSeconds'] as num?)?.toInt() ?? 0;
                       final level = data['level']?.toString() ?? '';
                       final unit = data['unitId']?.toString() ?? '';
-                      final module = data['moduleId']?.toString() ?? '';
+                      final module = data['moduleTitle']?.toString() ?? data['moduleId']?.toString() ?? '';
                       return Card(
                         margin: const EdgeInsets.only(bottom: 10),
                         child: ListTile(
@@ -95,8 +95,9 @@ class ProgressHistoryScreen extends StatelessWidget {
                             passed ? Icons.check_circle : Icons.refresh,
                             color: passed ? AppColors.success : AppColors.primary,
                           ),
-                          title: Text('$level • $unit • $module'),
-                          subtitle: Text('${data['score'] ?? 0}/${data['total'] ?? 0} bonnes réponses • ${duration ~/ 60} min ${duration % 60} s'),
+                          title: Text('$level • $unit'),
+                          isThreeLine: true,
+                          subtitle: Text('$module\n${data['score'] ?? 0}/${data['total'] ?? 0} bonnes réponses • ${duration ~/ 60} min ${duration % 60} s'),
                           trailing: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
