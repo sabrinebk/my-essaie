@@ -199,9 +199,9 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
     if (levelUnits.isEmpty) return null;
 
     // Prefer the numeric suffix of Firestore IDs such as A1_U1 or unit_2.
-    final match = RegExp(r'(\d+)
-    if (match != null) {
-      final number = int.tryParse(match.group(1)!);
+    final matches = RegExp(r'\d+').allMatches(unitId).toList();
+    if (matches.isNotEmpty) {
+      final number = int.tryParse(matches.last.group(0)!);
       if (number != null && number >= 1 && number <= levelUnits.length) {
         return levelUnits[number - 1];
       }
