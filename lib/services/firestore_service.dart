@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../models/unit_model.dart';
 import '../models/module_model.dart' as module;
 import '../models/user_profile.dart';
+import 'api_service.dart';
 
 class FirestoreService {
   FirestoreService();
@@ -288,16 +289,8 @@ class FirestoreService {
   }
 
   Future<void> addStudyTime(Duration duration) async {
-    final uid = _currentUid;
-
-    if (uid == null || duration.inMinutes <= 0) {
-      return;
-    }
-
-    await _userDoc(uid).set({
-      'todayMinutes': FieldValue.increment(duration.inMinutes),
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    if (_currentUid == null || duration.inSeconds <= 0) return;
+    await ApiService.instance.recordStudyTime(duration);
   }
 
   // ==========================================
