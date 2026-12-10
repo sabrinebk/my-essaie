@@ -242,7 +242,6 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
     _stt.cancel();
     AudioService.instance.stopPlayback();
     AudioService.instance.cancelRecording();
-    FirestoreService.instance.addStudyTime(DateTime.now().difference(_start));
     super.dispose();
   }
 
@@ -416,17 +415,19 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   Future<void> _showSummary() async {
     final avg = _scores.isEmpty ? 0 : (_scores.reduce((a, b) => a + b) / _scores.length).round();
 
-    // Le module de shadowing est validé lorsque toutes les phrases ont
-    // atteint le seuil de réussite individuel (70 %).
-    if (_texts.isNotEmpty && _done.length == _texts.length &&
-        widget.levelId != null && widget.unitId != null &&
-        widget.moduleId != null) {
+    // Every completed shadowing session is recorded by the backend.
+    if (_texts.isNotEmpty && widget.levelId != null &&
+        widget.unitId != null && widget.moduleId != null) {
       try {
-        await FirestoreService.instance.completeModule(
-          levelId: widget.levelId!,
+        await ApiService.instance.recordModuleAttempt(
+          level: widget.levelId!,
           unitId: widget.unitId!,
           moduleId: widget.moduleId!,
+          score: avg,
+          total: 100,
+          duration: DateTime.now().difference(_start),
         );
+        await FirestoreService.instance.touchStreak();
       } catch (error) {
         debugPrint('SHADOWING: progression non enregistrée ($error)');
       }
