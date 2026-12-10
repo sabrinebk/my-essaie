@@ -405,12 +405,10 @@ class FirestoreService {
     final data = snapshot.data() ?? <String, dynamic>{};
     final completedModules = data['completedModules'];
     final completedUnits = data['completedUnits'];
-    final masteredWords = data['wordsMastered'];
 
     return {
       'modules': completedModules is List ? completedModules.length : 0,
       'units': completedUnits is List ? completedUnits.length : 0,
-      'words': masteredWords is num ? masteredWords.toInt() : 0,
     };
   }
 
