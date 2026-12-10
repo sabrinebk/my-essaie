@@ -432,10 +432,17 @@ class FirestoreService {
   }
 
   Future<Map<String, dynamic>?> getNextIncompleteUnit() async {
+    final progress = await _currentProgress();
+    final currentRank = _levelOrder[progress['level'] as String] ?? 1;
     final levels = await _db.collection('levels').get();
     final orderedLevels = levels.docs.toList()
-      ..sort((a, b) => (_levelOrder[a.id.toUpperCase()] ?? 99)
-          .compareTo(_levelOrder[b.id.toUpperCase()] ?? 99));
+      ..sort((a, b) {
+        final rankA = _levelOrder[a.id.toUpperCase()] ?? 99;
+        final rankB = _levelOrder[b.id.toUpperCase()] ?? 99;
+        final distanceA = rankA < currentRank ? 100 + currentRank - rankA : rankA - currentRank;
+        final distanceB = rankB < currentRank ? 100 + currentRank - rankB : rankB - currentRank;
+        return distanceA.compareTo(distanceB);
+      });
 
     for (final level in orderedLevels) {
       final units = await getUnits(level.id);
@@ -453,19 +460,6 @@ class FirestoreService {
       }
     }
     return null;
-  }
-
-  Future<Map<String, int>> getDashboardOverview() async {
-    final uid = _currentUid;
-    if (uid == null) return {'modules': 0, 'units': 0};
-    final snapshot = await _userDoc(uid).get();
-    final data = snapshot.data() ?? <String, dynamic>{};
-    final modules = data['completedModules'];
-    final units = data['completedUnits'];
-    return {
-      'modules': modules is List ? modules.length : 0,
-      'units': units is List ? units.length : 0,
-    };
   }
 
   // ==========================================
