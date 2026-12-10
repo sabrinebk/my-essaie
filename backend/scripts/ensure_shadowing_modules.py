@@ -14,6 +14,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from app.lessons import _apply_a1_curriculum_migration
 from app.services.lesson_store import db as firestore_db
 
 LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
@@ -68,6 +69,10 @@ def main() -> int:
     completed_units = 0
 
     for level in levels:
+        if level == "A1":
+            for migration_unit in ("A1_U1", "A1_U2"):
+                _apply_a1_curriculum_migration(database, level, migration_unit)
+
         level_ref = database.collection("levels").document(level)
         if not level_ref.get().exists:
             print(f"[SKIP] Niveau absent : {level}")
