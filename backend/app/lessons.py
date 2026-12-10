@@ -63,11 +63,24 @@ def _assert_learning_access(
         )
         profile_snapshot = database.collection("users").document(uid).get()
         profile = profile_snapshot.to_dict() or {}
-        completed_level_quizzes = set(profile.get("completedLevelQuizzes") or [])
+        completed_level_quizzes = {
+            str(value).upper() for value in (profile.get("completedLevelQuizzes") or [])
+        }
+        quiz_results = profile.get("levelQuizResults")
+        previous_result = quiz_results.get(previous_level) if isinstance(quiz_results, dict) else None
+        previous_percentage = (
+            previous_result.get("percentage")
+            if isinstance(previous_result, dict) else None
+        )
+        try:
+            previous_percentage = float(previous_percentage)
+        except (TypeError, ValueError):
+            previous_percentage = 0
         if (
             not previous_units
             or any(unit_key(previous_level, doc.id) not in completed_units for doc in previous_units)
             or previous_level not in completed_level_quizzes
+            or previous_percentage < 70
         ):
             raise HTTPException(status_code=403, detail="Complete the previous level and its final quiz first.")
 
