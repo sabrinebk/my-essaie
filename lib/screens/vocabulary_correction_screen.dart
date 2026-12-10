@@ -52,6 +52,10 @@ class _VocabularyCorrectionScreenState
   int get _correct =>
       widget.attempts.where((attempt) => attempt.isCorrect).length;
 
+  int get _percentage => widget.attempts.isEmpty
+      ? 0
+      : (_correct * 100 / widget.attempts.length).round();
+
   Future<void> _askAi(int index) async {
     final attempt = widget.attempts[index];
 
@@ -212,6 +216,108 @@ class _VocabularyCorrectionScreenState
         ),
       ),
     );
+  }
+
+  Widget _buildHeader(AppPalette c) {
+    final passed = widget.passed;
+
+    return Container(
+      padding: const EdgeInsets.all(AppDimensions.padding),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(AppDimensions.borderRadius),
+        border: Border.all(color: c.border),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: passed ? c.successLight : c.primaryLight,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              passed ? 'MODULE TERMINÉ !' : 'ENCORE UN EFFORT !',
+              style: AppTextStyles.badge.copyWith(
+                color: passed ? AppColors.success : AppColors.primary,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppDimensions.spaceM),
+          Container(
+            width: 96,
+            height: 96,
+            decoration: const BoxDecoration(
+              color: AppColors.primary,
+              shape: BoxShape.circle,
+            ),
+            padding: const EdgeInsets.all(10),
+            child: KeepColors(child: Image.asset(
+              'assets/images/fox_logo_without_background.png',
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) =>
+              const Icon(Icons.pets, color: Colors.white, size: 40),
+            )),
+          ),
+          const SizedBox(height: AppDimensions.spaceM),
+          Text(
+            widget.moduleTitle,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.h2.copyWith(
+              fontSize: 22,
+              color: c.textPrimary,
+            ),
+          ),
+          const SizedBox(height: AppDimensions.spaceS),
+          Text(
+            passed
+                ? 'Bravo ! Le module suivant est débloqué.'
+                : 'Il faut au moins 60 % pour débloquer la suite. Relis les '
+                'corrections puis réessaie.',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodySecondary.copyWith(
+              color: c.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppDimensions.spaceM),
+          Row(
+            children: [
+              Expanded(
+                child: _StatBox(
+                  label: 'SCORE',
+                  value: '$_percentage%',
+                  detail: '($_correct/${widget.attempts.length})',
+                ),
+              ),
+              const SizedBox(width: AppDimensions.spaceS),
+              Expanded(
+                child: _StatBox(
+                  label: 'TEMPS',
+                  value: _formatDuration(widget.duration),
+                  detail: 'durée de la leçon',
+                ),
+              ),
+              const SizedBox(width: AppDimensions.spaceS),
+              Expanded(
+                child: _StatBox(
+                  label: 'XP GAGNÉS',
+                  value: '+${widget.xpEarned}',
+                  detail: widget.xpEarned == 0 && widget.attempts.isNotEmpty
+                      ? '(déjà obtenus)'
+                      : 'XP',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatDuration(Duration duration) {
+    final minutes = duration.inMinutes;
+    final seconds = duration.inSeconds.remainder(60);
+    return minutes > 0 ? '${minutes}m ${seconds.toString().padLeft(2, '0')}s' : '${seconds}s';
   }
 
   Widget _buildAttemptCard(AppPalette c, int index) {
