@@ -550,61 +550,6 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
                 backgroundColor: AppColors.barBg,
               ),
             ),
-            if (_lessonExplanation.isNotEmpty) ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('1. Explication', style: AppTextStyles.h2.copyWith(fontSize: 17)),
-                    const SizedBox(height: 8),
-                    Text(_lessonExplanation, style: AppTextStyles.body),
-                  ],
-                ),
-              ),
-              if (_lessonExamples.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                Text('2. Démonstration et exemples',
-                    style: AppTextStyles.h2.copyWith(fontSize: 17)),
-                const SizedBox(height: 8),
-                for (final example in _lessonExamples)
-                  Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.all(13),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(example['sentence']?.toString() ?? '',
-                            style: AppTextStyles.label),
-                        const SizedBox(height: 4),
-                        if ((example['translation']?.toString() ?? '').trim().isNotEmpty)
-                          Text(example['translation'].toString(),
-                              style: AppTextStyles.bodySecondary),
-                        if ((example['explanation']?.toString() ?? '').isNotEmpty) ...[
-                          const SizedBox(height: 5),
-                          Text(example['explanation'].toString(),
-                              style: AppTextStyles.body),
-                        ],
-                      ],
-                    ),
-                  ),
-              ],
-              const SizedBox(height: 14),
-              Text('3. Entraînement oral', style: AppTextStyles.h2.copyWith(fontSize: 17)),
-              const SizedBox(height: 8),
-            ],
-
             // ── Carte « série » avec image
             Container(
               padding: const EdgeInsets.fromLTRB(18, 14, 10, 14),
