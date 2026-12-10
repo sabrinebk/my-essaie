@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     whisper_model: str = "base.en"
 
     lesson_job_stale_seconds: int = 900
-    lesson_content_version: int = 4
+    lesson_content_version: int = 5
 
     disable_auth: bool = False
 
