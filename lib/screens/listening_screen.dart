@@ -76,9 +76,6 @@ class _ListeningScreenState extends State<ListeningScreen> {
   void dispose() {
     AudioService.instance.stopPlayback();
 
-    final duration = DateTime.now().difference(_start);
-
-
     super.dispose();
   }
 
