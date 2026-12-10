@@ -5,6 +5,7 @@ import '../services/api_service.dart';
 import '../services/firestore_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/module_result_summary.dart';
 
 class GrammarScreen extends StatefulWidget {
   final String levelId, unitId, moduleId, moduleTitle, topic;
@@ -233,33 +234,18 @@ class _GrammarScreenState extends State<GrammarScreen> {
     String stepTitle;
     if (_finished) {
       stepTitle = 'Résultat';
-      page = Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Icon(Icons.emoji_events_rounded, size: 72, color: AppColors.primary),
-              const SizedBox(height: 16),
-              Text('Leçon terminée', textAlign: TextAlign.center, style: AppTextStyles.h2),
-              const SizedBox(height: 18),
-              Text('$_percentage%', textAlign: TextAlign.center,
-                  style: AppTextStyles.h1.copyWith(fontSize: 48, color: AppColors.primary)),
-              Text('$_correctCount / ${_exercises.length} bonnes réponses',
-                  textAlign: TextAlign.center, style: AppTextStyles.body),
-              const SizedBox(height: 10),
-              Text('Durée : ${_formatLessonDuration(_elapsed)} • +$_xpEarned XP',
-                  textAlign: TextAlign.center, style: AppTextStyles.bodySecondary),
-              const SizedBox(height: 28),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Retour à l’unité'),
-              ),
-            ],
-          ),
+      page = SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ModuleResultSummary(
+          moduleTitle: widget.moduleTitle,
+          correct: _correctCount,
+          total: _exercises.length,
+          duration: _elapsed,
+          xpEarned: _xpEarned,
+          passed: _percentage >= 60,
         ),
       );
-    } else if (_lessonStep == 0) {
+else if (_lessonStep == 0) {
       stepTitle = 'Explication';
       page = SingleChildScrollView(
         padding: const EdgeInsets.all(20),
