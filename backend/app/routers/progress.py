@@ -10,6 +10,7 @@ from firebase_admin import firestore
 
 from ..auth import current_user
 from ..lessons import _assert_learning_access
+from ..schemas import PlacementAnswer
 from ..services.lesson_store import db as firestore_db
 
 router = APIRouter(prefix="/progress", tags=["progress"])
@@ -195,3 +196,41 @@ def record_level_quiz(req: LevelQuizRequest, user=Depends(current_user)):
         "threshold": 70,
         "attempt_id": attempt_ref.id,
     }
+
+class PlacementSubmission(BaseModel):
+    answers: list[PlacementAnswer] = Field(min_length=1)
+
+
+@router.post("/placement")
+def record_placement(req: PlacementSubmission, user=Depends(current_user)):
+    uid = user["uid"]
+    levels = ["A1", "A2", "B1", "B2", "C1"]
+    reached = "A1"
+    for level in levels:
+        subset = [answer for answer in req.answers if answer.level == level]
+        if not subset:
+            break
+        if sum(1 for answer in subset if answer.correct) / len(subset) >= 0.6:
+            reached = level
+        else:
+            break
+
+    score = round(100 * sum(1 for answer in req.answers if answer.correct) / len(req.answers))
+    database = firestore_db()
+    user_ref = database.collection("users").document(uid)
+    attempt_ref = user_ref.collection("placementAttempts").document()
+    result = {
+        "level": reached,
+        "score": score,
+        "total": len(req.answers),
+        "answers": [answer.model_dump() for answer in req.answers],
+        "completedAt": firestore.SERVER_TIMESTAMP,
+    }
+    attempt_ref.set(result)
+    user_ref.set({
+        "level": reached,
+        "placementCompleted": True,
+        "placementResult": result,
+        "updatedAt": firestore.SERVER_TIMESTAMP,
+    }, merge=True)
+    return {"level": reached, "score": score, "attempt_id": attempt_ref.id}
