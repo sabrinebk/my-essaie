@@ -21,6 +21,8 @@ import 'screens/placement_test_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/learn_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/unit_details_screen.dart';
+import 'screens/unit_list_screen.dart';
 
 // MAIN
 
@@ -191,14 +193,18 @@ class _MainNavigationState extends State<MainNavigation> {
   final GlobalKey<NavigatorState> _learnNavigatorKey =
   GlobalKey<NavigatorState>();
 
+  void _openCurrentLevel() {
+    final levelId = (widget.profile.level ?? 'A1').toUpperCase();
+    setState(() => _currentIndex = 1);
+    _learnNavigatorKey.currentState?.push(MaterialPageRoute(
+      builder: (_) => UnitListScreen(levelId: levelId, levelName: levelId),
+    ));
+  }
+
   late final List<Widget> _screens = [
     DashboardScreen(
       profile: widget.profile,
-      onLearnTap: () {
-        setState(() {
-          _currentIndex = 1;
-        });
-      },
+      onViewPath: _openCurrentLevel,
     ),
 
     Navigator(
