@@ -136,27 +136,6 @@ class _UnitListScreenState extends State<UnitListScreen> {
 
                     const SizedBox(height: AppDimensions.spaceL),
 
-                    if (allUnitsCompleted) ...[
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          icon: const Icon(Icons.quiz_outlined),
-                          label: const Text('Passer le quiz final du niveau'),
-                          onPressed: () async {
-                            await Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => LevelQuizScreen(
-                                  levelId: widget.levelId,
-                                  levelName: widget.levelName,
-                                ),
-                              ),
-                            );
-                            if (mounted) setState(_loadUnits);
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: AppDimensions.spaceL),
-                    ],
                     if (units.isEmpty)
                       const Center(
                         child: Text(
@@ -198,6 +177,27 @@ class _UnitListScreenState extends State<UnitListScreen> {
                                 },
                         );
                       }),
+                    if (allUnitsCompleted) ...[
+                      const SizedBox(height: AppDimensions.spaceL),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          icon: const Icon(Icons.quiz_outlined),
+                          label: const Text('Passer le quiz final du niveau'),
+                          onPressed: () async {
+                            await Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => LevelQuizScreen(
+                                  levelId: widget.levelId,
+                                  levelName: widget.levelName,
+                                ),
+                              ),
+                            );
+                            if (mounted) setState(_loadUnits);
+                          },
+                        ),
+                      ),
+                    ],
                   ],
                 );
               },
