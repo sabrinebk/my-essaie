@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'firestore_service.dart';
 import 'notification_service.dart';
@@ -21,6 +22,8 @@ class SettingsController extends ChangeNotifier {
   int _reminderHour = 19;
   int _reminderMinute = 0;
 
+  static const String _themePreferenceKey = 'fluingua_theme_mode';
+
   ThemeMode get themeMode => _themeMode;
   bool get soundEnabled => _soundEnabled;
   bool get remindersEnabled => _remindersEnabled;
@@ -34,9 +37,40 @@ class SettingsController extends ChangeNotifier {
     return '$h:$m $period';
   }
 
+  /// Charge le dernier thème choisi avant d'afficher les écrans d'authentification.
+  Future<void> loadLocal() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final savedMode = preferences.getString(_themePreferenceKey);
+      if (savedMode == 'dark' || savedMode == 'light') {
+        _themeMode = savedMode == 'dark' ? ThemeMode.dark : ThemeMode.light;
+        notifyListeners();
+      }
+    } catch (error) {
+      debugPrint('THÈME : lecture locale impossible ($error)');
+    }
+  }
+
+  Future<void> _persistThemeLocally(ThemeMode mode) async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString(
+        _themePreferenceKey,
+        mode == ThemeMode.dark ? 'dark' : 'light',
+      );
+    } catch (error) {
+      debugPrint('THÈME : sauvegarde locale impossible ($error)');
+    }
+  }
+
   /// Applique les réglages lus dans le profil Firestore (à la connexion).
   void applyFromProfile(Map<String, dynamic> settings) {
-    final mode = settings['themeMode'] == 'dark' ? ThemeMode.dark : ThemeMode.light;
+    final savedMode = settings['themeMode'];
+    final mode = savedMode == 'dark'
+        ? ThemeMode.dark
+        : savedMode == 'light'
+            ? ThemeMode.light
+            : _themeMode;
     final sound = settings['soundEnabled'] != false;
     final reminders = settings['remindersEnabled'] == true;
     final hour = (settings['reminderHour'] as num?)?.toInt() ?? 19;
@@ -49,6 +83,9 @@ class SettingsController extends ChangeNotifier {
         minute != _reminderMinute;
 
     _themeMode = mode;
+    if (savedMode == 'dark' || savedMode == 'light') {
+      unawaited(_persistThemeLocally(mode));
+    }
     _soundEnabled = sound;
     _remindersEnabled = reminders;
     _reminderHour = hour;
@@ -66,6 +103,7 @@ class SettingsController extends ChangeNotifier {
   Future<void> setThemeMode(ThemeMode mode) async {
     _themeMode = mode;
     notifyListeners();
+    await _persistThemeLocally(mode);
     await _save({'themeMode': mode == ThemeMode.dark ? 'dark' : 'light'});
   }
 
