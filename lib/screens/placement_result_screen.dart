@@ -91,7 +91,11 @@ class _PlacementResultViewState extends State<PlacementResultView> {
 
     try {
       final saved = await ApiService.instance.recordPlacement(
-        answers: widget.answers.map((answer) => answer.toMap()).toList(),
+        answers: widget.answers.map((answer) => {
+          'question_id': answer.question.id,
+          'level': answer.question.level,
+          'correct': answer.isCorrect,
+        }).toList(),
       );
       if (saved['level']?.toString().toUpperCase() != widget.level.toUpperCase()) {
         throw Exception('Le niveau calculé par le serveur ne correspond pas au résultat affiché.');
