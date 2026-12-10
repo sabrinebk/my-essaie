@@ -47,6 +47,8 @@ class _ListeningScreenState extends State<ListeningScreen> {
 
   String _passageTitle = '';
   String _passage = '';
+  String _passageTranslation = '';
+  String _lessonExplanation = '';
 
   List<Vocab> _vocab = [];
   List<String> _sentences = [];
@@ -202,6 +204,8 @@ class _ListeningScreenState extends State<ListeningScreen> {
     final passageTitle = savedTitle.isNotEmpty
         ? savedTitle
         : localUnit?.passageTitle ?? widget.moduleTitle;
+    final passageTranslation = _readString(content, ['translation']);
+    final lessonExplanation = _readString(content, ['explanation']);
 
     final vocab = _readVocab(content['vocab']);
 
@@ -212,6 +216,8 @@ class _ListeningScreenState extends State<ListeningScreen> {
     setState(() {
       _passage = passage;
       _passageTitle = passageTitle;
+      _passageTranslation = passageTranslation;
+      _lessonExplanation = lessonExplanation;
       _vocab = vocab.isNotEmpty ? vocab : (localUnit?.vocab ?? []);
       _sentences = sentences;
       _isLoading = false;
@@ -854,10 +860,27 @@ class _ListeningScreenState extends State<ListeningScreen> {
             ),
           ),
 
-          const SizedBox(height: 24),
+          if (_lessonExplanation.isNotEmpty) ...[
+            _sectionTitle('1. Explication'),
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.primaryLight,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(_lessonExplanation, style: AppTextStyles.body),
+            ),
+            const SizedBox(height: 22),
+          ],
+
+          // 2. Audio demonstration.
+          _sectionTitle('2. Démonstration : écoute et observe'),
+
+          const SizedBox(height: 12),
 
           // Audio controls.
-          _sectionTitle('Écoute le passage'),
 
           const SizedBox(height: 12),
 
@@ -955,11 +978,22 @@ class _ListeningScreenState extends State<ListeningScreen> {
                 if (_showText)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-                    child: Text(
-                      _passage,
-                      style: AppTextStyles.body.copyWith(
-                        height: 1.7,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _passage,
+                          style: AppTextStyles.body.copyWith(height: 1.7),
+                        ),
+                        if (_passageTranslation.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          const Divider(),
+                          Text(
+                            _passageTranslation,
+                            style: AppTextStyles.bodySecondary.copyWith(height: 1.6),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
               ],
@@ -996,6 +1030,11 @@ class _ListeningScreenState extends State<ListeningScreen> {
                   color: AppColors.primary,
                 ),
                 const SizedBox(height: 10),
+                const Text(
+                  '3. Questions et exercices',
+                  style: AppTextStyles.h2,
+                ),
+                const SizedBox(height: 8),
                 const Text(
                   'À toi de jouer !',
                   style: AppTextStyles.h2,
