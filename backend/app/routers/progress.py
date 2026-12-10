@@ -83,7 +83,9 @@ def record_module_attempt(req: ModuleAttemptRequest, user=Depends(current_user))
     )
     module_data = module_snapshot.to_dict() or {}
     module_type = str(module_data.get("type") or "").lower()
-    threshold = 70 if module_type in {"speaking", "shadowing"} else 60
+    if req.score > req.total:
+        raise HTTPException(status_code=400, detail="Score cannot exceed total questions.")
+    threshold = 100 if module_type in {"speaking", "shadowing"} else 60
     percentage = round(req.score * 100 / req.total)
     passed = (req.score / req.total * 100) >= threshold
 
@@ -161,6 +163,8 @@ def record_level_quiz(req: LevelQuizRequest, user=Depends(current_user)):
                 detail="Complete every module in this level before taking its final quiz.",
             )
 
+    if req.score > req.total:
+        raise HTTPException(status_code=400, detail="Score cannot exceed total questions.")
     percentage = round(req.score * 100 / req.total)
     passed = req.score / req.total >= 0.7
     attempt_ref = user_ref.collection("levelQuizAttempts").document()
