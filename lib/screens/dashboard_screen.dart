@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/user_profile.dart';
@@ -107,14 +109,14 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
 
-              // STATISTIQUES — présentation de la première version.
+              // STATISTIQUES — XP, série et progression personnelle depuis Firestore.
               Row(
                 children: [
                   Expanded(
                     child: _StatCard(
                       icon: Icons.stars_rounded,
                       title: 'XP',
-                      value: '\${profile.xp}',
+                      value: profile.xp.toString(),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -122,17 +124,75 @@ class DashboardScreen extends StatelessWidget {
                     child: _StatCard(
                       icon: Icons.local_fire_department_rounded,
                       title: 'Série',
-                      value: '\${profile.streak} jours',
+                      value: '${profile.streak} jours',
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              _StatCard(
-                icon: Icons.access_time_rounded,
-                title: 'Temps étudié aujourd’hui',
-                value: '\${profile.todayMinutes} min',
-                fullWidth: true,
+              StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                stream: FirebaseAuth.instance.currentUser == null
+                    ? null
+                    : FirebaseFirestore.instance
+                        .collection('users')
+                        .doc(FirebaseAuth.instance.currentUser!.uid)
+                        .snapshots(),
+                builder: (context, snapshot) {
+                  final data = snapshot.data?.data() ?? <String, dynamic>{};
+                  final completedModules =
+                      (data['completedModules'] as List?)?.length ?? 0;
+                  final completedUnits =
+                      (data['completedUnits'] as List?)?.length ?? 0;
+                  final completedQuizzes =
+                      (data['completedLevelQuizzes'] as List?)?.length ?? 0;
+                  final todayMinutes =
+                      (data['todayMinutes'] as num?)?.toInt() ??
+                          profile.todayMinutes;
+
+                  return Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _StatCard(
+                              icon: Icons.menu_book_rounded,
+                              title: 'Modules validés',
+                              value: completedModules.toString(),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _StatCard(
+                              icon: Icons.check_circle_outline_rounded,
+                              title: 'Unités terminées',
+                              value: completedUnits.toString(),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _StatCard(
+                              icon: Icons.quiz_outlined,
+                              title: 'Quiz de niveau',
+                              value: completedQuizzes.toString(),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _StatCard(
+                              icon: Icons.access_time_rounded,
+                              title: 'Aujourd’hui',
+                              value: '$todayMinutes min',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 30),
 
