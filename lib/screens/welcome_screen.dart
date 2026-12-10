@@ -1,10 +1,11 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_dimensions.dart';
 import '../widgets/app_button.dart';
-import 'signup_screen.dart';
+import 'login_screen.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -15,6 +16,7 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
   final PageController _pageController = PageController();
+  Timer? _autoAdvanceTimer;
   int _currentPage = 0;
 
   final List<Map<String, dynamic>> _onboardingData = [
@@ -42,18 +44,47 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _scheduleAutoAdvance();
+  }
+
+  void _scheduleAutoAdvance() {
+    _autoAdvanceTimer?.cancel();
+    _autoAdvanceTimer = Timer(const Duration(seconds: 5), _advanceAutomatically);
+  }
+
+  void _advanceAutomatically() {
+    if (!mounted) return;
+    if (_currentPage < _onboardingData.length - 1) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeInOut,
+      );
+    } else {
+      _openLogin();
+    }
+  }
+
+  void _openLogin() {
+    _autoAdvanceTimer?.cancel();
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+    );
+  }
+
+  @override
   void dispose() {
+    _autoAdvanceTimer?.cancel();
     _pageController.dispose();
     super.dispose();
   }
 
   void _nextPage() {
+    _autoAdvanceTimer?.cancel();
     if (_currentPage == _onboardingData.length - 1) {
-      // 👇 C'EST ICI : push au lieu de pushReplacement
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const SignupScreen()),
-      );
+      _openLogin();
     } else {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 300),
@@ -82,6 +113,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   setState(() {
                     _currentPage = index;
                   });
+                  _scheduleAutoAdvance();
                 },
                 itemCount: _onboardingData.length,
                 itemBuilder: (context, index) {
