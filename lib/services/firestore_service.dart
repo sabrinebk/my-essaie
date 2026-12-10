@@ -153,9 +153,14 @@ class FirestoreService {
     );
     if (!allUnitsDone) return false;
     final profile = await _userDoc(_currentUid!).get();
-    final completedQuizzes = (profile.data()?['completedLevelQuizzes'] as List? ?? [])
-        .map((value) => value.toString()).toSet();
-    return completedQuizzes.contains(previousLevel);
+    final profileData = profile.data() ?? <String, dynamic>{};
+    final completedQuizzes = (profileData['completedLevelQuizzes'] as List? ?? [])
+        .map((value) => value.toString().toUpperCase()).toSet();
+    final results = profileData['levelQuizResults'];
+    final result = results is Map ? results[previousLevel] : null;
+    final percentage = result is Map ? (result['percentage'] as num?)?.toDouble() : null;
+    return completedQuizzes.contains(previousLevel) &&
+        percentage != null && percentage >= 70;
   }
 
   Future<void> saveLevel(String level) async {
@@ -228,7 +233,11 @@ class FirestoreService {
     final snapshot = await _userDoc(uid).get();
     final completed = (snapshot.data()?['completedLevelQuizzes'] as List? ?? [])
         .map((value) => value.toString().toUpperCase()).toSet();
-    return completed.contains(levelId.toUpperCase());
+    final results = snapshot.data()?['levelQuizResults'];
+    final result = results is Map ? results[levelId.toUpperCase()] : null;
+    final percentage = result is Map ? (result['percentage'] as num?)?.toDouble() : null;
+    return completed.contains(levelId.toUpperCase()) &&
+        percentage != null && percentage >= 70;
   }
 
   Future<void> completeLevelQuiz({
@@ -238,8 +247,8 @@ class FirestoreService {
   }) async {
     final uid = _currentUid;
     if (uid == null) throw Exception('Utilisateur non connecté.');
-    if (total <= 0 || score < 0 || score > total || score / total < 0.6) {
-      throw Exception('Il faut obtenir au moins 60 % pour valider le niveau.');
+    if (total <= 0 || score < 0 || score > total || score / total < 0.7) {
+      throw Exception('Il faut obtenir au moins 70 % pour valider le niveau.');
     }
     final normalizedLevel = levelId.toUpperCase();
     final ref = _userDoc(uid);
