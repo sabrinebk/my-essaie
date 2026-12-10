@@ -345,4 +345,24 @@ class ApiService {
     return _decode(response);
   }
 
+
+  /// Records study duration in the learner's daily server-side aggregate.
+  Future<void> recordStudyTime(Duration duration) async {
+    if (duration.inSeconds <= 0) return;
+    await _ensureOnline();
+    final now = DateTime.now();
+    final localDate = '${now.year.toString().padLeft(4, '0')}-'
+        '${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+    final response = await http.post(
+      Uri.parse('$kApiBaseUrl/progress/study-time'),
+      headers: await _headers(),
+      body: jsonEncode({
+        'duration_seconds': duration.inSeconds,
+        'local_date': localDate,
+      }),
+    ).timeout(_timeout);
+    await _decode(response);
+  }
+
 }
