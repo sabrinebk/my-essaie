@@ -669,7 +669,7 @@ class _ListeningScreenState extends State<ListeningScreen> {
   String _formatLessonDuration(Duration duration) {
     final minutes = duration.inMinutes;
     final seconds = duration.inSeconds.remainder(60);
-    return minutes > 0 ? '${minutes} min ${seconds.toString().padLeft(2, '0')} s' : '${seconds} s';
+    return minutes > 0 ? '$minutes min ${seconds.toString().padLeft(2, '0')} s' : '$seconds s';
   }
 
   // =========================================================
@@ -744,14 +744,20 @@ class _ListeningScreenState extends State<ListeningScreen> {
           const SizedBox(height: 12),
           Text(question['question']?.toString() ?? '', style: AppTextStyles.h2),
           const SizedBox(height: 18),
-          for (var i = 0; i < options.length; i++)
-            RadioListTile<String>(
-              value: options[i],
-              groupValue: _selectedOption,
-              onChanged: _quizChecked ? null : (value) => setState(() => _selectedOption = value),
-              title: Text(options[i]),
-              contentPadding: EdgeInsets.zero,
+          RadioGroup<String>(
+            groupValue: _selectedOption,
+            onChanged: _quizChecked ? null : (value) => setState(() => _selectedOption = value),
+            child: Column(
+              children: [
+                for (var i = 0; i < options.length; i++)
+                  RadioListTile<String>(
+                    value: options[i],
+                    title: Text(options[i]),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+              ],
             ),
+          ),
           if (_quizChecked)
             Container(
               margin: const EdgeInsets.only(top: 10),
