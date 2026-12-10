@@ -134,6 +134,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   return Row(children: [
                     _Stat('Unités terminées', completedUnits.toString()),
+                    _Stat('Mots maîtrisés', p.wordsMastered.toString()),
                     _Stat('Modules validés', completedModules.toString()),
                   ]);
                 },
