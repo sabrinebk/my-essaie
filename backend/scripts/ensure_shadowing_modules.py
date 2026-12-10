@@ -54,10 +54,11 @@ def main() -> int:
                 if module_type in {"speaking", "shadowing"}:
                     shadow_modules.append(module_doc)
 
+            shadow_module_ids = {doc.id for doc in shadow_modules}
             other_orders = [
                 int((doc.to_dict() or {}).get("order", 0) or 0)
                 for doc in modules
-                if doc not in shadow_modules
+                if doc.id not in shadow_module_ids
             ]
             next_order = max(other_orders, default=0) + 1
 
@@ -74,9 +75,11 @@ def main() -> int:
                 continue
 
             module_id = "VOICE_SHADOWING"
+            suffix = 1
             new_ref = modules_ref.document(module_id)
-            if new_ref.get().exists:
-                module_id = "SHADOWING_PRACTICE"
+            while new_ref.get().exists:
+                suffix += 1
+                module_id = f"VOICE_SHADOWING_{suffix}"
                 new_ref = modules_ref.document(module_id)
 
             unit_title = str(
