@@ -8,6 +8,7 @@ import '../theme/app_dimensions.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/app_button.dart';
+import '../widgets/module_result_summary.dart';
 import 'vocabulary_screen.dart';
 import '../theme/app_theme.dart';
 
@@ -127,7 +128,14 @@ class _VocabularyCorrectionScreenState
               child: ListView(
                 padding: const EdgeInsets.all(AppDimensions.padding),
                 children: [
-                  _buildHeader(c),
+                  ModuleResultSummary(
+                    moduleTitle: widget.moduleTitle,
+                    correct: _correct,
+                    total: widget.attempts.length,
+                    duration: widget.duration,
+                    xpEarned: widget.xpEarned,
+                    passed: widget.passed,
+                  ),
                   const SizedBox(height: AppDimensions.spaceL),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
