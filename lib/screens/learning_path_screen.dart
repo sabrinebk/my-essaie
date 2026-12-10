@@ -247,8 +247,8 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
                           onTap: () => _openLevel(context, level),
                           child: ImageFiltered(
                             imageFilter: ImageFilter.blur(
-                              sigmaX: isLocked ? 2.5 : 0,
-                              sigmaY: isLocked ? 2.5 : 0,
+                              sigmaX: isLocked ? 0.35 : 0,
+                              sigmaY: isLocked ? 0.35 : 0,
                             ),
                             child: Container(
                             padding: const EdgeInsets.all(16),
