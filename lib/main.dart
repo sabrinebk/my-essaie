@@ -200,7 +200,7 @@ class _MainNavigationState extends State<MainNavigation> {
     ));
   }
 
-  late final List<Widget> _screens = [
+  List<Widget> get _screens => [
     DashboardScreen(
       profile: widget.profile,
       onViewPath: _openCurrentLevel,
