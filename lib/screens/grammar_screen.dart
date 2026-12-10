@@ -173,7 +173,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
   String _formatLessonDuration(Duration duration) {
     final minutes = duration.inMinutes;
     final seconds = duration.inSeconds.remainder(60);
-    return minutes > 0 ? '${minutes} min ${seconds.toString().padLeft(2, '0')} s' : '${seconds} s';
+    return minutes > 0 ? '$minutes min ${seconds.toString().padLeft(2, '0')} s' : '$seconds s';
   }
 
   @override
@@ -300,15 +300,21 @@ class _GrammarScreenState extends State<GrammarScreen> {
                 const SizedBox(height: 8),
                 Text(current['question']?.toString() ?? '', style: AppTextStyles.label),
                 const SizedBox(height: 12),
-                for (final rawOption in options)
-                  RadioListTile<String>(
-                    value: rawOption.toString(),
-                    groupValue: _selected,
-                    onChanged: _checked ? null : (value) => setState(() => _selected = value),
-                    title: Text(rawOption.toString()),
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
+                RadioGroup<String>(
+                  groupValue: _selected,
+                  onChanged: _checked ? null : (value) => setState(() => _selected = value),
+                  child: Column(
+                    children: [
+                      for (final rawOption in options)
+                        RadioListTile<String>(
+                          value: rawOption.toString(),
+                          title: Text(rawOption.toString()),
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                        ),
+                    ],
                   ),
+                ),
                 if (_checked)
                   Container(
                     width: double.infinity,
