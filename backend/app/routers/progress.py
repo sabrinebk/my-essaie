@@ -46,17 +46,27 @@ def _record_study_time(database, uid: str, seconds: int, local_date: str) -> Non
         return
     user_ref = database.collection("users").document(uid)
     day_ref = user_ref.collection("dailyStudy").document(local_date)
-    day_ref.set({
-        "date": local_date,
-        "seconds": firestore.Increment(seconds),
-        "updatedAt": firestore.SERVER_TIMESTAMP,
-    }, merge=True)
-    user_ref.set({
-        "dailySeconds": firestore.Increment(seconds),
-        "todayMinutes": seconds // 60,
-        "todayDate": local_date,
-        "updatedAt": firestore.SERVER_TIMESTAMP,
-    }, merge=True)
+    @firestore.transactional
+    def apply_daily_total(transaction):
+        day_snapshot = day_ref.get(transaction=transaction)
+        previous = (day_snapshot.to_dict() or {}).get("seconds", 0)
+        try:
+            previous = int(previous)
+        except (TypeError, ValueError):
+            previous = 0
+        total_seconds = previous + seconds
+        transaction.set(day_ref, {
+            "date": local_date,
+            "seconds": total_seconds,
+            "updatedAt": firestore.SERVER_TIMESTAMP,
+        }, merge=True)
+        transaction.set(user_ref, {
+            "todayMinutes": total_seconds // 60,
+            "todayDate": local_date,
+            "updatedAt": firestore.SERVER_TIMESTAMP,
+        }, merge=True)
+
+    apply_daily_total(database.transaction())
 
 
 @router.post("/module-attempt")
