@@ -135,7 +135,7 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
         duration: duration,
       );
       if (passed) {
-        await FirestoreService.instance.addXp(25);
+        await FirestoreService.instance.addXp(10);
         await FirestoreService.instance.touchStreak();
       }
     } catch (error) {
