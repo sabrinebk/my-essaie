@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import '../core/avatars.dart';
@@ -110,6 +111,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               Center(child: Text(p.email, style: AppTextStyles.bodySecondary.copyWith(color: c.textSecondary))),
+              const SizedBox(height: AppDimensions.spaceL),
+              Row(children: [
+                _Stat('Niveau', p.level ?? '—'),
+                _Stat('XP', '${p.xp}'),
+                _Stat('Série', '${p.streak} 🔥'),
+              ]),
+              const SizedBox(height: AppDimensions.spaceS),
+              StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                stream: FirebaseAuth.instance.currentUser == null
+                    ? null
+                    : FirebaseFirestore.instance
+                        .collection('users')
+                        .doc(FirebaseAuth.instance.currentUser!.uid)
+                        .snapshots(),
+                builder: (context, progressSnapshot) {
+                  final data = progressSnapshot.data?.data() ?? <String, dynamic>{};
+                  final completedUnits =
+                      (data['completedUnits'] as List?)?.length ?? 0;
+                  final completedModules =
+                      (data['completedModules'] as List?)?.length ?? 0;
+
+                  return Row(children: [
+                    _Stat('Unités terminées', completedUnits.toString()),
+                    _Stat('Modules validés', completedModules.toString()),
+                  ]);
+                },
+              ),
               const SizedBox(height: AppDimensions.spaceL),
               const SizedBox(height: AppDimensions.spaceL),
               Text('Récompenses', style: AppTextStyles.label.copyWith(color: c.textPrimary)),
