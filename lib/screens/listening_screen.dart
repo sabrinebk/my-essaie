@@ -746,7 +746,10 @@ class _ListeningScreenState extends State<ListeningScreen> {
           const SizedBox(height: 18),
           RadioGroup<String>(
             groupValue: _selectedOption,
-            onChanged: _quizChecked ? null : (value) => setState(() => _selectedOption = value),
+            onChanged: (value) {
+              if (_quizChecked) return;
+              setState(() => _selectedOption = value);
+            },
             child: Column(
               children: [
                 for (var i = 0; i < options.length; i++)
