@@ -1,0 +1,567 @@
+import 'package:flutter/material.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
+import '../core/constants.dart';
+import '../data/genres.dart';
+import '../models/learning.dart';
+import '../services/api_service.dart';
+import '../services/audio_service.dart';
+import '../services/firestore_service.dart';
+import '../services/shadowing_evaluator.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
+
+enum _Phase { idle, listening, analyzing, result }
+
+enum _Engine { device, server }
+
+/// Voice Shadowing : écoute → répète → mots VERTS (corrects) et ROUGES (à corriger).
+class ShadowingScreen extends StatefulWidget {
+  final List<ShadowText> texts;
+  final Set<String> doneIds;
+  final String title;
+  const ShadowingScreen({
+    super.key,
+    required this.texts,
+    this.doneIds = const {},
+    this.title = 'Voice Shadowing',
+  });
+
+  @override
+  State<ShadowingScreen> createState() => _ShadowingScreenState();
+}
+
+class _ShadowingScreenState extends State<ShadowingScreen> {
+  static const _green = Color(0xFF2E9E4F);
+  static const _red = Color(0xFFE03131);
+
+  final _stt = stt.SpeechToText();
+  late final Set<String> _done = {...widget.doneIds};
+  final DateTime _start = DateTime.now();
+  final List<int> _scores = [];
+
+  // Sans backend : reconnaissance vocale de l'appareil. Avec backend : Whisper (au choix).
+  _Engine _engine = kApiConfigured ? _Engine.server : _Engine.device;
+  _Phase _phase = _Phase.idle;
+  int _i = 0;
+  bool _sttReady = false;
+  bool _finishing = false;
+  String _lastWords = '';
+  String _live = '';
+  String? _error;
+  ShadowingResult? _result;
+
+  ShadowText get _t => widget.texts[_i];
+
+  @override
+  void dispose() {
+    _stt.cancel();
+    AudioService.instance.stopPlayback();
+    AudioService.instance.cancelRecording();
+    FirestoreService.instance.addStudyTime(DateTime.now().difference(_start));
+    super.dispose();
+  }
+
+  // ───────────────────────── Micro ─────────────────────────
+
+  Future<void> _toggleMic() async {
+    if (_phase == _Phase.analyzing) return;
+    try {
+      if (_phase == _Phase.listening) {
+        _engine == _Engine.device ? await _finishDevice() : await _stopServer();
+        return;
+      }
+      await AudioService.instance.stopPlayback();
+      setState(() {
+        _error = null;
+        _result = null;
+      });
+      _engine == _Engine.device ? await _startDevice() : await _startServer();
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _phase = _Phase.idle;
+          _error = _friendly(e);
+        });
+      }
+    }
+  }
+
+  // Moteur 1 : reconnaissance vocale de l'appareil / du navigateur (aucun fichier, aucun plugin de dossier)
+  Future<bool> _initStt() async {
+    if (_sttReady) return true;
+    _sttReady = await _stt.initialize(
+      onError: (e) {
+        if (_phase != _Phase.listening || _engine != _Engine.device) return;
+        if (e.errorMsg == 'error_no_match' || e.errorMsg == 'error_speech_timeout') {
+          _finishDevice();
+        } else {
+          setState(() {
+            _phase = _Phase.idle;
+            _error = 'Micro indisponible (${e.errorMsg}). Autorise le micro puis réessaie.';
+          });
+        }
+      },
+      onStatus: (s) {
+        if ((s == 'done' || s == 'notListening') &&
+            _phase == _Phase.listening &&
+            _engine == _Engine.device) {
+          _finishDevice();
+        }
+      },
+    );
+    return _sttReady;
+  }
+
+  Future<void> _startDevice() async {
+    if (!await _initStt()) {
+      setState(() => _error =
+          'La reconnaissance vocale n\'est pas disponible ici. Utilise Chrome (Web), un téléphone Android/iOS, ou configure le serveur Whisper.');
+      return;
+    }
+    String? locale;
+    final locales = await _stt.locales();
+    for (final l in locales) {
+      final id = l.localeId.replaceAll('-', '_').toLowerCase();
+      if (id == 'en_us') {
+        locale = l.localeId;
+        break;
+      }
+      if (locale == null && id.startsWith('en_')) locale = l.localeId;
+    }
+    _lastWords = '';
+    _finishing = false;
+    setState(() {
+      _phase = _Phase.listening;
+      _live = '';
+    });
+    await _stt.listen(
+      onResult: (r) {
+        _lastWords = r.recognizedWords;
+        if (mounted) setState(() => _live = _lastWords);
+        if (r.finalResult) _finishDevice();
+      },
+      localeId: locale,
+      listenFor: const Duration(seconds: 90),
+      pauseFor: const Duration(seconds: 6),
+      listenOptions: stt.SpeechListenOptions(
+        partialResults: true,
+        cancelOnError: true,
+        listenMode: stt.ListenMode.dictation,
+      ),
+    );
+  }
+
+  Future<void> _finishDevice() async {
+    if (_finishing) return;
+    _finishing = true;
+    await _stt.stop();
+    _evaluate(_lastWords);
+  }
+
+  // Moteur 2 : enregistrement envoyé au backend (Whisper)
+  Future<void> _startServer() async {
+    await AudioService.instance.startRecording();
+    setState(() {
+      _phase = _Phase.listening;
+      _live = '';
+    });
+  }
+
+  Future<void> _stopServer() async {
+    setState(() => _phase = _Phase.analyzing);
+    final bytes = await AudioService.instance.stopRecording();
+    if (bytes == null || bytes.isEmpty) throw Exception('Aucun son enregistré.');
+    final res = await ApiService.instance.shadowing(bytes: bytes, referenceText: _t.text);
+    _evaluate((res['transcript'] ?? '') as String);
+  }
+
+  // ───────────────────────── Évaluation ─────────────────────────
+
+  void _evaluate(String transcript) {
+    if (!mounted) return;
+    if (transcript.trim().isEmpty) {
+      setState(() {
+        _phase = _Phase.idle;
+        _error = "Je n'ai rien entendu. Parle plus près du micro et réessaie.";
+      });
+      return;
+    }
+    final r = ShadowingEvaluator.evaluate(_t.text, transcript);
+    setState(() {
+      _result = r;
+      _phase = _Phase.result;
+    });
+    _scores.add(r.score);
+    final fs = FirestoreService.instance;
+    fs.updateSkill('pronunciation', r.score);
+    if (r.score >= 70 && !_done.contains(_t.id)) {
+      _done.add(_t.id);
+      fs.markShadowingDone(_t.unitId, _t.id);
+      fs.addXp(kXpPerCorrect);
+    }
+  }
+
+  String _friendly(Object e) {
+    final m = e.toString();
+    if (m.contains('SocketException') || m.contains('Connection refused') || m.contains('ClientException')) {
+      return "Impossible de joindre le serveur. Passe sur « Appareil » ou lance l'API.";
+    }
+    if (m.contains('TimeoutException')) return 'Le serveur met trop de temps à répondre.';
+    if (m.contains('MissingPluginException')) {
+      return 'Plugin non chargé : arrête l\'app puis relance-la (pas de hot reload).';
+    }
+    return m.replaceFirst('Exception: ', '');
+  }
+
+  void _next() {
+    if (_i >= widget.texts.length - 1) {
+      _showSummary();
+      return;
+    }
+    setState(() {
+      _i++;
+      _result = null;
+      _phase = _Phase.idle;
+      _live = '';
+      _error = null;
+    });
+  }
+
+  Future<void> _showSummary() async {
+    final avg = _scores.isEmpty ? 0 : (_scores.reduce((a, b) => a + b) / _scores.length).round();
+    await showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Série terminée 🎉'),
+        content: Text('Score moyen : $avg %\nTextes réussis : ${_done.length}/${widget.texts.length}'),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+      ),
+    );
+    if (mounted) Navigator.pop(context);
+  }
+
+  // ───────────────────────── Affichage ─────────────────────────
+
+  /// Texte de référence : mots verts (corrects) / rouges (faux ou oubliés) après l'évaluation.
+  Widget _coloredText(String text, ShadowingResult? r) {
+    final base = AppTextStyles.h2.copyWith(fontSize: 19, height: 1.5);
+    if (r == null) return Text(text, style: base);
+    final spans = ShadowingEvaluator.spans(text);
+    final children = <InlineSpan>[];
+    var pos = 0;
+    for (var k = 0; k < spans.length; k++) {
+      final s = spans[k];
+      if (s.start > pos) children.add(TextSpan(text: text.substring(pos, s.start)));
+      final ok = k < r.words.length && r.words[k].status == 'correct';
+      children.add(TextSpan(
+        text: text.substring(s.start, s.end),
+        style: TextStyle(
+          color: ok ? _green : _red,
+          fontWeight: FontWeight.w800,
+          decoration: ok ? null : TextDecoration.underline,
+          decorationColor: _red,
+        ),
+      ));
+      pos = s.end;
+    }
+    if (pos < text.length) children.add(TextSpan(text: text.substring(pos)));
+    return RichText(text: TextSpan(style: base, children: children));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final g = genreOf(_t.genre);
+    final listening = _phase == _Phase.listening;
+    return Scaffold(
+      backgroundColor: AppColors.warmBackground,
+      appBar: AppBar(
+        title: Text('${widget.title}  ${_i + 1}/${widget.texts.length}'),
+        backgroundColor: AppColors.warmBackground,
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: (_i + 1) / widget.texts.length,
+                minHeight: 8,
+                color: AppColors.primary,
+                backgroundColor: AppColors.barBg,
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // ── Carte « série » avec image
+            Container(
+              padding: const EdgeInsets.fromLTRB(18, 14, 10, 14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                gradient: LinearGradient(
+                    begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [g.c1, g.c2]),
+              ),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(20)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(g.icon, color: Colors.white, size: 15),
+                        const SizedBox(width: 5),
+                        Text(g.label,
+                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                      ]),
+                    ),
+                    const SizedBox(height: 10),
+                    Text('Épisode ${_i + 1}',
+                        style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                    Text(_t.title,
+                        style: const TextStyle(
+                            color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800, height: 1.15)),
+                  ]),
+                ),
+                Image.asset(g.fox, width: 92, height: 92),
+              ]),
+            ),
+            const SizedBox(height: 14),
+
+            // ── Texte à répéter
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _coloredText(_t.text, _result),
+                if (_result != null) ...[
+                  const SizedBox(height: 10),
+                  Row(children: const [
+                    Icon(Icons.circle, size: 10, color: _green),
+                    SizedBox(width: 4),
+                    Text('correct', style: TextStyle(fontSize: 12)),
+                    SizedBox(width: 14),
+                    Icon(Icons.circle, size: 10, color: _red),
+                    SizedBox(width: 4),
+                    Text('à corriger', style: TextStyle(fontSize: 12)),
+                  ]),
+                ],
+              ]),
+            ),
+            const SizedBox(height: 12),
+
+            Row(children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.volume_up),
+                  label: const Text('Écouter'),
+                  onPressed: listening ? null : () => AudioService.instance.speakCached(_t.text),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.slow_motion_video),
+                  label: const Text('Lent'),
+                  onPressed: listening ? null : () => AudioService.instance.speakLocal(_t.text, slow: true),
+                ),
+              ),
+            ]),
+
+            if (kApiConfigured) ...[
+              const SizedBox(height: 12),
+              SegmentedButton<_Engine>(
+                segments: const [
+                  ButtonSegment(value: _Engine.device, label: Text('Appareil'), icon: Icon(Icons.phone_android)),
+                  ButtonSegment(value: _Engine.server, label: Text('Whisper'), icon: Icon(Icons.cloud_outlined)),
+                ],
+                selected: {_engine},
+                onSelectionChanged: (listening || _phase == _Phase.analyzing)
+                    ? null
+                    : (s) => setState(() => _engine = s.first),
+              ),
+            ],
+            const SizedBox(height: 22),
+
+            // ── Micro
+            Center(
+              child: _phase == _Phase.analyzing
+                  ? const SizedBox(
+                      width: 88, height: 88, child: CircularProgressIndicator(color: AppColors.primary))
+                  : GestureDetector(
+                      onTap: _toggleMic,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        padding: EdgeInsets.all(listening ? 10 : 0),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: listening ? _red.withValues(alpha: 0.18) : Colors.transparent,
+                        ),
+                        child: CircleAvatar(
+                          radius: 44,
+                          backgroundColor: listening ? _red : AppColors.primary,
+                          child: Icon(listening ? Icons.stop : Icons.mic, color: Colors.white, size: 40),
+                        ),
+                      ),
+                    ),
+            ),
+            const SizedBox(height: 8),
+            Center(
+              child: Text(
+                listening
+                    ? 'Je t\'écoute… appuie pour terminer'
+                    : (_phase == _Phase.analyzing
+                        ? 'Analyse en cours…'
+                        : (_result == null ? 'Appuie sur le micro et lis le texte' : 'Appuie pour réessayer')),
+                style: AppTextStyles.bodySecondary,
+              ),
+            ),
+            if (listening && _live.isNotEmpty)
+              Container(
+                margin: const EdgeInsets.only(top: 12),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                    color: AppColors.primaryLight, borderRadius: BorderRadius.circular(12)),
+                child: Text('« $_live »', style: AppTextStyles.body.copyWith(fontStyle: FontStyle.italic)),
+              ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(_error!,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.bodySecondary.copyWith(color: _red)),
+              ),
+
+            if (_result != null) ...[const SizedBox(height: 20), _resultBlock(_result!)],
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _resultBlock(ShadowingResult r) {
+    final color = r.score >= 70 ? _green : (r.score >= 50 ? Colors.orange : _red);
+    final label = r.score >= 90
+        ? 'Parfait !'
+        : (r.score >= 70 ? 'Très bien !' : (r.score >= 50 ? 'Presque, encore un effort' : 'Réessaie, tu peux le faire'));
+    final fox = r.score >= 90
+        ? 'assets/images/welcome_page_3.webp'
+        : (r.score >= 70 ? 'assets/images/welcome_page_2.webp' : 'assets/images/fox_welcome_loop.webp');
+    final bad = r.words.where((w) => w.status != 'correct').toList();
+    final last = _i >= widget.texts.length - 1;
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        SizedBox(
+          width: 84,
+          height: 84,
+          child: Stack(alignment: Alignment.center, children: [
+            SizedBox.expand(
+              child: CircularProgressIndicator(
+                value: r.score / 100,
+                strokeWidth: 9,
+                color: color,
+                backgroundColor: AppColors.barBg,
+              ),
+            ),
+            Text('${r.score}%', style: AppTextStyles.h2.copyWith(color: color)),
+          ]),
+        ),
+        const SizedBox(width: 16),
+        Expanded(child: Text(label, style: AppTextStyles.h2.copyWith(fontSize: 19, color: color))),
+        Image.asset(fox, width: 72, height: 72),
+      ]),
+      const SizedBox(height: 16),
+
+      Text('Ce que tu as dit', style: AppTextStyles.label.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 6),
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+        ),
+        child: RichText(
+          text: TextSpan(
+            style: AppTextStyles.body.copyWith(height: 1.5),
+            children: [
+              for (final h in r.heard)
+                TextSpan(
+                  text: '${h.word} ',
+                  style: TextStyle(color: h.ok ? _green : _red, fontWeight: FontWeight.w700),
+                ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 14),
+
+      if (bad.isEmpty)
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+              color: AppColors.successLight, borderRadius: BorderRadius.circular(12)),
+          child: const Text('Aucune erreur : tous les mots sont corrects 🎉',
+              style: TextStyle(color: _green, fontWeight: FontWeight.w700)),
+        )
+      else ...[
+        Text('À corriger  (touche un mot pour l\'écouter)',
+            style: AppTextStyles.label.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final w in bad)
+            InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => AudioService.instance.speakLocal(w.word, slow: true),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFEBEE),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: _red.withValues(alpha: 0.5)),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text.rich(TextSpan(children: [
+                    if (w.status == 'missing')
+                      const TextSpan(text: 'oublié  ', style: TextStyle(color: _red, fontStyle: FontStyle.italic))
+                    else ...[
+                      TextSpan(
+                          text: w.heard ?? '',
+                          style: const TextStyle(color: _red, decoration: TextDecoration.lineThrough)),
+                      const TextSpan(text: '  →  '),
+                    ],
+                    TextSpan(text: w.word, style: const TextStyle(color: _green, fontWeight: FontWeight.w800)),
+                  ])),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.volume_up, size: 16, color: _green),
+                ]),
+              ),
+            ),
+        ]),
+      ],
+      const SizedBox(height: 18),
+      Row(children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            icon: const Icon(Icons.refresh),
+            label: const Text('Réessayer'),
+            onPressed: _toggleMic,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: ElevatedButton.icon(
+            icon: Icon(last ? Icons.flag : Icons.arrow_forward),
+            label: Text(last ? 'Terminer' : 'Suivant'),
+            onPressed: _next,
+          ),
+        ),
+      ]),
+    ]);
+  }
+}

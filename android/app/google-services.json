@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "997231330866",
+    "project_id": "fluingua",
+    "storage_bucket": "fluingua.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:997231330866:android:e0c6940ea118befd5e1e2b",
+        "android_client_info": {
+          "package_name": "com.example.flutter_application_1"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "997231330866-th1atm75nvm0r2b7ac2go068k17qd22g.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7f1Pd9dnwQ2aTNesASDlS3Alh75cTCuo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "997231330866-th1atm75nvm0r2b7ac2go068k17qd22g.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "997231330866-vkhl25gj5ebg6r7s30e9h867s2sprlgo.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.flutterApplication1"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
