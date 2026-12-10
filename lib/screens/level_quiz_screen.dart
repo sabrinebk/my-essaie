@@ -226,7 +226,10 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
             const SizedBox(height: 18),
             RadioGroup<String>(
               groupValue: _selected,
-              onChanged: _checked ? null : (value) => setState(() => _selected = value),
+              onChanged: (value) {
+                if (_checked) return;
+                setState(() => _selected = value);
+              },
               child: Column(
                 children: [
                   for (final option in options)
