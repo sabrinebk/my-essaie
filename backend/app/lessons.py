@@ -226,6 +226,15 @@ def _claim_job(ref, status_field: str, updated_field: str, is_ready) -> tuple[st
 
 
 def _lesson_content_version(req: LessonReq) -> int:
+    # Keep the revised days/months listening lesson on its own cache revision.
+    if (
+        req.level.upper() == "A1"
+        and req.unit_id.upper() == "A1_U1"
+        and req.module_id.upper() == "A1_U1_M3"
+        and req.type == "listening"
+    ):
+        return settings.lesson_content_version + 3
+
     # Cache revision is scoped to the two revised A1 units.
     if req.level.upper() == "A1" and req.unit_id in {"A1_U1", "A1_U2"}:
         return settings.lesson_content_version + 2
@@ -554,6 +563,28 @@ SPECIAL FOCUS: Cover all seven days (Monday through Sunday) and all twelve month
 sentences. Do not omit any day or month from the listening script and vocabulary.
 """
 
+    if (
+        req.level == "A1"
+        and req.unit_id == "A1_U1"
+        and req.module_id == "A1_U1_M3"
+        and req.type == "listening"
+    ):
+        instructions += """
+SPECIAL LISTENING FORMAT — FOLLOW EXACTLY:
+The learner must first see exactly two separate expression cards, in this order:
+1. "every 7 days" — French: "tous les 7 jours"
+2. "every 2 months" — French: "tous les 2 mois"
+
+The "vocab" array must contain exactly those two entries and no other entries.
+The "audio_text" must be short and natural, and must clearly pronounce both complete
+expressions exactly as written. The "reorder_sentences" array must contain exactly:
+["every 7 days", "every 2 months"].
+Do not make the learner reorder a complete sentence. The mobile exercise will play
+each complete expression and ask the learner to identify only the final time-unit word:
+"days" or "months". Keep the five comprehension questions valid for the schema, even
+though this specific lesson uses the two-word listening exercise in the app.
+"""
+
     return system, common + instructions
 
 
@@ -628,10 +659,34 @@ def _validate_content(content: dict, req: LessonReq) -> None:
                 or isinstance(correct_index, bool) or correct_index not in range(3)
             ):
                 raise ValueError("Invalid listening question.")
-        if not isinstance(content.get("vocab"), list) or not 4 <= len(content["vocab"]) <= 8:
+        is_days_months_lesson = (
+            req.level == "A1"
+            and req.unit_id == "A1_U1"
+            and req.module_id == "A1_U1_M3"
+        )
+        vocab = content.get("vocab")
+        if not isinstance(vocab, list):
+            raise ValueError("Listening lesson must contain a vocabulary list.")
+        if is_days_months_lesson:
+            if len(vocab) != 2:
+                raise ValueError("Days/months listening must contain exactly 2 vocabulary items.")
+            english_vocab = {
+                str(item.get("en") or "").strip().casefold()
+                for item in vocab if isinstance(item, dict)
+            }
+            if english_vocab != {"every 7 days", "every 2 months"}:
+                raise ValueError("Days/months listening vocabulary must be exactly 'every 7 days' and 'every 2 months'.")
+        elif not 4 <= len(vocab) <= 8:
             raise ValueError("Listening lesson must contain 4 to 8 vocabulary items.")
-        if not isinstance(content.get("reorder_sentences"), list) or len(content["reorder_sentences"]) != 3:
-            raise ValueError("Listening lesson must contain 3 reorder sentences.")
+
+        reorder_sentences = content.get("reorder_sentences")
+        expected_sentence_count = 2 if is_days_months_lesson else 3
+        if not isinstance(reorder_sentences, list) or len(reorder_sentences) != expected_sentence_count:
+            raise ValueError(
+                "Days/months listening must contain exactly 2 guided expressions."
+                if is_days_months_lesson
+                else "Listening lesson must contain 3 reorder sentences."
+            )
 
     else:
         texts = content.get("texts")
