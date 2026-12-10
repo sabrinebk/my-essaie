@@ -50,7 +50,6 @@ class _ListeningScreenState extends State<ListeningScreen> {
       widget.moduleId.toUpperCase() == 'A1_U1_M3';
 
   String _passageTitle = '';
-  String _passage = '';
 
   List<Vocab> _vocab = [];
   int _vocabIndex = 0;
@@ -218,7 +217,6 @@ class _ListeningScreenState extends State<ListeningScreen> {
     if (!mounted) return;
 
     setState(() {
-      _passage = passage;
       _passageTitle = passageTitle;
       _vocab = vocab;
       _sentences = sentences;
@@ -327,8 +325,8 @@ class _ListeningScreenState extends State<ListeningScreen> {
     }
 
     return [
-      days ?? Vocab('every 7 days', 'tous les 7 jours'),
-      months ?? Vocab('every 2 months', 'tous les 2 mois'),
+      days ?? const Vocab('every 7 days', 'tous les 7 jours'),
+      months ?? const Vocab('every 2 months', 'tous les 2 mois'),
     ];
   }
 
@@ -909,7 +907,7 @@ class _ListeningScreenState extends State<ListeningScreen> {
           ),
           const SizedBox(height: 22),
           Text(
-            'Écoute ' + (_sentenceIndex + 1).toString() + ' sur ' + _sentences.length.toString(),
+            'Écoute ${_sentenceIndex + 1} sur ${_sentences.length}',
             style: AppTextStyles.label.copyWith(color: AppColors.primary),
           ),
           const SizedBox(height: 12),

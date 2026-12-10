@@ -31,7 +31,7 @@ class ProgressHistoryScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Text('Vue d’ensemble', style: AppTextStyles.h2),
+              const Text('Vue d’ensemble', style: AppTextStyles.h2),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
@@ -44,7 +44,7 @@ class ProgressHistoryScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 28),
-              Text('Temps d’apprentissage quotidien', style: AppTextStyles.h2),
+              const Text('Temps d’apprentissage quotidien', style: AppTextStyles.h2),
               const SizedBox(height: 10),
               StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                 stream: userRef.collection('dailyStudy')
@@ -69,7 +69,7 @@ class ProgressHistoryScreen extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 24),
-              Text('Historique des évaluations par module', style: AppTextStyles.h2),
+              const Text('Historique des évaluations par module', style: AppTextStyles.h2),
               const SizedBox(height: 10),
               StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                 stream: userRef.collection('moduleAttempts')
@@ -114,7 +114,7 @@ class ProgressHistoryScreen extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 24),
-              Text('Historique des quiz de niveau', style: AppTextStyles.h2),
+              const Text('Historique des quiz de niveau', style: AppTextStyles.h2),
               const SizedBox(height: 10),
               StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                 stream: userRef.collection('levelQuizAttempts')

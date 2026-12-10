@@ -178,12 +178,6 @@ class _GrammarScreenState extends State<GrammarScreen> {
     if (mounted) setState(() => _finished = true);
   }
 
-  String _formatLessonDuration(Duration duration) {
-    final minutes = duration.inMinutes;
-    final seconds = duration.inSeconds.remainder(60);
-    return minutes > 0 ? '$minutes min ${seconds.toString().padLeft(2, '0')} s' : '$seconds s';
-  }
-
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -265,7 +259,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
       page = SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Exemples', style: AppTextStyles.h2),
+          const Text('Exemples', style: AppTextStyles.h2),
           const SizedBox(height: 14),
           if (examples.isEmpty)
             const Text('Aucun exemple supplémentaire pour cette leçon.')
@@ -298,7 +292,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
       page = SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Entraînement personnalisé', style: AppTextStyles.h2),
+          const Text('Entraînement personnalisé', style: AppTextStyles.h2),
           const SizedBox(height: 16),
           if (current == null)
             const Text('Aucun exercice disponible pour ce module.')
