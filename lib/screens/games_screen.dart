@@ -26,6 +26,65 @@ class _GamesScreenState extends State<GamesScreen> {
     setState(() => _scores = FirestoreService.instance.getGameHighScores());
   }
 
+  Future<void> _chooseLevelAndOpen(String gameId) async {
+    // Quatre paliers seulement, débloqués progressivement avec les XP gagnés.
+    const levels = [
+      {'level': 'A1', 'xp': 0},
+      {'level': 'A2', 'xp': 100},
+      {'level': 'B1', 'xp': 250},
+      {'level': 'B2', 'xp': 450},
+    ];
+
+    final selectedLevel = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Choisir un niveau'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: levels.map((item) {
+            final levelName = item['level'] as String;
+            final requiredXp = item['xp'] as int;
+            final unlocked = widget.profile.xp >= requiredXp;
+
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                unlocked ? Icons.lock_open_rounded : Icons.lock_rounded,
+                color: unlocked ? AppColors.success : AppColors.textSecondary,
+              ),
+              title: Text(levelName),
+              subtitle: Text(
+                requiredXp == 0
+                    ? 'Accessible dès le début'
+                    : '$requiredXp XP nécessaires',
+              ),
+              enabled: unlocked,
+              onTap: unlocked
+                  ? () => Navigator.of(dialogContext).pop(levelName)
+                  : null,
+            );
+          }).toList(),
+        ),
+      ),
+    );
+
+    if (selectedLevel == null || !mounted) return;
+
+    final Widget game;
+    switch (gameId) {
+      case 'picture_match':
+        game = PictureMatchGame(level: selectedLevel);
+        break;
+      case 'speed_match':
+        game = SpeedMatchGame(level: selectedLevel);
+        break;
+      default:
+        game = SentenceBuilderGame(level: selectedLevel);
+    }
+
+    await _open(game);
+  }
+
   @override
   Widget build(BuildContext context) {
     final level = (widget.profile.level ?? 'A1').toUpperCase();
@@ -64,15 +123,15 @@ class _GamesScreenState extends State<GamesScreen> {
             _GameTile(icon: Icons.image_search_rounded, color: AppColors.teal,
               title: 'Picture Match', subtitle: 'Retrouve l’image correspondant au mot anglais.',
               score: scores['picture_match'] ?? 0,
-              onTap: () => _open(PictureMatchGame(level: level))),
+              onTap: () => _chooseLevelAndOpen('picture_match')),
             _GameTile(icon: Icons.bolt_rounded, color: AppColors.purple,
               title: 'Speed Match', subtitle: 'Associe les mots à leur traduction avant la fin du chrono.',
               score: scores['speed_match'] ?? 0,
-              onTap: () => _open(SpeedMatchGame(level: level))),
+              onTap: () => _chooseLevelAndOpen('speed_match')),
             _GameTile(icon: Icons.extension_rounded, color: AppColors.warning,
               title: 'Sentence Builder', subtitle: 'Remets les mots dans le bon ordre.',
               score: scores['sentence_builder'] ?? 0,
-              onTap: () => _open(SentenceBuilderGame(level: level))),
+              onTap: () => _chooseLevelAndOpen('sentence_builder')),
             const SizedBox(height: 8),
             const Text('Scores et XP enregistrés dans ton compte.',
               textAlign: TextAlign.center,
