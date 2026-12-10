@@ -151,8 +151,8 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
     final minutes = duration.inMinutes;
     final seconds = duration.inSeconds.remainder(60);
     return minutes > 0
-        ? '${minutes} min ${seconds.toString().padLeft(2, '0')} s'
-        : '${seconds} s';
+        ? '$minutes min ${seconds.toString().padLeft(2, '0')} s'
+        : '$seconds s';
   }
 
   @override
@@ -224,14 +224,20 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
             const SizedBox(height: 12),
             Text(question['question'] as String, style: AppTextStyles.h2),
             const SizedBox(height: 18),
-            for (final option in options)
-              RadioListTile<String>(
-                value: option,
-                groupValue: _selected,
-                onChanged: _checked ? null : (value) => setState(() => _selected = value),
-                title: Text(option),
-                contentPadding: EdgeInsets.zero,
+            RadioGroup<String>(
+              groupValue: _selected,
+              onChanged: _checked ? null : (value) => setState(() => _selected = value),
+              child: Column(
+                children: [
+                  for (final option in options)
+                    RadioListTile<String>(
+                      value: option,
+                      title: Text(option),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                ],
               ),
+            ),
             if (_checked)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
