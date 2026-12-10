@@ -193,7 +193,7 @@ def _claim_job(ref, status_field: str, updated_field: str, is_ready) -> tuple[st
 def _lesson_content_version(req: LessonReq) -> int:
     # Cache revision is scoped to the two revised A1 units.
     if req.level.upper() == "A1" and req.unit_id in {"A1_U1", "A1_U2"}:
-        return settings.lesson_content_version + 1
+        return settings.lesson_content_version + 2
     return settings.lesson_content_version
 
 
@@ -345,6 +345,20 @@ PEDAGOGICAL RULES:
   Listening and Shadowing whenever they are relevant.
 - Do not introduce advanced grammar or unrelated vocabulary.
 - Explanations and translations are in French; learner-facing English examples are in English.
+- EVERY lesson follows this teaching sequence: (1) explain the concept clearly, (2) demonstrate
+  it with several meaningful examples, then (3) ask questions and give exercises at the very end.
+- Never place quiz questions, comprehension questions or exercises before the explanation and
+  demonstrations. Do not mix an exercise into the explanation or examples section.
+- Explanations must teach, not merely define: use short steps, explain when and why a form is
+  used, point out common beginner mistakes when relevant, and keep the language appropriate
+  to the CEFR level.
+- Every example must be complete, natural, level-appropriate and immediately understandable;
+  provide its French translation and a short explanation of what it demonstrates whenever
+  the module schema supports it.
+- The final practice must test only concepts and vocabulary already taught in the explanation
+  and examples. Progress from recognition to simple application.
+- Keep the existing JSON field names and data contracts stable; do not invent new top-level
+  fields that the mobile screens do not consume.
 - Exercises in this shared lesson are common reference examples. Personalized practice
   is generated separately for each learner.
 - Return only valid JSON, with no Markdown or surrounding text.
@@ -387,8 +401,12 @@ Return:
      "answer": "One exact option", "explanation": "Explanation in French"}
   ]
 }
-Requirements: 3–5 examples and exactly 5 common practice questions. Each question has exactly
-3 distinct options and the answer must exactly match one option. No unrelated grammar.
+Teaching order is mandatory: first explain the rule in French with a clear, step-by-step
+description; next demonstrate it through 3–5 examples (English sentence, French translation,
+and a short French explanation); only after all examples, put exactly 5 common practice
+questions in exercises. The explanation must prepare the learner to understand every example.
+Each question has exactly 3 distinct options and the answer must exactly match one option.
+Questions must test only the rule just taught. No unrelated grammar.
 """
     elif req.type == "vocabulary":
         instructions = """
@@ -409,9 +427,13 @@ Return:
      "audio": "Complete English sentence"}
   ]
 }
-Requirements: exactly 8 words and exactly 8 common practice exercises: 4 fill_blank, 2 meaning,
-2 translate. Each exercise has exactly 4 distinct options and one exact answer. Use only words
-from this unit and keep them consistent with sibling modules.
+Teaching order is mandatory: start with the short French introduction explaining the learning
+goal; then teach all 8 words before showing any exercise. Each word must include its French
+meaning, IPA pronunciation, a natural A1 English example and its French translation. The
+examples must demonstrate how the word is used in context, not just repeat the word. Only
+after the complete vocabulary presentation, put exactly 8 common practice exercises: 4
+fill_blank, 2 meaning, 2 translate. Each exercise has exactly 4 distinct options and one exact
+answer. Use only words already taught in this unit and keep them consistent with sibling modules.
 """
     elif req.type == "listening":
         instructions = """
@@ -428,9 +450,13 @@ Return:
      "correct_index": 0, "explanation": "French explanation"}
   ]
 }
-Requirements: 100–150 words maximum for A1/A2 and shorter for beginner units. Exactly 5
-comprehension questions, 3 distinct options each and correct_index 0, 1 or 2. Include 4–8
-useful words in vocab and 3 exact sentences from audio_text in reorder_sentences.
+Teaching order is mandatory: present the listening goal, then the complete natural audio_text
+and its French translation as the demonstration, then explain 4–8 useful words from the passage
+with French meanings, and include 3 exact sentences from audio_text for guided practice.
+Only after the passage, translation and vocabulary demonstration, put exactly 5 comprehension
+questions at the end. Keep the questions answerable from the passage. Use 3 distinct options
+each and correct_index 0, 1 or 2. Keep A1/A2 audio_text to 100–150 words maximum and shorter
+for beginner units.
 """
     else:
         instructions = """
