@@ -222,6 +222,41 @@ class FirestoreService {
 // STUDY TIME
   // ==========================================
 
+  Future<bool> hasCompletedLevelQuiz(String levelId) async {
+    final uid = _currentUid;
+    if (uid == null) return false;
+    final snapshot = await _userDoc(uid).get();
+    final completed = (snapshot.data()?['completedLevelQuizzes'] as List? ?? [])
+        .map((value) => value.toString().toUpperCase()).toSet();
+    return completed.contains(levelId.toUpperCase());
+  }
+
+  Future<void> completeLevelQuiz({
+    required String levelId,
+    required int score,
+    required int total,
+  }) async {
+    final uid = _currentUid;
+    if (uid == null) throw Exception('Utilisateur non connecté.');
+    if (total <= 0 || score < 0 || score > total || score / total < 0.6) {
+      throw Exception('Il faut obtenir au moins 60 % pour valider le niveau.');
+    }
+    final normalizedLevel = levelId.toUpperCase();
+    final ref = _userDoc(uid);
+    await ref.set({
+      'completedLevelQuizzes': FieldValue.arrayUnion([normalizedLevel]),
+      'levelQuizResults': {
+        normalizedLevel: {
+          'score': score,
+          'total': total,
+          'percentage': (score * 100 / total).round(),
+          'completedAt': FieldValue.serverTimestamp(),
+        },
+      },
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
   Future<void> addStudyTime(Duration duration) async {
     final uid = _currentUid;
 
