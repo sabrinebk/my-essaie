@@ -18,7 +18,13 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.config import settings
-from app.lessons import (\n    LessonReq,\n    _apply_a1_curriculum_migration,\n    _generate_shared_lesson,\n    _lesson_content_version,\n    _shared_ready,\n)
+from app.lessons import (
+    LessonReq,
+    _apply_a1_curriculum_migration,
+    _generate_shared_lesson,
+    _lesson_content_version,
+    _shared_ready,
+)
 from app.services.lesson_store import db as firestore_db, module_ref
 
 LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
