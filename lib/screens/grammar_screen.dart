@@ -243,20 +243,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
 
     Widget page;
     String stepTitle;
-    if (_finished) {
-      stepTitle = 'Résultat';
-      page = SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ModuleResultSummary(
-          moduleTitle: widget.moduleTitle,
-          correct: _correctCount,
-          total: _exercises.length,
-          duration: _elapsed,
-          xpEarned: _xpEarned,
-          passed: _percentage >= 60,
-        ),
-      );
-    } else if (_lessonStep == 0) {
+    if (_lessonStep == 0) {
       stepTitle = 'Explication';
       page = SingleChildScrollView(
         padding: const EdgeInsets.all(20),
