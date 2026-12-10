@@ -11,6 +11,7 @@ import '../services/firestore_service.dart';
 import '../services/shadowing_evaluator.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/module_result_summary.dart';
 import '../theme/app_theme.dart';
 
 enum _Phase { idle, listening, analyzing, result }
@@ -440,21 +441,22 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
     await showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        title: const Text('Leçon terminée !'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.check_circle, color: AppColors.success, size: 56),
-            const SizedBox(height: 12),
-            Text('Score moyen : $avg %'),
-            Text('Textes réussis : ${_done.length}/${_texts.length}'),
-            Text('Temps passé : ${_formatDuration(duration)}'),
-            Text('+$xpEarned XP'),
-          ],
+      builder: (dialogContext) => AlertDialog(
+        content: SingleChildScrollView(
+          child: ModuleResultSummary(
+            moduleTitle: widget.title,
+            correct: _done.length,
+            total: _texts.length,
+            duration: duration,
+            xpEarned: xpEarned,
+            passed: avg >= 60,
+          ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Continuer')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Continuer'),
+          ),
         ],
       ),
     );
