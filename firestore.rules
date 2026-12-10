@@ -1,20 +1,44 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Chaque utilisateur ne lit / écrit que ses propres données
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    // A learner can read their own profile. Completion and assessment fields
+    // are server-managed through the authenticated FastAPI progress endpoints.
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && (!request.resource.data.keys().hasAny(['completedModules']) || request.resource.data.completedModules == [])
+        && (!request.resource.data.keys().hasAny(['completedUnits']) || request.resource.data.completedUnits == [])
+        && (!request.resource.data.keys().hasAny(['completedLevelQuizzes']) || request.resource.data.completedLevelQuizzes == [])
+        && !request.resource.data.keys().hasAny(['levelQuizResults']);
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'completedModules',
+          'completedUnits',
+          'completedLevelQuizzes',
+          'levelQuizResults'
+        ]);
+      allow delete: if request.auth != null && request.auth.uid == uid;
     }
-    // Parcours (niveaux / unités / modules) : lecture seule pour l'app.
-    // Seul le champ "content" peut être mis à jour (cache des leçons générées par l'IA).
-    // La progression / le déblocage sont par utilisateur : users/{uid}/progress/path.
-    match /levels/{doc=**} {
+
+    // Assessment history and daily study totals are written only by Firebase
+    // Admin SDK in the backend. The learner can read their own history.
+    match /users/{uid}/{collection}/{document=**} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && !(collection in ['moduleAttempts', 'levelQuizAttempts', 'dailyStudy']);
+    }
+
+    // Shared curriculum is readable by signed-in users. Only the backend
+    // updates generated lesson content (Admin SDK bypasses these client rules).
+    match /levels/{document=**} {
       allow read: if request.auth != null;
       allow update: if request.auth != null
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['content']);
     }
-    // Contenu pédagogique (futur) : lecture seule
-    match /units/{doc=**}   { allow read: if request.auth != null; }
-    match /lessons/{doc=**} { allow read: if request.auth != null; }
+    match /units/{document=**} { allow read: if request.auth != null; }
+    match /lessons/{document=**} { allow read: if request.auth != null; }
   }
 }
