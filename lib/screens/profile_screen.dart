@@ -139,7 +139,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 },
               ),
               const SizedBox(height: AppDimensions.spaceL),
-              const SizedBox(height: AppDimensions.spaceL),
               Text('Récompenses', style: AppTextStyles.label.copyWith(color: c.textPrimary)),
               const SizedBox(height: AppDimensions.spaceS),
               p.badges.isEmpty
