@@ -396,6 +396,24 @@ class FirestoreService {
     }
   }
 
+  /// Statistiques globales du tableau de bord, limitées au compte connecté.
+  Future<Map<String, int>> getDashboardOverview() async {
+    final uid = _currentUid;
+    if (uid == null) throw Exception('Utilisateur non connecté.');
+
+    final snapshot = await _userDoc(uid).get();
+    final data = snapshot.data() ?? <String, dynamic>{};
+    final completedModules = data['completedModules'];
+    final completedUnits = data['completedUnits'];
+    final masteredWords = data['wordsMastered'];
+
+    return {
+      'modules': completedModules is List ? completedModules.length : 0,
+      'units': completedUnits is List ? completedUnits.length : 0,
+      'words': masteredWords is num ? masteredWords.toInt() : 0,
+    };
+  }
+
   Future<Map<String, Map<String, int>>> getSkillUnitStats() async {
     final progress = await _currentProgress();
     final completedModules = progress['completedModules'] as Set<String>;
