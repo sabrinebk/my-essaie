@@ -22,6 +22,7 @@ import 'screens/profile_screen.dart';
 import 'screens/learn_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/unit_list_screen.dart';
+import 'screens/games_screen.dart';
 
 // MAIN
 
@@ -216,11 +217,8 @@ class _MainNavigationState extends State<MainNavigation> {
       },
     ),
 
-    const Center(
-      child: Text(
-        'Jeux',
-        style: AppTextStyles.h2,
-      ),
+    GamesScreen(
+      profile: widget.profile,
     ),
 
     ProfileScreen(
