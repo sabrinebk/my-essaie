@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/api_service.dart';
 import '../services/firestore_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -126,27 +127,23 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
 
     final passed = _correct / _questions.length >= 0.7;
     final duration = DateTime.now().difference(_startedAt);
-    if (passed) {
-      try {
-        final alreadyPassed =
-            await FirestoreService.instance.hasCompletedLevelQuiz(widget.levelId);
-        await FirestoreService.instance.completeLevelQuiz(
-          levelId: widget.levelId,
-          score: _correct,
-          total: _questions.length,
-        );
-        if (!alreadyPassed) {
-          await FirestoreService.instance.addXp(25);
-        }
-        await FirestoreService.instance.addStudyTime(duration);
+    try {
+      await ApiService.instance.recordLevelQuiz(
+        level: widget.levelId,
+        score: _correct,
+        total: _questions.length,
+        duration: duration,
+      );
+      if (passed) {
+        await FirestoreService.instance.addXp(25);
         await FirestoreService.instance.touchStreak();
-      } catch (error) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Impossible d’enregistrer le résultat : $error')),
-        );
-        return;
       }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Impossible d’enregistrer le résultat : $error')),
+      );
+      return;
     }
     if (mounted) setState(() => _finished = true);
   }
