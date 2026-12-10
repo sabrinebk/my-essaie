@@ -8,6 +8,8 @@ class AppColors {
   static const Color primaryLight = Color(0xFFFFEDE4);
 
   static const Color background = Color(0xFFFAF7F2);
+  // Alias conservé pour les écrans qui utilisent l'ancien nom de la couleur.
+  static const Color warmBackground = background;
   static const Color surface = Color(0xFFFFFFFF);
   static const Color surfaceSoft = Color(0xFFFDF3EA);
   static const Color inputFill = Color(0xFFF3EFE9);
