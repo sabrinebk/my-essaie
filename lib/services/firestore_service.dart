@@ -455,6 +455,19 @@ class FirestoreService {
     return null;
   }
 
+  Future<Map<String, int>> getDashboardOverview() async {
+    final uid = _currentUid;
+    if (uid == null) return {'modules': 0, 'units': 0};
+    final snapshot = await _userDoc(uid).get();
+    final data = snapshot.data() ?? <String, dynamic>{};
+    final modules = data['completedModules'];
+    final units = data['completedUnits'];
+    return {
+      'modules': modules is List ? modules.length : 0,
+      'units': units is List ? units.length : 0,
+    };
+  }
+
   // ==========================================
   // GET LEVELS
   // ==========================================
