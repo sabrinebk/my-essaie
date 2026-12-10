@@ -556,11 +556,15 @@ Explicitly teach the construction: 25 = twenty-five (twenty + five);
 numbers from 21 to 99. Include these exact examples in the visible word/example content,
 not only in hidden prompt context. Explain in French, with English examples.
 """
-    if req.level == "A1" and req.unit_id == "A1_U1" and req.module_id == "A1_U1_M3":
+    if (
+        req.level == "A1"
+        and req.unit_id == "A1_U1"
+        and req.module_id == "A1_U1_M3"
+        and req.type != "listening"
+    ):
         instructions += """
-SPECIAL FOCUS: Cover all seven days (Monday through Sunday) and all twelve months
-(January through December). Include their French translations and simple date/calendar
-sentences. Do not omit any day or month from the listening script and vocabulary.
+SPECIAL FOCUS: Cover the seven days (Monday through Sunday) and the twelve months
+(January through December), with French translations and simple calendar examples.
 """
 
     if (
@@ -570,11 +574,12 @@ sentences. Do not omit any day or month from the listening script and vocabulary
         and req.type == "listening"
     ):
         instructions += """
-SPECIAL LISTENING FORMAT — FOLLOW EXACTLY:
-The learner must first see exactly two separate expression cards, in this order:
+SPECIAL LISTENING FORMAT — THIS OVERRIDES THE GENERAL UNIT VOCABULARY:
+Teach only these two recurring-time expressions, in this exact order:
 1. "every 7 days" — French: "tous les 7 jours"
 2. "every 2 months" — French: "tous les 2 mois"
 
+Do not list the seven weekdays or twelve calendar months in this listening lesson.
 The "vocab" array must contain exactly those two entries and no other entries.
 The "audio_text" must be short and natural, and must clearly pronounce both complete
 expressions exactly as written. The "reorder_sentences" array must contain exactly:
