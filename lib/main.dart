@@ -38,6 +38,8 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  await SettingsController.instance.loadLocal();
+
   runApp(const MyApp());
 }
 
