@@ -78,7 +78,6 @@ class _ListeningScreenState extends State<ListeningScreen> {
 
     final duration = DateTime.now().difference(_start);
 
-    unawaited(_firestore.addStudyTime(duration));
 
     super.dispose();
   }
