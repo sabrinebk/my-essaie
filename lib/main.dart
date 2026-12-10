@@ -8,7 +8,6 @@ import 'firebase_options.dart';
 
 import 'theme/app_theme.dart';
 import 'theme/app_colors.dart';
-import 'theme/app_text_styles.dart';
 
 import 'models/user_profile.dart';
 
