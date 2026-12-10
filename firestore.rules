@@ -7,6 +7,8 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null
         && request.auth.uid == uid
+        && (!request.resource.data.keys().hasAny(['level']) || request.resource.data.level == null)
+        && (!request.resource.data.keys().hasAny(['placementCompleted']) || request.resource.data.placementCompleted == false)
         && (!request.resource.data.keys().hasAny(['completedModules']) || request.resource.data.completedModules == [])
         && (!request.resource.data.keys().hasAny(['completedUnits']) || request.resource.data.completedUnits == [])
         && (!request.resource.data.keys().hasAny(['completedLevelQuizzes']) || request.resource.data.completedLevelQuizzes == [])
@@ -14,6 +16,8 @@ service cloud.firestore {
       allow update: if request.auth != null
         && request.auth.uid == uid
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'level',
+          'placementCompleted',
           'completedModules',
           'completedUnits',
           'completedLevelQuizzes',
