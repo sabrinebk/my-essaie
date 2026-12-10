@@ -44,7 +44,7 @@ class VocabularyScreen extends StatefulWidget {
   State<VocabularyScreen> createState() => _VocabularyScreenState();
 }
 
-enum _Phase { learn, practice }
+enum _Phase { learn, examples, practice }
 
 class _VocabularyScreenState extends State<VocabularyScreen> {
   final FirestoreService _firestore = FirestoreService.instance;
@@ -145,7 +145,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
       _autoSpeak(lesson.words[_wordIndex].en);
     } else {
       setState(() {
-        _phase = _Phase.practice;
+        _phase = _Phase.examples;
         _exerciseIndex = 0;
         _selected = null;
         _checked = false;
@@ -376,7 +376,9 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
       body: SafeArea(
         child: _phase == _Phase.learn
             ? _buildLearn(c, _lesson!)
-            : _buildPractice(c, _lesson!),
+            : (_phase == _Phase.examples
+                ? _buildExamples(c, _lesson!)
+                : _buildPractice(c, _lesson!)),
       ),
     );
   }
@@ -385,189 +387,121 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
   Widget _buildLearn(AppPalette c, VocabularyLesson lesson) {
     final word = lesson.words[_wordIndex];
     final progress = (_wordIndex + 1) / lesson.words.length;
-
-    return Column(
-      children: [
-        _buildTopBar(
-          c,
-          progress: progress,
-          label: 'Mot ${_wordIndex + 1} sur ${lesson.words.length}',
-        ),
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppDimensions.padding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.moduleTitle,
-                  style: AppTextStyles.h2.copyWith(
-                    fontSize: 22,
-                    color: c.textPrimary,
-                  ),
-                ),
-                if (_wordIndex == 0 && lesson.introduction.isNotEmpty) ...[
-                  const SizedBox(height: AppDimensions.spaceS),
-                  Text(
-                    lesson.introduction,
-                    style: AppTextStyles.bodySecondary.copyWith(
-                      color: c.textSecondary,
-                    ),
-                  ),
+    return Column(children: [
+      _buildTopBar(c, progress: progress, label: 'Expression ${_wordIndex + 1} sur ${lesson.words.length}'),
+      Expanded(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppDimensions.padding),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(widget.moduleTitle, style: AppTextStyles.h2.copyWith(fontSize: 22, color: c.textPrimary)),
+            if (_wordIndex == 0 && lesson.introduction.isNotEmpty) ...[
+              const SizedBox(height: AppDimensions.spaceS),
+              Text(lesson.introduction, style: AppTextStyles.bodySecondary.copyWith(color: c.textSecondary)),
+            ],
+            const SizedBox(height: AppDimensions.spaceL),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppDimensions.padding),
+              decoration: BoxDecoration(color: c.surface,
+                borderRadius: BorderRadius.circular(AppDimensions.borderRadius)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('EXPRESSION', style: AppTextStyles.badge.copyWith(fontSize: 11)),
+                const SizedBox(height: AppDimensions.spaceM),
+                Text(word.en, style: AppTextStyles.h1.copyWith(fontSize: 32, color: AppColors.primary)),
+                if (word.ipa.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(word.ipa, style: AppTextStyles.bodySecondary.copyWith(color: c.textSecondary)),
                 ],
+                const SizedBox(height: AppDimensions.spaceM),
+                Row(children: [
+                  _PillButton(icon: Icons.volume_up_rounded, label: 'Écouter', onTap: () => _speak(word.en)),
+                  const SizedBox(width: AppDimensions.spaceS),
+                  _PillButton(icon: Icons.slow_motion_video_rounded, label: 'Lent', onTap: () => _speak(word.en, slow: true)),
+                ]),
                 const SizedBox(height: AppDimensions.spaceL),
+                Text(word.fr, style: AppTextStyles.h2.copyWith(fontSize: 24, color: c.textPrimary)),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(AppDimensions.padding, 0, AppDimensions.padding, AppDimensions.spaceM),
+        child: Column(children: [
+          AppButton(
+            text: _wordIndex == lesson.words.length - 1 ? 'Voir les exemples' : 'Suivant',
+            trailingIcon: Icons.arrow_forward,
+            onPressed: _nextWord,
+          ),
+          if (_wordIndex > 0)
+            TextButton(onPressed: _previousWord, child: const Text('Précédent')),
+        ]),
+      ),
+    ]);
+  }
+
+  Widget _buildExamples(AppPalette c, VocabularyLesson lesson) {
+    return Column(children: [
+      _buildTopBar(c, progress: 1, label: 'Exemples'),
+      Expanded(
+        child: ListView(
+          padding: const EdgeInsets.all(AppDimensions.padding),
+          children: [
+            Text('Exemples et utilisation', style: AppTextStyles.h2.copyWith(color: c.textPrimary)),
+            const SizedBox(height: AppDimensions.spaceS),
+            Text('Retrouve les expressions dans des phrases.', style: AppTextStyles.bodySecondary.copyWith(color: c.textSecondary)),
+            const SizedBox(height: AppDimensions.spaceM),
+            for (final word in lesson.words)
+              if (word.example.isNotEmpty)
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(AppDimensions.padding),
+                  margin: const EdgeInsets.only(bottom: AppDimensions.spaceM),
+                  padding: const EdgeInsets.all(AppDimensions.spaceM),
                   decoration: BoxDecoration(
                     color: c.surface,
-                    borderRadius: BorderRadius.circular(
-                      AppDimensions.borderRadius,
+                    borderRadius: BorderRadius.circular(AppDimensions.borderRadius),
+                    border: Border.all(color: c.border),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(word.en, style: AppTextStyles.label.copyWith(color: AppColors.primary)),
+                    const SizedBox(height: AppDimensions.spaceS),
+                    Text(word.example, style: AppTextStyles.body.copyWith(color: c.textPrimary)),
+                    if (word.exampleFr.isNotEmpty) ...[
+                      const SizedBox(height: 5),
+                      Text(word.exampleFr, style: AppTextStyles.bodySecondary.copyWith(color: c.textSecondary)),
+                    ],
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: IconButton(
+                        tooltip: 'Écouter l’exemple',
+                        onPressed: () => _speak(word.example),
+                        icon: const Icon(Icons.volume_up_rounded, color: AppColors.primary),
+                      ),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.04),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'NOUVEAU MOT',
-                        style: AppTextStyles.badge.copyWith(fontSize: 11),
-                      ),
-                      const SizedBox(height: AppDimensions.spaceM),
-                      Text(
-                        word.en,
-                        style: AppTextStyles.h1.copyWith(
-                          fontSize: 34,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      if (word.ipa.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          word.ipa,
-                          style: AppTextStyles.bodySecondary.copyWith(
-                            color: c.textSecondary,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: AppDimensions.spaceM),
-                      Row(
-                        children: [
-                          _PillButton(
-                            icon: Icons.volume_up_rounded,
-                            label: 'Écouter',
-                            onTap: () => _speak(word.en),
-                          ),
-                          const SizedBox(width: AppDimensions.spaceS),
-                          _PillButton(
-                            icon: Icons.slow_motion_video_rounded,
-                            label: 'Lent',
-                            onTap: () => _speak(word.en, slow: true),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppDimensions.spaceL),
-                      Text(
-                        word.fr,
-                        style: AppTextStyles.h2.copyWith(
-                          fontSize: 24,
-                          color: c.textPrimary,
-                        ),
-                      ),
-                      if (word.example.isNotEmpty) ...[
-                        const SizedBox(height: AppDimensions.spaceL),
-                        InkWell(
-                          borderRadius: BorderRadius.circular(
-                            AppDimensions.borderRadius,
-                          ),
-                          onTap: () => _speak(word.example),
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(AppDimensions.spaceM),
-                            decoration: BoxDecoration(
-                              color: c.primaryLight,
-                              borderRadius: BorderRadius.circular(
-                                AppDimensions.borderRadius,
-                              ),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        word.example,
-                                        style: AppTextStyles.body.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          color: c.textPrimary,
-                                        ),
-                                      ),
-                                      if (word.exampleFr.isNotEmpty) ...[
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          word.exampleFr,
-                                          style:
-                                          AppTextStyles.bodySecondary.copyWith(
-                                            color: c.textSecondary,
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: AppDimensions.spaceS),
-                                const Icon(
-                                  Icons.volume_up_rounded,
-                                  color: AppColors.primary,
-                                  size: 20,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                  ]),
                 ),
-              ],
-            ),
-          ),
+            if (lesson.words.every((word) => word.example.isEmpty))
+              const Text('Aucun exemple supplémentaire pour cette leçon.'),
+          ],
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppDimensions.padding,
-            0,
-            AppDimensions.padding,
-            AppDimensions.spaceM,
-          ),
-          child: Column(
-            children: [
-              AppButton(
-                text: _wordIndex == lesson.words.length - 1
-                    ? 'Commencer les exercices'
-                    : 'Mot suivant',
-                trailingIcon: Icons.arrow_forward,
-                onPressed: _nextWord,
-              ),
-              if (_wordIndex > 0)
-                TextButton(
-                  onPressed: _previousWord,
-                  child: const Text('Mot précédent'),
-                ),
-            ],
-          ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(AppDimensions.padding, 0, AppDimensions.padding, AppDimensions.spaceM),
+        child: AppButton(
+          text: 'Commencer l’entraînement',
+          trailingIcon: Icons.arrow_forward,
+          onPressed: () {
+            setState(() {
+              _phase = _Phase.practice;
+              _exerciseIndex = 0;
+              _selected = null;
+              _checked = false;
+            });
+            _autoSpeakExercise();
+          },
         ),
-      ],
-    );
+      ),
+    ]);
   }
 
   // ─────────────────────────── PHASE 2 : EXERCICES ───────────────────────────
