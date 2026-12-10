@@ -19,7 +19,12 @@ class _LoginScreenState extends State<LoginScreen> {
   bool obscurePassword = true;
 
   Future<void> login() async {
-    if (emailController.text.trim().isEmpty || passwordController.text.isEmpty) return;
+    if (emailController.text.trim().isEmpty || passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Saisis ton adresse e-mail et ton mot de passe.')),
+      );
+      return;
+    }
 
     setState(() => isLoading = true);
 
@@ -37,7 +42,29 @@ class _LoginScreenState extends State<LoginScreen> {
       
     } on FirebaseAuthException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? 'Erreur')));
+        var message = e.message ?? 'Connexion impossible. Réessaie.';
+        if (e.code == 'invalid-email') {
+          message = 'L’adresse e-mail est invalide.';
+        } else if (e.code == 'user-not-found') {
+          message = 'Aucun compte ne correspond à cette adresse e-mail.';
+        } else if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
+          message = 'Adresse e-mail ou mot de passe incorrect.';
+        } else if (e.code == 'user-disabled') {
+          message = 'Ce compte a été désactivé.';
+        } else if (e.code == 'too-many-requests') {
+          message = 'Trop de tentatives. Réessaie plus tard.';
+        } else if (e.code == 'network-request-failed') {
+          message = 'Connexion Internet indisponible. Vérifie ton réseau.';
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erreur de connexion : $e')),
+        );
       }
     } finally {
       if (mounted) setState(() => isLoading = false);
@@ -51,11 +78,27 @@ class _LoginScreenState extends State<LoginScreen> {
           const SnackBar(content: Text('Saisis ton e-mail puis réessaie.')));
       return;
     }
-    await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('E-mail de réinitialisation envoyé.')));
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('E-mail de réinitialisation envoyé.')),
+        );
+      }
+    } on FirebaseAuthException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message ?? 'Impossible d’envoyer l’e-mail.')),
+        );
+      }
     }
+  }
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
   }
 
   @override
