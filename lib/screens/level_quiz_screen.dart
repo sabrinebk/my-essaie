@@ -71,7 +71,7 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
                   'options': options,
                   'answer': answer,
                   'explanation': raw['explanation']?.toString() ?? '',
-                  'source': '${unit.data()['title'] ?? unit.id} — ${data['title'] ?? module.id}',
+                  'source': '${unit.data()['title'] ?? unit.id} — ${module.data()['title'] ?? module.id}',
                 });
               }
             }
@@ -91,7 +91,7 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
                   'options': options,
                   'answer': options[index],
                   'explanation': raw['explanation']?.toString() ?? '',
-                  'source': '${unit.data()['title'] ?? unit.id} — ${data['title'] ?? module.id}',
+                  'source': '${unit.data()['title'] ?? unit.id} — ${module.data()['title'] ?? module.id}',
                 });
               }
             }
