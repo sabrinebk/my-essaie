@@ -161,7 +161,7 @@ class _LoginScreenState extends State<LoginScreen> {
               TextField(
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: s('emailHint'),
                   prefixIcon: Icon(Icons.email_outlined, color: AppColors.textHint),
                 ),
