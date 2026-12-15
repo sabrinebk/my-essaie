@@ -5,7 +5,6 @@ import '../core/avatars.dart';
 import '../core/constants.dart';
 import '../core/app_strings.dart';
 import '../models/user_profile.dart';
-import '../services/audio_service.dart';
 import '../services/firestore_service.dart';
 import '../services/settings_controller.dart';
 import '../theme/app_colors.dart';
@@ -32,17 +31,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late final Stream<UserProfile?> _profileStream =
   FirestoreService.instance.profileStream();
 
-  int _cacheBytes = 0;
-
   @override
   void initState() {
     super.initState();
-    _refreshCache();
-  }
-
-  Future<void> _refreshCache() async {
-    final b = await AudioService.instance.cacheSizeBytes();
-    if (mounted) setState(() => _cacheBytes = b);
   }
 
   void _showMessage(String message) {
@@ -210,15 +201,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       style: AppTextStyles.label.copyWith(color: AppColors.primary)),
                   onTap: _pickReminderTime,
                 ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(s('downloadedAudio')),
-                subtitle: Text(s('audioSize').replaceAll('{size}', (_cacheBytes / 1024).toStringAsFixed(0))),
-                trailing: TextButton(
-                  onPressed: () async { await AudioService.instance.clearCache(); _refreshCache(); },
-                  child: Text(s('clear')),
-                ),
-              ),
               const Divider(height: 40),
               // NOUVEAU : compte
               Text(s('account'), style: AppTextStyles.label.copyWith(color: c.textPrimary)),
