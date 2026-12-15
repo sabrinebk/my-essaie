@@ -14,8 +14,6 @@ const _gameLevels = [
   {'level': 'B2', 'requiredXp': 450},
 ];
 
-int gameXp(String level) => const {'A1': 10, 'A2': 15, 'B1': 20, 'B2': 25}[level] ?? 10;
-
 const _words = {
   'A1': 'cat dog car cup book bed sun son red pen hat hot',
   'A2': 'bridge ticket market doctor holiday weather kitchen chicken window winter quiet quite',
@@ -73,17 +71,17 @@ class _GamesScreenState extends State<GamesScreen> {
       ),
     );
     if (selectedLevel == null || !mounted) return;
-    final xp = gameXp(selectedLevel);
+    
     final words = _words[selectedLevel]!.split(' ');
     switch (gameId) {
       case 'word_search':
-        await _open(WordSearchScreen(level: selectedLevel, words: words, xp: xp));
+        await _open(WordSearchScreen(level: selectedLevel, words: words));
         break;
       case 'balloon':
-        await _open(BalloonGameScreen(level: selectedLevel, words: words, xp: xp));
+        await _open(BalloonGameScreen(level: selectedLevel, words: words));
         break;
       case 'card_match':
-        await _open(CardMatchGameScreen(level: selectedLevel, xp: xp));
+        await _open(CardMatchGameScreen(level: selectedLevel));
         break;
     }
   }
@@ -94,7 +92,6 @@ class _GamesScreenState extends State<GamesScreen> {
     required String title,
     required String subtitle,
     required int score,
-    required int xp,
     required VoidCallback onTap,
   }) {
     return Card(
@@ -122,7 +119,7 @@ class _GamesScreenState extends State<GamesScreen> {
               const SizedBox(height: 4),
               Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               const SizedBox(height: 7),
-              Text('Meilleur score : $score  ·  +$xp XP',
+              Text('Meilleur score : $score',
                 style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
             ])),
             const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
@@ -176,13 +173,13 @@ class _GamesScreenState extends State<GamesScreen> {
                 _gameTile(
                   icon: Icons.grid_view_rounded, color: AppColors.teal,
                   title: s('wordHunt'), subtitle: s('wordHuntDesc'),
-                  score: scores['word_search'] ?? 0, xp: gameXp((profile.level ?? 'A1').toUpperCase()),
+                  score: scores['word_search'] ?? 0,
                   onTap: () => _chooseLevelAndOpen('word_search', profile.xp),
                 ),
                 _gameTile(
                   icon: Icons.celebration_rounded, color: AppColors.primary,
                   title: s('balloonPop'), subtitle: s('balloonDesc'),
-                  score: scores['balloon'] ?? 0, xp: gameXp((profile.level ?? 'A1').toUpperCase()),
+                  score: scores['balloon'] ?? 0,
                   onTap: () => _chooseLevelAndOpen('balloon', profile.xp),
                 ),
                 _gameTile(
