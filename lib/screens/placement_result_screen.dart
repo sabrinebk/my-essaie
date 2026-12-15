@@ -35,7 +35,7 @@ const Map<String, String> _levelDescriptions = {
 };
 
 /// Résultat du test de niveau : niveau, score, XP et détail des réponses
-/// avec correction. « Voir mon parcours » enregistre le niveau (AuthGate
+/// avec correction. « Accéder au tableau de bord » enregistre le niveau (AuthGate
 /// affiche alors l'application).
 class PlacementResultView extends StatefulWidget {
   final String level;
