@@ -8,8 +8,7 @@ import '../theme/app_colors.dart';
 class WordSearchScreen extends StatefulWidget {
   final String level;
   final List<String> words;
-  final int xp;
-  const WordSearchScreen({super.key, required this.level, required this.words, required this.xp});
+  const WordSearchScreen({super.key, required this.level, required this.words});
   @override
   State<WordSearchScreen> createState() => _WordSearchScreenState();
 }
@@ -92,9 +91,10 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       _line = []; _start = null;
     });
     if (!won) return;
+    final earnedXp = 5 + _found.length * 2;
     try {
       await FirestoreService.instance.recordGameResult(
-        gameId: 'word_search', score: _found.length * 10, xp: widget.xp,
+        gameId: 'word_search', score: _found.length * 10, xp: earnedXp,
       );
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
@@ -107,7 +107,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
     showDialog<void>(context: context, builder: (dialog) => AlertDialog(
       icon: const Icon(Icons.emoji_events, size: 64, color: Colors.amber),
       title: Text(s('completed')),
-      content: Text('+${widget.xp} XP', textAlign: TextAlign.center, style: const TextStyle(fontSize: 30)),
+      content: Text('+$earnedXp XP', textAlign: TextAlign.center, style: const TextStyle(fontSize: 30)),
       actions: [
         TextButton(onPressed: () { Navigator.pop(dialog); Navigator.pop(context); }, child: Text(s('back'))),
         FilledButton(onPressed: () { Navigator.pop(dialog); setState(_newGame); }, child: Text(s('next'))),
