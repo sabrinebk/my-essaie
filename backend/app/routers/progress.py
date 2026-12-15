@@ -295,14 +295,47 @@ def record_placement(req: PlacementSubmission, user=Depends(current_user)):
         "answers": [answer.model_dump() for answer in req.answers],
         "completedAt": firestore.SERVER_TIMESTAMP,
     }
-    attempt_ref.set(result)
-    user_ref.set({
+    # 1 XP par bonne réponse. Le crédit est effectué côté serveur dans la
+    # même transaction que la validation du placement, une seule fois par compte.
+    xp_earned = sum(1 for answer in req.answers if answer.correct)
+
+    @firestore.transactional
+    def persist_placement(transaction):
+        snapshot = user_ref.get(transaction=transaction)
+        profile = snapshot.to_dict() or {}
+
+        # Un test déjà validé ne peut ni être rejoué ni créditer des XP à nouveau.
+        if profile.get("placementCompleted") is True:
+            return False
+
+        transaction.set(attempt_ref, result)
+        transaction.set(user_ref, {
+            "level": reached,
+            "placementCompleted": True,
+            "placementXpAwarded": True,
+            "placementResult": result,
+            "xp": firestore.Increment(xp_earned),
+            "updatedAt": firestore.SERVER_TIMESTAMP,
+        }, merge=True)
+        return True
+
+    first_completion = persist_placement(database.transaction())
+    if not first_completion:
+        current = user_ref.get().to_dict() or {}
+        return {
+            "level": str(current.get("level") or reached),
+            "score": int((current.get("placementResult") or {}).get("score") or score),
+            "xp_earned": 0,
+            "already_completed": True,
+        }
+
+    return {
         "level": reached,
-        "placementCompleted": True,
-        "placementResult": result,
-        "updatedAt": firestore.SERVER_TIMESTAMP,
-    }, merge=True)
-    return {"level": reached, "score": score, "attempt_id": attempt_ref.id}
+        "score": score,
+        "xp_earned": xp_earned,
+        "already_completed": False,
+        "attempt_id": attempt_ref.id,
+    }
 
 
 @router.post("/study-time")
