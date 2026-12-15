@@ -50,6 +50,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   late final Set<String> _done = {...widget.doneIds};
   final DateTime _start = DateTime.now();
   final List<int> _scores = [];
+  final Map<String, int> _bestScores = {};
   List<ShadowText> _texts = [];
   String _lessonExplanation = '';
   List<Map<String, dynamic>> _lessonExamples = [];
@@ -378,15 +379,13 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       _phase = _Phase.result;
     });
     _scores.add(r.score);
+    final previousBest = _bestScores[_t.id] ?? 0;
+    if (r.score > previousBest) _bestScores[_t.id] = r.score;
     final fs = FirestoreService.instance;
     fs.updateSkill('pronunciation', r.score);
     if (r.score >= 50 && !_done.contains(_t.id)) {
       _done.add(_t.id);
       fs.markShadowingDone(_t.unitId, _t.id);
-    }
-    // XP keeps its existing 70% earning threshold; it does not control validation.
-    if (r.score >= 70) {
-      fs.addXp(kXpPerCorrect);
     }
   }
 
@@ -419,11 +418,21 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   Future<void> _showSummary() async {
     final avg = _scores.isEmpty ? 0 : (_scores.reduce((a, b) => a + b) / _scores.length).round();
 
-    // Every completed shadowing session is recorded by the backend.
+    var passed = _texts.isNotEmpty && (_done.length / _texts.length) >= 0.5;
+    var xpEarned = 0;
+
+    // Record one module attempt. XP is granted once, only on the first successful
+    // completion; retries can improve pronunciation but cannot farm XP.
     if (_texts.isNotEmpty && widget.levelId != null &&
         widget.unitId != null && widget.moduleId != null) {
       try {
-        await ApiService.instance.recordModuleAttempt(
+        final fs = FirestoreService.instance;
+        final alreadyCompleted = await fs.isModuleCompleted(
+          levelId: widget.levelId!,
+          unitId: widget.unitId!,
+          moduleId: widget.moduleId!,
+        );
+        final attempt = await ApiService.instance.recordModuleAttempt(
           level: widget.levelId!,
           unitId: widget.unitId!,
           moduleId: widget.moduleId!,
@@ -431,16 +440,30 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           total: _texts.length,
           duration: DateTime.now().difference(_start),
         );
-        await FirestoreService.instance.touchStreak();
+        passed = attempt['passed'] == true;
+        if (passed && !alreadyCompleted) {
+          xpEarned = _bestScores.values
+              .where((score) => score >= 70).length * kXpPerCorrect;
+          await fs.addXp(xpEarned);
+        }
+        await fs.touchStreak();
       } catch (error) {
         debugPrint('SHADOWING: progression non enregistrée ($error)');
+        if (!mounted) return;
+        setState(() => _finishing = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Impossible de sauvegarder ta progression : $error'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        return;
       }
     }
 
     if (!mounted) return;
 
     final duration = DateTime.now().difference(_start);
-    final xpEarned = _scores.where((score) => score >= 70).length * kXpPerCorrect;
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => ModuleResultScreen(
@@ -449,7 +472,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           total: _texts.length,
           duration: duration,
           xpEarned: xpEarned,
-          passed: _texts.isNotEmpty && (_done.length / _texts.length) >= 0.5,
+          passed: passed,
         ),
       ),
     );
