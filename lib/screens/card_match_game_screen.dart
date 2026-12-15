@@ -91,7 +91,7 @@ class _CardMatchGameScreenState extends State<CardMatchGameScreen> {
   Future<void> _finish() async {
     if (_finished) return;
     _finished = true;
-    final score = max(0, 120 - _moves * 5);
+    final score = max(0, 120 - _moves * 5).toInt();
     try {
       await FirestoreService.instance.recordGameResult(
         gameId: 'card_match', score: score, xp: widget.xp,
