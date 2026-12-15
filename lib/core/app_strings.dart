@@ -27,6 +27,11 @@ class AppStrings {
       'cardMatch': 'Card Match',
       'cardMatchDesc': 'Match each English word with its picture.',
       'tryAgain': 'Try again',
+      'wordsMastered': 'Words mastered', 'completedUnits': 'Units completed', 'completedModules': 'Modules passed',
+      'dailyReminder': 'Daily reminder ({time})', 'reminderTime': 'Reminder time', 'downloadedAudio': 'Downloaded audio',
+      'audioSize': '{size} KB on device', 'clear': 'Clear', 'darkMode': 'Dark mode (beta)', 'soundTitle': 'Sound and pronunciation',
+      'soundSubtitle': 'Play word audio automatically', 'account': 'Account', 'accountDetails': 'Account details',
+      'changePassword': 'Change password', 'privacyData': 'Privacy and data', 'rewards': 'Rewards', 'noBadges': 'Earn XP to unlock badges!',
     };
     const frenchGameLabels = {
       'completed': 'Défi terminé !',
@@ -40,6 +45,11 @@ class AppStrings {
       'cardMatch': 'Jeu de cartes',
       'cardMatchDesc': 'Associe chaque mot anglais à son image.',
       'tryAgain': 'Réessaie',
+      'wordsMastered': 'Mots maîtrisés', 'completedUnits': 'Unités terminées', 'completedModules': 'Modules validés',
+      'dailyReminder': 'Rappel quotidien ({time})', 'reminderTime': 'Heure du rappel', 'downloadedAudio': 'Audios téléchargés',
+      'audioSize': '{size} Ko sur l’appareil', 'clear': 'Vider', 'darkMode': 'Mode sombre (bêta)', 'soundTitle': 'Son et prononciation',
+      'soundSubtitle': 'Lecture audio automatique des mots', 'account': 'Compte', 'accountDetails': 'Détails du compte',
+      'changePassword': 'Changer le mot de passe', 'privacyData': 'Confidentialité et données', 'rewards': 'Récompenses', 'noBadges': 'Gagne de l’XP pour débloquer des badges !',
     };
     var value = (language[key] ?? extraLanguage[key] ??
         (_catalog['en'] as Map<String, dynamic>)[key] ??
