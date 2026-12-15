@@ -11,6 +11,7 @@ class ModuleResultSummary extends StatelessWidget {
   final Duration duration;
   final int xpEarned;
   final bool passed;
+  final int passThreshold;
 
   const ModuleResultSummary({
     super.key,
@@ -20,6 +21,7 @@ class ModuleResultSummary extends StatelessWidget {
     required this.duration,
     required this.xpEarned,
     required this.passed,
+    this.passThreshold = 70,
   });
 
   int get percentage => total <= 0 ? 0 : (correct * 100 / total).round();
@@ -88,7 +90,7 @@ class ModuleResultSummary extends StatelessWidget {
           Text(
             passed
                 ? 'Ta progression a été enregistrée.'
-                : 'Il faut obtenir au moins 50 % pour valider ce module. Tu peux le refaire.',
+                : 'Il faut obtenir au moins $passThreshold % pour valider ce module. Tu peux le refaire.',
             textAlign: TextAlign.center,
             style: AppTextStyles.bodySecondary,
           ),
@@ -153,6 +155,7 @@ class ModuleResultScreen extends StatefulWidget {
   final Duration duration;
   final int xpEarned;
   final bool passed;
+  final int passThreshold;
   final List<ModuleCorrection> corrections;
   final VoidCallback? onRetry;
 
@@ -164,6 +167,7 @@ class ModuleResultScreen extends StatefulWidget {
     required this.duration,
     required this.xpEarned,
     required this.passed,
+    this.passThreshold = 70,
     this.corrections = const [],
     this.onRetry,
   });
@@ -199,6 +203,7 @@ class _ModuleResultScreenState extends State<ModuleResultScreen> {
                     duration: widget.duration,
                     xpEarned: widget.xpEarned,
                     passed: widget.passed,
+                    passThreshold: widget.passThreshold,
                   ),
                   if (widget.corrections.isNotEmpty) ...[
                     const SizedBox(height: 20),
