@@ -12,7 +12,37 @@ class AppStrings {
   }
   String call(String key) {
     final language = _catalog[code] as Map<String, dynamic>? ?? _catalog['en'] as Map<String, dynamic>;
-    return (language[key] ?? (_catalog['en'] as Map<String, dynamic>)[key] ?? key).toString();
+    const englishGameLabels = {
+      'completed': 'Challenge complete!',
+      'back': 'Back',
+      'next': 'Next',
+      'found': 'Found',
+      'wordHunt': 'Word Hunt',
+      'wordHuntDesc': 'Find the target word hidden in the grid.',
+      'balloonPop': 'Balloon Pop',
+      'balloonDesc': 'Memorize the word, then pop the letters in order.',
+      'cardMatch': 'Card Match',
+      'cardMatchDesc': 'Match each English word with its picture.',
+      'tryAgain': 'Try again',
+    };
+    const frenchGameLabels = {
+      'completed': 'Défi terminé !',
+      'back': 'Retour',
+      'next': 'Suivant',
+      'found': 'Trouvés',
+      'wordHunt': 'Chasse aux mots',
+      'wordHuntDesc': 'Trouve les mots cachés dans la grille.',
+      'balloonPop': 'Balloon Pop',
+      'balloonDesc': 'Mémorise le mot puis éclate les lettres dans le bon ordre.',
+      'cardMatch': 'Jeu de cartes',
+      'cardMatchDesc': 'Associe chaque mot anglais à son image.',
+      'tryAgain': 'Réessaie',
+    };
+    final value = language[key] ??
+        (_catalog['en'] as Map<String, dynamic>)[key] ??
+        (code == 'fr' ? frenchGameLabels[key] : englishGameLabels[key]) ??
+        key;
+    return value.toString();
   }
   static const supportedLocales = <Locale>[Locale('en'), Locale('fr'), Locale('de'), Locale('es'), Locale('it'), Locale('pt'), Locale('ru'), Locale('tr'), Locale('zh'), Locale('ja'), Locale('ar')];
 }
