@@ -59,6 +59,7 @@ class _ListeningScreenState extends State<ListeningScreen> {
   String? _selectedOption;
   bool _quizChecked = false;
   int _quizCorrectCount = 0;
+  final List<ModuleCorrection> _corrections = [];
 
   int _sentenceIndex = 0;
   int _correctCount = 0;
@@ -485,6 +486,12 @@ class _ListeningScreenState extends State<ListeningScreen> {
       final actual = _answer.isEmpty ? '' : _answer.single.toLowerCase();
       final correct = actual == expected;
 
+      _corrections.add(ModuleCorrection(
+        question: 'Choisis le mot entendu dans cette expression.',
+        userAnswer: actual,
+        correctAnswer: expected,
+        isCorrect: correct,
+      ));
       setState(() {
         _isCorrect = correct;
         if (correct) _correctCount++;
@@ -504,6 +511,12 @@ class _ListeningScreenState extends State<ListeningScreen> {
 
     final correct = actual == expected;
 
+    _corrections.add(ModuleCorrection(
+      question: 'Remets les mots dans le bon ordre.',
+      userAnswer: actual,
+      correctAnswer: expected,
+      isCorrect: correct,
+    ));
     setState(() {
       _isCorrect = correct;
 
@@ -543,7 +556,18 @@ class _ListeningScreenState extends State<ListeningScreen> {
     final options = (question['options'] as List? ?? []).map((e) => e.toString()).toList();
     final correctIndex = question['correct_index'];
     final selectedIndex = options.indexOf(_selectedOption!);
-    if (selectedIndex == correctIndex) _quizCorrectCount++;
+    final answer = correctIndex is int && correctIndex >= 0 && correctIndex < options.length
+        ? options[correctIndex]
+        : '';
+    final isCorrect = selectedIndex == correctIndex;
+    if (isCorrect) _quizCorrectCount++;
+    _corrections.add(ModuleCorrection(
+      question: question['question']?.toString() ?? '',
+      userAnswer: _selectedOption ?? '',
+      correctAnswer: answer,
+      explanation: question['explanation']?.toString() ?? '',
+      isCorrect: isCorrect,
+    ));
     setState(() => _quizChecked = true);
   }
 
@@ -615,6 +639,16 @@ class _ListeningScreenState extends State<ListeningScreen> {
             duration: DateTime.now().difference(_start),
             xpEarned: xp,
             passed: passed,
+            corrections: _corrections,
+            onRetry: () => Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (_) => ListeningScreen(
+                levelId: widget.levelId,
+                unitId: widget.unitId,
+                moduleId: widget.moduleId,
+                moduleTitle: widget.moduleTitle,
+                topic: widget.topic,
+              )),
+            ),
           ),
         ),
       );
