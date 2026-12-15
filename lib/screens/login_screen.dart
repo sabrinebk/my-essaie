@@ -152,7 +152,7 @@ class _LoginScreenState extends State<LoginScreen> {
               // Titres
               Text(s('loginTitle'), textAlign: TextAlign.center, style: AppTextStyles.h1),
               const SizedBox(height: AppDimensions.spaceS),
-              const Text('Continue là où tu t\'étais arrêté.', textAlign: TextAlign.center, style: AppTextStyles.bodySecondary),
+              Text(s('loginSubtitle'), textAlign: TextAlign.center, style: AppTextStyles.bodySecondary),
               const SizedBox(height: AppDimensions.spaceXL),
 
               // Inputs
@@ -218,7 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         MaterialPageRoute(builder: (context) => const SignupScreen()),
                       );
                     },
-                    child: Text('S\'inscrire', style: AppTextStyles.label.copyWith(color: AppColors.primary)),
+                    child: Text(s('signupLink'), style: AppTextStyles.label.copyWith(color: AppColors.primary)),
                   ),
                 ],
               ),
