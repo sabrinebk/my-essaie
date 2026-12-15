@@ -19,6 +19,7 @@ class ModuleAttemptRequest(BaseModel):
     level: Literal["A1", "A2", "B1", "B2", "C1", "C2"]
     unit_id: str = Field(min_length=1, max_length=150)
     module_id: str = Field(min_length=1, max_length=150)
+    module_type: str | None = Field(default=None, max_length=50)
     score: int = Field(ge=0)
     total: int = Field(gt=0)
     duration_seconds: int = Field(default=0, ge=0, le=86400)
@@ -87,11 +88,23 @@ def record_module_attempt(req: ModuleAttemptRequest, user=Depends(current_user))
         .collection("modules").document(req.module_id).get()
     )
     module_data = module_snapshot.to_dict() or {}
-    module_type = str(module_data.get("type") or "").lower()
+    stored_module_type = str(module_data.get("type") or "").strip().lower()
+    requested_module_type = str(req.module_type or "").strip().lower()
+    module_type = stored_module_type or requested_module_type
     if req.score > req.total:
         raise HTTPException(status_code=400, detail="Score cannot exceed total questions.")
-    # Shadowing/speaking is validated at 50%; every other module at 70%.
-    threshold = 50 if module_type in {"speaking", "shadowing"} else 70
+
+    # The backend curriculum type is authoritative when recognized. The
+    # explicit client hint also identifies this screen if legacy Firestore
+    # documents use an older/unrecognized label.
+    type_candidates = {stored_module_type, requested_module_type}
+    is_shadowing = any(
+        any(token in value for token in (
+            "shadow", "speaking", "oral", "pronunciation", "expression orale",
+        ))
+        for value in type_candidates
+    )
+    threshold = 50 if is_shadowing else 70
     percentage = round(req.score * 100 / req.total)
     passed = (req.score / req.total * 100) >= threshold
 
@@ -106,6 +119,7 @@ def record_module_attempt(req: ModuleAttemptRequest, user=Depends(current_user))
         "score": req.score,
         "total": req.total,
         "percentage": percentage,
+        "threshold": threshold,
         "passed": passed,
         "durationSeconds": req.duration_seconds,
         "completedAt": firestore.SERVER_TIMESTAMP,
@@ -114,6 +128,12 @@ def record_module_attempt(req: ModuleAttemptRequest, user=Depends(current_user))
     _record_study_time(database, uid, req.duration_seconds, req.local_date)
 
     key = f"{req.level}/{req.unit_id}/{req.module_id}"
+    unit_ref = (
+        database.collection("levels").document(req.level)
+        .collection("units").document(req.unit_id)
+    )
+    module_docs = list(unit_ref.collection("modules").stream())
+    unit_key = f"{req.level}/{req.unit_id}"
 
     @firestore.transactional
     def persist_completion(transaction):
@@ -122,32 +142,22 @@ def record_module_attempt(req: ModuleAttemptRequest, user=Depends(current_user))
         completed = set(profile.get("completedModules") or [])
         first_completion = passed and key not in completed
         if passed:
-            transaction.set(user_ref, {
+            completed.add(key)
+            update = {
                 "completedModules": firestore.ArrayUnion([key]),
                 "updatedAt": firestore.SERVER_TIMESTAMP,
-            }, merge=True)
+            }
+            if module_docs and all(
+                f"{req.level}/{req.unit_id}/{doc.id}" in completed
+                for doc in module_docs
+            ):
+                update["completedUnits"] = firestore.ArrayUnion([unit_key])
+            transaction.set(user_ref, update, merge=True)
         return first_completion
 
     first_completion = (
         persist_completion(database.transaction()) if passed else False
     )
-
-    if passed:
-        unit_ref = (
-            database.collection("levels").document(req.level)
-            .collection("units").document(req.unit_id)
-        )
-        module_docs = list(unit_ref.collection("modules").stream())
-        profile = user_ref.get().to_dict() or {}
-        completed = set(profile.get("completedModules") or [])
-        if module_docs and all(
-            f"{req.level}/{req.unit_id}/{doc.id}" in completed
-            for doc in module_docs
-        ):
-            user_ref.set({
-                "completedUnits": firestore.ArrayUnion([f"{req.level}/{req.unit_id}"]),
-                "updatedAt": firestore.SERVER_TIMESTAMP,
-            }, merge=True)
 
     return {
         "passed": passed,
