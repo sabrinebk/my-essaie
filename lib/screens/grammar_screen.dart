@@ -150,7 +150,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
         ? 0
         : (_correctCount * 100 / _exercises.length).round();
     final duration = DateTime.now().difference(_startedAt);
-    final passed = percentage >= 60;
+    final passed = percentage >= 50;
     final alreadyCompleted = await FirestoreService.instance.isModuleCompleted(
       levelId: widget.levelId,
       unitId: widget.unitId,
@@ -225,7 +225,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
         total: _exercises.length,
         duration: _elapsed,
         xpEarned: _xpEarned,
-        passed: _percentage >= 60,
+        passed: _percentage >= 50,
       );
     }
 
