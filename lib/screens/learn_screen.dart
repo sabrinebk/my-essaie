@@ -22,7 +22,7 @@ class LearnScreen extends StatelessWidget {
     final uid = FirebaseAuth.instance.currentUser?.uid;
 
     if (uid == null) {
-      return const Scaffold(
+      return Scaffold(
         body: Center(
           child: Text(s('notSignedIn')),
         ),
