@@ -140,10 +140,18 @@ class FirestoreService {
   Future<Set<String>> _completedUnitKeysFromModules(
     String levelId,
     Set<String> completedModules,
+    Set<String> completedUnits,
   ) async {
+    // The backend records completedUnits after validating every module.
+    // Respect that authoritative progress as well as the module-derived
+    // fallback, so a unit is not shown as locked when its server-side
+    // completion has already been persisted.
+    final completedKeys = completedUnits
+        .where((key) => key.startsWith('${levelId.toUpperCase()}/'))
+        .toSet();
+
     final snapshot = await _db.collection('levels')
         .doc(levelId).collection('units').get();
-    final completedKeys = <String>{};
     for (final unit in snapshot.docs) {
       final modules = await unit.reference.collection('modules').get();
       final allModulesDone = modules.docs.isNotEmpty && modules.docs.every(
@@ -165,7 +173,7 @@ class FirestoreService {
     final progress = await _currentProgress();
     final completedModules = progress['completedModules'] as Set<String>;
     final completedUnitKeys =
-        await _completedUnitKeysFromModules(previousLevel, completedModules);
+        await _completedUnitKeysFromModules(\n          previousLevel,\n          completedModules,\n          progress['completedUnits'] as Set<String>,\n        );
     final snapshot = await _db.collection('levels')
         .doc(previousLevel).collection('units').get();
     if (snapshot.docs.isEmpty) return false;
@@ -188,7 +196,7 @@ class FirestoreService {
     final progress = await _currentProgress();
     final completedModules = progress['completedModules'] as Set<String>;
     final completedUnitKeys =
-        await _completedUnitKeysFromModules(levelId, completedModules);
+        await _completedUnitKeysFromModules(\n          levelId,\n          completedModules,\n          progress['completedUnits'] as Set<String>,\n        );
     final snapshot = await _db.collection('levels')
         .doc(levelId).collection('units').get();
     final allUnitsDone = snapshot.docs.isNotEmpty &&
@@ -592,7 +600,7 @@ class FirestoreService {
     final rank = _levelOrder[levelId.toUpperCase()] ?? 99;
     final completedModules = progress['completedModules'] as Set<String>;
     final completedUnitKeys =
-        await _completedUnitKeysFromModules(levelId, completedModules);
+        await _completedUnitKeysFromModules(\n          levelId,\n          completedModules,\n          progress['completedUnits'] as Set<String>,\n        );
 
     final snapshot = await _db.collection('levels')
         .doc(levelId).collection('units').get();
@@ -649,7 +657,7 @@ class FirestoreService {
     final rank = _levelOrder[levelId.toUpperCase()] ?? 99;
     final completedModules = progress['completedModules'] as Set<String>;
     final completedUnitKeys =
-        await _completedUnitKeysFromModules(levelId, completedModules);
+        await _completedUnitKeysFromModules(\n          levelId,\n          completedModules,\n          progress['completedUnits'] as Set<String>,\n        );
 
     final unitsSnapshot = await _db.collection('levels')
         .doc(levelId).collection('units').get();
