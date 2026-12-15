@@ -40,13 +40,11 @@ const Map<String, String> _levelDescriptions = {
 class PlacementResultView extends StatefulWidget {
   final String level;
   final List<PlacementAnswer> answers;
-  final VoidCallback onRetake;
 
   const PlacementResultView({
     super.key,
     required this.level,
     required this.answers,
-    required this.onRetake,
   });
 
   @override
@@ -100,16 +98,13 @@ class _PlacementResultViewState extends State<PlacementResultView> {
       if (saved['level']?.toString().toUpperCase() != widget.level.toUpperCase()) {
         throw Exception('Le niveau calculé par le serveur ne correspond pas au résultat affiché.');
       }
-      await firestore.addXp(_xp);
+      // Synchronise aussi le document Firestore écouté par AuthGate.
+      // Dès que placementCompleted passe à true, AuthGate affiche MainNavigation
+      // (dashboard, apprentissage, jeux et profil) pour cet utilisateur.
+      await firestore.saveLevel(widget.level);
       await firestore.touchStreak();
 
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Ton parcours a été enregistré avec succès !'),
-        ),
-      );
     } catch (error, stackTrace) {
       debugPrint('ERREUR ENREGISTREMENT PLACEMENT: $error');
       debugPrintStack(stackTrace: stackTrace);
@@ -234,10 +229,6 @@ class _PlacementResultViewState extends State<PlacementResultView> {
                     trailingIcon: _isSaving ? null : Icons.arrow_forward,
                     isLoading: _isSaving,
                     onPressed: _isSaving ? null : _saveAndContinue,
-                  ),
-                  TextButton(
-                    onPressed: _isSaving ? null : widget.onRetake,
-                    child: const Text('Refaire le test'),
                   ),
                 ],
               ),
