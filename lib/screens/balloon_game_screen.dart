@@ -98,7 +98,7 @@ class _BalloonGameScreenState extends State<BalloonGameScreen> with SingleTicker
       body: SafeArea(child: Directionality(
         textDirection: TextDirection.ltr,
         child: Column(children: [
-          Text('${'❤️' * _hearts}${'🤍' * (3 - _hearts)}   ${_round + 1}/${_rounds.length}',
+          Text('${List.filled(_hearts, '❤️').join()}${List.filled(3 - _hearts, '🤍').join()}   ${_round + 1}/${_rounds.length}',
             style: const TextStyle(fontSize: 22)),
           const SizedBox(height: 10),
           Padding(
