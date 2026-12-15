@@ -77,7 +77,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
     setState(() => _line = cells);
   }
 
-  void _release() {
+  Future<void> _release() async {
     final text = _line.map((i) => _grid[i]).join();
     final reversed = text.split('').reversed.join();
     var won = false;
@@ -92,13 +92,17 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       _line = []; _start = null;
     });
     if (!won) return;
-    FirestoreService.instance.recordGameResult(
-      gameId: 'word_search', score: _found.length * 10, xp: widget.xp,
-    ).catchError((Object error) {
+    try {
+      await FirestoreService.instance.recordGameResult(
+        gameId: 'word_search', score: _found.length * 10, xp: widget.xp,
+      );
+    } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Récompense non enregistrée : $error')),
       );
-    });
+      return;
+    }
+    if (!mounted) return;
     final s = AppStrings.of(context);
     showDialog<void>(context: context, builder: (dialog) => AlertDialog(
       icon: const Icon(Icons.emoji_events, size: 64, color: Colors.amber),
