@@ -161,17 +161,11 @@ class _GrammarScreenState extends State<GrammarScreen> {
         : (_correctCount * 100 / _exercises.length).round();
     final duration = DateTime.now().difference(_startedAt);
     final passed = percentage >= 50;
-    final alreadyCompleted = await FirestoreService.instance.isModuleCompleted(
-      levelId: widget.levelId,
-      unitId: widget.unitId,
-      moduleId: widget.moduleId,
-    );
-    final xp = passed && !alreadyCompleted ? _correctCount * 3 : 0;
+    var xp = 0;
     _percentage = percentage;
     _elapsed = duration;
-    _xpEarned = xp;
     try {
-      await ApiService.instance.recordModuleAttempt(
+      final attempt = await ApiService.instance.recordModuleAttempt(
         level: widget.levelId,
         unitId: widget.unitId,
         moduleId: widget.moduleId,
@@ -179,6 +173,9 @@ class _GrammarScreenState extends State<GrammarScreen> {
         total: _exercises.length,
         duration: duration,
       );
+      final savedAsFirstCompletion = attempt['first_completion'] == true;
+      xp = passed && savedAsFirstCompletion ? _correctCount * 3 : 0;
+      _xpEarned = xp;
       await FirestoreService.instance.updateSkill('grammar', percentage);
       await FirestoreService.instance.addXp(xp);
       await FirestoreService.instance.touchStreak();
