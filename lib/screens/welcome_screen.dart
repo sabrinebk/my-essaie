@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
+import '../core/app_strings.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_dimensions.dart';
 import 'login_screen.dart';
@@ -18,26 +19,26 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Timer? _autoAdvanceTimer;
   int _currentPage = 0;
 
-  final List<Map<String, dynamic>> _onboardingData = [
+  List<Map<String, dynamic>> _getOnboardingData(AppStrings s) => [
     {
-      'title': 'Apprends.\nJoue.\nProgresse.',
-      'subtitle': 'Des leçons courtes, exercices ludiques et vrais progrès — conçus pour s\'intégrer à votre quotidien.',
+      'title': s('welcomeTitle1'),
+      'subtitle': s('welcomeSubtitle1'),
       'image': 'assets/images/fox_welcome_loop.webp',
-      'badge': 'APPRENDRE AVEC FluIngua',
+      'badge': s('welcomeBadge1'),
       'icon': Icons.settings_suggest,
     },
     {
-      'title': 'Lis, écoute\net maîtrise.',
-      'subtitle': 'Enrichis ton vocabulaire, maîtrise la grammaire et perfectionne ton accent avec des leçons immersives.',
+      'title': s('welcomeTitle2'),
+      'subtitle': s('welcomeSubtitle2'),
       'image': 'assets/images/welcome_page_2.webp',
-      'badge': 'APPRENDS À TON RYTHME',
+      'badge': s('welcomeBadge2'),
       'icon': Icons.menu_book,
     },
     {
-      'title': 'Apprends en\nt\'amusant.',
-      'subtitle': 'Des mini-jeux pour réviser, des séries à maintenir et de l\'XP à gagner. Deviens bilingue sans t\'en rendre compte.',
+      'title': s('welcomeTitle3'),
+      'subtitle': s('welcomeSubtitle3'),
       'image': 'assets/images/welcome_page_3.webp',
-      'badge': 'JOUE & PROGRESSE',
+      'badge': s('welcomeBadge3'),
       'icon': Icons.sports_esports,
     },
   ];
@@ -55,7 +56,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   void _advanceAutomatically() {
     if (!mounted) return;
-    if (_currentPage < _onboardingData.length - 1) {
+    if (_currentPage < _getOnboardingData(AppStrings.of(context)).length - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 500),
         curve: Curves.easeInOut,
@@ -83,6 +84,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final onboardingData = _getOnboardingData(AppStrings.of(context));
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -96,9 +98,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   });
                   _scheduleAutoAdvance();
                 },
-                itemCount: _onboardingData.length,
+                itemCount: onboardingData.length,
                 itemBuilder: (context, index) {
-                  final data = _onboardingData[index];
+                  final data = onboardingData[index];
                   return _buildPage(
                     title: data['title'],
                     subtitle: data['subtitle'],
