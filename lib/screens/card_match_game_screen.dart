@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import '../services/firestore_service.dart';
+import '../core/app_strings.dart';
 import '../theme/app_colors.dart';
 
 class _Pair {
@@ -94,27 +95,30 @@ class _CardMatchGameScreenState extends State<CardMatchGameScreen> {
     if (_finished) return;
     _finished = true;
     final score = max(0, 120 - _moves * 5).toInt();
+    var rewardSaved = true;
     try {
       await FirestoreService.instance.recordGameResult(
         gameId: 'card_match', score: score, xp: widget.xp,
       );
     } catch (error) {
+      rewardSaved = false;
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Récompense non enregistrée : $error')),
       );
     }
     if (!mounted) return;
+    final s = AppStrings.of(context);
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (dialog) => AlertDialog(
         icon: const Icon(Icons.emoji_events_rounded, color: AppColors.warning, size: 58),
-        title: const Text('Bravo !', textAlign: TextAlign.center),
-        content: Text('Toutes les paires sont trouvées.\\n+${widget.xp} XP',
+        title: Text(s('congratulations'), textAlign: TextAlign.center),
+        content: Text(rewardSaved ? '${s('allPairsFound')}\\n+${widget.xp} XP' : s('xpNotSaved'),
           textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
         actions: [
-          TextButton(onPressed: () { Navigator.pop(dialog); Navigator.pop(context); }, child: const Text('Retour')),
-          FilledButton(onPressed: () { Navigator.pop(dialog); _newGame(); }, child: const Text('Rejouer')),
+          TextButton(onPressed: () { Navigator.pop(dialog); Navigator.pop(context); }, child: Text(s('return'))),
+          FilledButton(onPressed: () { Navigator.pop(dialog); _newGame(); }, child: Text(s('replay'))),
         ],
       ),
     );
@@ -122,12 +126,13 @@ class _CardMatchGameScreenState extends State<CardMatchGameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('Card Match · ${widget.level}')),
+      appBar: AppBar(title: Text('${s('cardMatch')} · ${widget.level}')),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(children: [
-          Text('Associe chaque mot à son image.', style: Theme.of(context).textTheme.titleMedium),
+          Text(s('matchInstructions'), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           Text('Paires trouvées : ${_matchedPairs.length}/6  ·  Coups : ${_moves}',
             style: const TextStyle(color: AppColors.textSecondary)),
@@ -163,7 +168,7 @@ class _CardMatchGameScreenState extends State<CardMatchGameScreen> {
               );
             },
           )),
-          Text('+${widget.xp} XP si tu retrouves toutes les paires.',
+          Text('+${widget.xp} XP · ${s('xpWhenDone')}',
             style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
         ]),
       ),
