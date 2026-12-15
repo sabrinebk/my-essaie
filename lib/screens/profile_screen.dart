@@ -145,7 +145,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Text(s('rewards'), style: AppTextStyles.label.copyWith(color: c.textPrimary)),
               const SizedBox(height: AppDimensions.spaceS),
               p.badges.isEmpty
-                  ? Text('Gagne de l\'XP pour débloquer des badges !',
+                  ? Text(s('noBadges'),
                   style: AppTextStyles.bodySecondary.copyWith(color: c.textSecondary))
                   : Wrap(spacing: 8, children: [
                 for (final b in p.badges)
@@ -213,7 +213,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(s('downloadedAudio')),
-                subtitle: Text('${(_cacheBytes / 1024).toStringAsFixed(0)} Ko sur l\'appareil'),
+                subtitle: Text(s('audioSize').replaceAll('{size}', (_cacheBytes / 1024).toStringAsFixed(0))),
                 trailing: TextButton(
                   onPressed: () async { await AudioService.instance.clearCache(); _refreshCache(); },
                   child: Text(s('clear')),
