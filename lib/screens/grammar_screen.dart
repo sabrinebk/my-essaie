@@ -164,8 +164,12 @@ class _GrammarScreenState extends State<GrammarScreen> {
     var xp = 0;
     _percentage = percentage;
     _elapsed = duration;
+
+    // The backend attempt is mandatory: never display a saved/pass result
+    // when the server did not confirm persistence.
+    late final Map<String, dynamic> attempt;
     try {
-      final attempt = await ApiService.instance.recordModuleAttempt(
+      attempt = await ApiService.instance.recordModuleAttempt(
         level: widget.levelId,
         unitId: widget.unitId,
         moduleId: widget.moduleId,
@@ -173,14 +177,23 @@ class _GrammarScreenState extends State<GrammarScreen> {
         total: _exercises.length,
         duration: duration,
       );
-      final savedAsFirstCompletion = attempt['first_completion'] == true;
-      xp = passed && savedAsFirstCompletion ? _correctCount * 3 : 0;
-      _xpEarned = xp;
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Impossible d’enregistrer ta progression : $error')),
+      );
+      return;
+    }
+
+    final savedAsFirstCompletion = attempt['first_completion'] == true;
+    xp = passed && savedAsFirstCompletion ? _correctCount * 3 : 0;
+    _xpEarned = xp;
+    try {
       await FirestoreService.instance.updateSkill('grammar', percentage);
       await FirestoreService.instance.addXp(xp);
       await FirestoreService.instance.touchStreak();
     } catch (error) {
-      debugPrint('GRAMMAR: sauvegarde de la progression impossible ($error)');
+      debugPrint('GRAMMAR: statistiques complémentaires non enregistrées ($error)');
     }
     if (mounted) setState(() => _finished = true);
   }
