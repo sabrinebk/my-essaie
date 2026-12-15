@@ -49,9 +49,8 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   final _stt = stt.SpeechToText();
   late final Set<String> _done = {...widget.doneIds};
   final DateTime _start = DateTime.now();
-  final List<int> _scores = [];
   final Map<String, int> _bestScores = {};
-  final List<ModuleCorrection> _corrections = [];
+  final Map<String, ModuleCorrection> _bestCorrections = {};
   List<ShadowText> _texts = [];
   String _lessonExplanation = '';
   List<Map<String, dynamic>> _lessonExamples = [];
@@ -379,16 +378,19 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       _result = r;
       _phase = _Phase.result;
     });
-    _scores.add(r.score);
-    _corrections.add(ModuleCorrection(
-      question: 'Répète : ${_t.text}',
-      userAnswer: transcript,
-      correctAnswer: _t.text,
-      explanation: 'Score de prononciation : ${r.score} %.',
-      isCorrect: r.score >= 50,
-    ));
-    final previousBest = _bestScores[_t.id] ?? 0;
-    if (r.score > previousBest) _bestScores[_t.id] = r.score;
+    final previousBest = _bestScores[_t.id] ?? -1;
+    // Keep exactly one correction per phrase: the best attempt (latest one
+    // when scores are equal), never every retry as a separate question.
+    if (r.score >= previousBest) {
+      _bestScores[_t.id] = r.score;
+      _bestCorrections[_t.id] = ModuleCorrection(
+        question: 'Répète : ${_t.text}',
+        userAnswer: transcript,
+        correctAnswer: _t.text,
+        explanation: 'Meilleur score de prononciation : ${r.score} %.',
+        isCorrect: r.score >= 50,
+      );
+    }
     final fs = FirestoreService.instance;
     fs.updateSkill('pronunciation', r.score);
     if (r.score >= 50 && !_done.contains(_t.id)) {
@@ -424,8 +426,6 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   }
 
   Future<void> _showSummary() async {
-    final avg = _scores.isEmpty ? 0 : (_scores.reduce((a, b) => a + b) / _scores.length).round();
-
     var passed = _texts.isNotEmpty && (_done.length / _texts.length) >= 0.5;
     var xpEarned = 0;
 
@@ -441,6 +441,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           moduleId: widget.moduleId!,
           score: _done.length,
           total: _texts.length,
+          moduleType: 'shadowing',
           duration: DateTime.now().difference(_start),
         );
         passed = attempt['passed'] == true;
@@ -477,7 +478,10 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           xpEarned: xpEarned,
           passed: passed,
           passThreshold: 50,
-          corrections: _corrections,
+          corrections: _texts
+              .map((text) => _bestCorrections[text.id])
+              .whereType<ModuleCorrection>()
+              .toList(),
           onRetry: () => Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (_) => ShadowingScreen(
               title: widget.title,
