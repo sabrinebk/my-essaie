@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../theme/app_colors.dart';
+import '../core/app_strings.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_dimensions.dart';
 import '../services/firestore_service.dart';
@@ -16,13 +17,14 @@ class LearnScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     final firestoreService = FirestoreService.instance;
     final uid = FirebaseAuth.instance.currentUser?.uid;
 
     if (uid == null) {
       return const Scaffold(
         body: Center(
-          child: Text('Utilisateur non connecté.'),
+          child: Text(s('notSignedIn')),
         ),
       );
     }
@@ -40,7 +42,7 @@ class LearnScreen extends StatelessWidget {
               const SizedBox(height: AppDimensions.spaceM),
 
               Text(
-                'TON PARCOURS',
+                s('pathTitle'),
                 style: AppTextStyles.label.copyWith(
                   color: AppColors.primary,
                   letterSpacing: 1.0,
@@ -49,15 +51,15 @@ class LearnScreen extends StatelessWidget {
 
               const SizedBox(height: AppDimensions.spaceS),
 
-              const Text(
-                'Apprendre',
+              Text(
+                s('learn'),
                 style: AppTextStyles.h1,
               ),
 
               const SizedBox(height: AppDimensions.spaceS),
 
-              const Text(
-                'Poursuivez votre parcours en anglais.',
+              Text(
+                s('learnSubtitle'),
                 style: AppTextStyles.bodySecondary,
               ),
 
@@ -101,7 +103,7 @@ class LearnScreen extends StatelessWidget {
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'Votre niveau actuel : $currentLevel',
+                                  s('levelNow', args: {'level': currentLevel}),
                                   style: AppTextStyles.h2.copyWith(
                                     color: AppColors.primary,
                                     fontSize: 16,
@@ -131,7 +133,7 @@ class LearnScreen extends StatelessWidget {
 
                           if (snapshot.hasError) {
                             return Text(
-                              'Erreur : ${snapshot.error}',
+                              s('loadError', args: {'error': snapshot.error.toString()}),
                               style: AppTextStyles.bodySecondary.copyWith(
                                 color: AppColors.error,
                               ),
@@ -139,8 +141,8 @@ class LearnScreen extends StatelessWidget {
                           }
 
                           if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                            return const Text(
-                              'Aucun niveau trouvé dans Firebase.',
+                            return Text(
+                              s('noLevels'),
                               style: AppTextStyles.bodySecondary,
                             );
                           }
@@ -192,7 +194,7 @@ class LearnScreen extends StatelessWidget {
                                       onTap: () {
                                         if (isLocked) {
                                           ScaffoldMessenger.of(context).showSnackBar(
-                                            const SnackBar(content: Text('Ce niveau est verrouillé. Termine le niveau précédent pour le débloquer.')),
+                                            SnackBar(content: Text(s('levelLocked'))),
                                           );
                                           return;
                                         }
@@ -277,7 +279,7 @@ class LearnScreen extends StatelessWidget {
                                                 ),
                                               ),
                                               child: Text(
-                                                'VOTRE NIVEAU',
+                                                s('yourLevelBadge'),
                                                 style: AppTextStyles.badge
                                                     .copyWith(
                                                   color: Colors.white,
