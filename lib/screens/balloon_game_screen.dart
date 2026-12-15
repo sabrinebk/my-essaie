@@ -45,28 +45,38 @@ class _BalloonGameScreenState extends State<BalloonGameScreen> with SingleTicker
   void dispose() { _timer?.cancel(); _fly.dispose(); super.dispose(); }
 
   void _pop(int i) {
-    if (_peek || _popped.contains(i)) return;
+    if (_peek || _popped.contains(i) || _checking) return;
     if (_letters[i] != _word[_typed]) {
       setState(() => _hearts--);
       if (_hearts == 0) _end(false);
       return;
     }
+
+    var completed = false;
     setState(() {
-      _popped.add(i); _typed++;
+      _popped.add(i);
+      _typed++;
       if (_typed < _word.length) return;
       if (_round + 1 < _rounds.length) {
-        _round++; _load();
+        _round++;
+        _load();
       } else {
-        FirestoreService.instance.recordGameResult(
-          gameId: 'balloon', score: _rounds.length * 10, xp: widget.xp,
-        ).catchError((Object error) {
-          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Récompense non enregistrée : $error')),
-          );
-        });
-        _end(true);
+        completed = true;
       }
     });
+
+    if (completed) {
+      FirestoreService.instance.recordGameResult(
+        gameId: 'balloon',
+        score: _rounds.length * 10,
+        xp: widget.xp,
+      ).catchError((Object error) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Récompense non enregistrée : $error')),
+        );
+      });
+      _end(true);
+    }
   }
 
   void _end(bool won) {
