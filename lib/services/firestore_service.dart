@@ -274,18 +274,32 @@ class FirestoreService {
     }
     final normalizedLevel = levelId.toUpperCase();
     final ref = _userDoc(uid);
-    await ref.set({
-      'completedLevelQuizzes': FieldValue.arrayUnion([normalizedLevel]),
-      'levelQuizResults': {
-        normalizedLevel: {
-          'score': score,
-          'total': total,
-          'percentage': (score * 100 / total).round(),
-          'completedAt': FieldValue.serverTimestamp(),
-        },
-      },
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    final percentage = (score * 100 / total).round();
+    await _db.runTransaction((transaction) async {
+      final snapshot = await transaction.get(ref);
+      final data = snapshot.data() ?? <String, dynamic>{};
+      final rawResults = data['levelQuizResults'];
+      final previous = rawResults is Map ? rawResults[normalizedLevel] : null;
+      final previousPercentage = previous is Map
+          ? (previous['percentage'] as num?)?.toDouble() ?? -1
+          : -1.0;
+
+      final update = <String, dynamic>{
+        'completedLevelQuizzes': FieldValue.arrayUnion([normalizedLevel]),
+        'updatedAt': FieldValue.serverTimestamp(),
+      };
+      if (percentage > previousPercentage || previous == null) {
+        update['levelQuizResults'] = {
+          normalizedLevel: {
+            'score': score,
+            'total': total,
+            'percentage': percentage,
+            'completedAt': FieldValue.serverTimestamp(),
+          },
+        };
+      }
+      transaction.set(ref, update, SetOptions(merge: true));
+    });
   }
 
   Future<void> addStudyTime(Duration duration) async {
