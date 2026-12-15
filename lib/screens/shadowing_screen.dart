@@ -435,11 +435,6 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
         widget.unitId != null && widget.moduleId != null) {
       try {
         final fs = FirestoreService.instance;
-        final alreadyCompleted = await fs.isModuleCompleted(
-          levelId: widget.levelId!,
-          unitId: widget.unitId!,
-          moduleId: widget.moduleId!,
-        );
         final attempt = await ApiService.instance.recordModuleAttempt(
           level: widget.levelId!,
           unitId: widget.unitId!,
@@ -449,7 +444,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           duration: DateTime.now().difference(_start),
         );
         passed = attempt['passed'] == true;
-        if (passed && !alreadyCompleted) {
+        if (passed && attempt['first_completion'] == true) {
           xpEarned = _bestScores.values
               .where((score) => score >= 70).length * kXpPerCorrect;
           await fs.addXp(xpEarned);
