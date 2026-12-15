@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../theme/app_colors.dart';
+import '../core/app_strings.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_dimensions.dart';
 import 'signup_screen.dart';
@@ -75,14 +76,14 @@ class _LoginScreenState extends State<LoginScreen> {
     final email = emailController.text.trim();
     if (email.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Saisis ton e-mail puis réessaie.')));
+          SnackBar(content: Text(AppStrings.of(context)('resetEmailPrompt'))));
       return;
     }
     try {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('E-mail de réinitialisation envoyé.')),
+          SnackBar(content: Text(AppStrings.of(context)('resetEmailSent'))),
         );
       }
     } on FirebaseAuthException catch (e) {
@@ -103,6 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -141,38 +143,38 @@ class _LoginScreenState extends State<LoginScreen> {
                     color: AppColors.primaryLight,
                     borderRadius: BorderRadius.circular(AppDimensions.buttonBorderRadius),
                   ),
-                  child: const Text('BON RETOUR !', style: AppTextStyles.badge),
+                  child: Text(s('loginBadge'), style: AppTextStyles.badge),
                 ),
               ),
               
               const SizedBox(height: AppDimensions.spaceM),
               
               // Titres
-              const Text('Ravi de te revoir', textAlign: TextAlign.center, style: AppTextStyles.h1),
+              Text(s('loginTitle'), textAlign: TextAlign.center, style: AppTextStyles.h1),
               const SizedBox(height: AppDimensions.spaceS),
               const Text('Continue là où tu t\'étais arrêté.', textAlign: TextAlign.center, style: AppTextStyles.bodySecondary),
               const SizedBox(height: AppDimensions.spaceXL),
 
               // Inputs
-              const Text('Adresse e-mail', style: AppTextStyles.label),
+              Text(s('emailLabel'), style: AppTextStyles.label),
               const SizedBox(height: AppDimensions.spaceS),
               TextField(
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
-                  hintText: 'Camelia@gmail.com',
+                  hintText: s('emailHint'),
                   prefixIcon: Icon(Icons.email_outlined, color: AppColors.textHint),
                 ),
               ),
               const SizedBox(height: AppDimensions.spaceM),
               
-              const Text('Mot de passe', style: AppTextStyles.label),
+              Text(s('passwordLabel'), style: AppTextStyles.label),
               const SizedBox(height: AppDimensions.spaceS),
               TextField(
                 controller: passwordController,
                 obscureText: obscurePassword,
                 decoration: InputDecoration(
-                  hintText: '8 caractères minimum',
+                  hintText: s('passwordHint'),
                   prefixIcon: const Icon(Icons.lock_outline, color: AppColors.textHint),
                   suffixIcon: IconButton(
                     icon: Icon(obscurePassword ? Icons.visibility_off : Icons.visibility, color: AppColors.textHint),
@@ -185,7 +187,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: _resetPassword,
-                  child: Text('Mot de passe oublié ?', style: AppTextStyles.label.copyWith(color: AppColors.primary)),
+                  child: Text(s('forgotPassword'), style: AppTextStyles.label.copyWith(color: AppColors.primary)),
                 ),
               ),
               
@@ -198,7 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: isLoading ? null : login,
                   child: isLoading
                       ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text('Se connecter'),
+                      : Text(s('loginButton')),
                 ),
               ),
 
@@ -208,7 +210,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('Pas encore de compte ? ', style: AppTextStyles.bodySecondary),
+                  Text(s('noAccount') + ' ', style: AppTextStyles.bodySecondary),
                   GestureDetector(
                     onTap: () {
                       Navigator.pushReplacement(
