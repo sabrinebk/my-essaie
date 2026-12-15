@@ -272,7 +272,7 @@ class _VocabularyCorrectionScreenState
           Text(
             passed
                 ? 'Bravo ! Le module suivant est débloqué.'
-                : 'Il faut au moins 60 % pour débloquer la suite. Relis les '
+                : 'Il faut au moins 50 % pour débloquer la suite. Relis les '
                 'corrections puis réessaie.',
             textAlign: TextAlign.center,
             style: AppTextStyles.bodySecondary.copyWith(
