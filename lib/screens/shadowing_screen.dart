@@ -445,16 +445,9 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           duration: DateTime.now().difference(_start),
         );
         passed = attempt['passed'] == true;
-        if (passed) {
-          // Mirror the server-side pass into the app's Firestore progress.
-          // This keeps the module checkmark and unit unlock in sync even if
-          // the API and Firebase client progress streams refresh at different times.
-          await fs.completeModule(
-            levelId: widget.levelId!,
-            unitId: widget.unitId!,
-            moduleId: widget.moduleId!,
-          );
-        }
+        // The progress API already persists completedModules/completedUnits
+        // with Firebase Admin. Do not write these server-managed fields again
+        // from the client, because Firestore rules intentionally deny that write.
         if (passed && attempt['first_completion'] == true) {
           xpEarned = _bestScores.values
               .where((score) => score >= 70).length * kXpPerCorrect;
