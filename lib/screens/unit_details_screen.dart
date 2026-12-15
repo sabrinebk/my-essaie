@@ -19,6 +19,7 @@ class UnitDetailsScreen extends StatefulWidget {
   final String unitId;
   final String levelId;
   final String levelName;
+  final String? initialModuleId;
 
   const UnitDetailsScreen({
     super.key,
@@ -27,6 +28,7 @@ class UnitDetailsScreen extends StatefulWidget {
     required this.unitId,
     required this.levelId,
     required this.levelName,
+    this.initialModuleId,
   });
 
   @override
@@ -37,6 +39,7 @@ class _UnitDetailsScreenState extends State<UnitDetailsScreen> {
   final FirestoreService _firestoreService = FirestoreService();
 
   late Future<List<ModuleModel>> _modulesFuture;
+  bool _initialModuleLaunchScheduled = false;
 
   @override
   void initState() {
@@ -200,6 +203,18 @@ class _UnitDetailsScreenState extends State<UnitDetailsScreen> {
             }
 
             final modules = snapshot.data ?? [];
+
+            if (!_initialModuleLaunchScheduled && widget.initialModuleId != null) {
+              final target = modules.where(
+                (item) => item.id == widget.initialModuleId && !item.isLocked,
+              );
+              if (target.isNotEmpty) {
+                _initialModuleLaunchScheduled = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) _openModule(target.first);
+                });
+              }
+            }
 
             final currentIndex = modules.indexWhere(
               (item) => !item.isLocked && !item.isCompleted,
