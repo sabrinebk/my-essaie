@@ -35,6 +35,13 @@ class AppStrings {
       'matchInstructions': 'Match each English word with its picture.', 'pairsFound': 'Pairs found', 'moves': 'Moves',
       'xpWhenDone': 'XP when you find every pair.', 'congratulations': 'Well done!', 'allPairsFound': 'All pairs found.',
       'return': 'Back', 'replay': 'Play again', 'gameIntro': 'Learn by playing and earn XP!', 'scoreSaved': 'Scores and XP are saved to your account.', 'chooseLevel': 'Choose a level', 'availableAtStart': 'Available from the start', 'xpRequired': '{xp} XP required', 'xpNotSaved': 'The game result could not be saved. XP was not credited.',
+      'signupBadge': 'Join us', 'signupTitle': 'Create your account', 'signupSubtitle': 'Your English adventure starts here.',
+      'fullName': 'Full name', 'fullNameHint': 'Your full name', 'fullNameError': 'Enter your full name.',
+      'invalidEmail': 'Invalid email address.', 'createStrongPassword': 'Create a strong password', 'passwordCriteriaError': 'Your password does not meet the requirements.',
+      'passwordMin': 'At least 8 characters', 'passwordUpper': 'One uppercase letter (A-Z)', 'passwordLower': 'One lowercase letter (a-z)',
+      'passwordNumber': 'One number (0-9)', 'passwordSpecial': 'One special character', 'confirmPassword': 'Confirm password',
+      'repeatPassword': 'Re-enter your password', 'confirmPasswordError': 'Confirm your password.', 'passwordMismatch': 'Passwords do not match.',
+      'createAccount': 'Create my account', 'alreadyHaveAccount': 'Already have an account?',
     };
     const frenchGameLabels = {
       'completed': 'Défi terminé !',
@@ -56,6 +63,13 @@ class AppStrings {
       'matchInstructions': 'Associe chaque mot anglais à son image.', 'pairsFound': 'Paires trouvées', 'moves': 'Coups',
       'xpWhenDone': 'XP si tu retrouves toutes les paires.', 'congratulations': 'Bravo !', 'allPairsFound': 'Toutes les paires sont trouvées.',
       'return': 'Retour', 'replay': 'Rejouer', 'gameIntro': 'Apprends en jouant et gagne des XP !', 'scoreSaved': 'Scores et XP enregistrés dans ton compte.', 'chooseLevel': 'Choisir un niveau', 'availableAtStart': 'Accessible dès le début', 'xpRequired': '{xp} XP nécessaires', 'xpNotSaved': 'Le résultat n’a pas pu être enregistré. Les XP n’ont pas été crédités.',
+      'signupBadge': 'Rejoins-nous', 'signupTitle': 'Crée ton compte', 'signupSubtitle': 'Ton aventure en anglais commence ici.',
+      'fullName': 'Nom complet', 'fullNameHint': 'Ex : Sarah Benali', 'fullNameError': 'Saisis ton nom complet.',
+      'invalidEmail': 'Adresse e-mail invalide.', 'createStrongPassword': 'Créer un mot de passe fort', 'passwordCriteriaError': 'Le mot de passe ne respecte pas les critères.',
+      'passwordMin': '8 caractères minimum', 'passwordUpper': 'Une majuscule (A-Z)', 'passwordLower': 'Une minuscule (a-z)',
+      'passwordNumber': 'Un chiffre (0-9)', 'passwordSpecial': 'Un caractère spécial', 'confirmPassword': 'Confirmer le mot de passe',
+      'repeatPassword': 'Retape ton mot de passe', 'confirmPasswordError': 'Confirme ton mot de passe.', 'passwordMismatch': 'Les mots de passe ne correspondent pas.',
+      'createAccount': 'Créer mon compte', 'alreadyHaveAccount': 'Vous avez déjà un compte ?';
     };
     var value = (language[key] ?? extraLanguage[key] ??
         (_catalog['en'] as Map<String, dynamic>)[key] ??
