@@ -52,7 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _toggleReminders(bool value) async {
     final ok = await _settings.setRemindersEnabled(value);
     if (!ok && mounted) {
-      _showMessage('Impossible de programmer le rappel. Vérifie que les notifications sont autorisées.');
+      _showMessage(AppStrings.of(context)('reminderError'));
     }
   }
 
@@ -69,7 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (picked == null) return;
 
     final ok = await _settings.setReminderTime(picked.hour, picked.minute);
-    if (!ok && mounted) _showMessage('Impossible de reprogrammer le rappel.');
+    if (!ok && mounted) _showMessage(AppStrings.of(context)('rescheduleError'));
   }
 
   void _open(Widget screen) {
