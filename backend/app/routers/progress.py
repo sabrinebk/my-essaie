@@ -90,7 +90,8 @@ def record_module_attempt(req: ModuleAttemptRequest, user=Depends(current_user))
     module_type = str(module_data.get("type") or "").lower()
     if req.score > req.total:
         raise HTTPException(status_code=400, detail="Score cannot exceed total questions.")
-    threshold = 50 if module_type in {"speaking", "shadowing"} else 60
+    # A single validation rule applies to every lesson/module type.
+    threshold = 50
     percentage = round(req.score * 100 / req.total)
     passed = (req.score / req.total * 100) >= threshold
 
@@ -185,17 +186,39 @@ def record_level_quiz(req: LevelQuizRequest, user=Depends(current_user)):
     })
     _record_study_time(database, uid, req.duration_seconds, req.local_date)
 
-    update = {
-        "levelQuizResults": {
+    # Keep the best result: a failed retake must never erase a previous pass.
+    profile = user_ref.get().to_dict() or {}
+    completed_levels = {
+        str(value).upper()
+        for value in (profile.get("completedLevelQuizzes") or [])
+    }
+    previous_results = profile.get("levelQuizResults")
+    previous_result = (
+        previous_results.get(req.level)
+        if isinstance(previous_results, dict) else None
+    )
+    previous_percentage = (
+        previous_result.get("percentage")
+        if isinstance(previous_result, dict) else None
+    )
+    try:
+        previous_percentage = float(previous_percentage)
+    except (TypeError, ValueError):
+        previous_percentage = -1
+
+    first_pass = passed and req.level not in completed_levels
+    keep_new_result = percentage > previous_percentage or previous_result is None
+
+    update = {"updatedAt": firestore.SERVER_TIMESTAMP}
+    if keep_new_result:
+        update["levelQuizResults"] = {
             req.level: {
                 "score": req.score,
                 "total": req.total,
                 "percentage": percentage,
                 "completedAt": firestore.SERVER_TIMESTAMP,
             }
-        },
-        "updatedAt": firestore.SERVER_TIMESTAMP,
-    }
+        }
     if passed:
         update["completedLevelQuizzes"] = firestore.ArrayUnion([req.level])
     user_ref.set(update, merge=True)
@@ -203,6 +226,8 @@ def record_level_quiz(req: LevelQuizRequest, user=Depends(current_user)):
     return {
         "passed": passed,
         "percentage": percentage,
+        "best_percentage": max(percentage, previous_percentage),
+        "first_pass": first_pass,
         "threshold": 70,
         "attempt_id": attempt_ref.id,
     }
