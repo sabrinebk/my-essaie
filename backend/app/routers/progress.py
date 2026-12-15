@@ -225,6 +225,10 @@ def record_level_quiz(req: LevelQuizRequest, user=Depends(current_user)):
 
         first_pass = passed and req.level not in completed_levels
         update = {"updatedAt": firestore.SERVER_TIMESTAMP}
+        # Credit the final-level reward atomically with the first successful pass.
+        # This prevents both duplicate rewards and lost rewards on client network errors.
+        if first_pass:
+            update["xp"] = firestore.Increment(25)
         keep_new_result = percentage > previous_percentage or previous_result is None
         if keep_new_result:
             update["levelQuizResults"] = {
@@ -247,6 +251,7 @@ def record_level_quiz(req: LevelQuizRequest, user=Depends(current_user)):
         "percentage": percentage,
         "best_percentage": best_percentage,
         "first_pass": first_pass,
+        "xp_earned": 25 if first_pass else 0,
         "threshold": 70,
         "attempt_id": attempt_ref.id,
     }
