@@ -113,13 +113,24 @@ def record_module_attempt(req: ModuleAttemptRequest, user=Depends(current_user))
 
     _record_study_time(database, uid, req.duration_seconds, req.local_date)
 
-    if passed:
-        key = f"{req.level}/{req.unit_id}/{req.module_id}"
-        user_ref.set({
-            "completedModules": firestore.ArrayUnion([key]),
-            "updatedAt": firestore.SERVER_TIMESTAMP,
-        }, merge=True)
+    key = f"{req.level}/{req.unit_id}/{req.module_id}"
 
+    @firestore.transactional
+    def persist_completion(transaction):
+        snapshot = user_ref.get(transaction=transaction)
+        profile = snapshot.to_dict() or {}
+        completed = set(profile.get("completedModules") or [])
+        first_completion = passed and key not in completed
+        if passed:
+            transaction.set(user_ref, {
+                "completedModules": firestore.ArrayUnion([key]),
+                "updatedAt": firestore.SERVER_TIMESTAMP,
+            }, merge=True)
+        return first_completion
+
+    first_completion = persist_completion(database.transaction())
+
+    if passed:
         unit_ref = (
             database.collection("levels").document(req.level)
             .collection("units").document(req.unit_id)
@@ -140,6 +151,7 @@ def record_module_attempt(req: ModuleAttemptRequest, user=Depends(current_user))
         "passed": passed,
         "percentage": percentage,
         "threshold": threshold,
+        "first_completion": first_completion,
         "attempt_id": attempt_ref.id,
     }
 
@@ -186,47 +198,52 @@ def record_level_quiz(req: LevelQuizRequest, user=Depends(current_user)):
     })
     _record_study_time(database, uid, req.duration_seconds, req.local_date)
 
-    # Keep the best result: a failed retake must never erase a previous pass.
-    profile = user_ref.get().to_dict() or {}
-    completed_levels = {
-        str(value).upper()
-        for value in (profile.get("completedLevelQuizzes") or [])
-    }
-    previous_results = profile.get("levelQuizResults")
-    previous_result = (
-        previous_results.get(req.level)
-        if isinstance(previous_results, dict) else None
-    )
-    previous_percentage = (
-        previous_result.get("percentage")
-        if isinstance(previous_result, dict) else None
-    )
-    try:
-        previous_percentage = float(previous_percentage)
-    except (TypeError, ValueError):
-        previous_percentage = -1
-
-    first_pass = passed and req.level not in completed_levels
-    keep_new_result = percentage > previous_percentage or previous_result is None
-
-    update = {"updatedAt": firestore.SERVER_TIMESTAMP}
-    if keep_new_result:
-        update["levelQuizResults"] = {
-            req.level: {
-                "score": req.score,
-                "total": req.total,
-                "percentage": percentage,
-                "completedAt": firestore.SERVER_TIMESTAMP,
-            }
+    # Transactionally preserve the best result and grant the first-pass flag once.
+    @firestore.transactional
+    def persist_best_result(transaction):
+        snapshot = user_ref.get(transaction=transaction)
+        profile = snapshot.to_dict() or {}
+        completed_levels = {
+            str(value).upper()
+            for value in (profile.get("completedLevelQuizzes") or [])
         }
-    if passed:
-        update["completedLevelQuizzes"] = firestore.ArrayUnion([req.level])
-    user_ref.set(update, merge=True)
+        previous_results = profile.get("levelQuizResults")
+        previous_result = (
+            previous_results.get(req.level)
+            if isinstance(previous_results, dict) else None
+        )
+        previous_percentage = (
+            previous_result.get("percentage")
+            if isinstance(previous_result, dict) else None
+        )
+        try:
+            previous_percentage = float(previous_percentage)
+        except (TypeError, ValueError):
+            previous_percentage = -1
+
+        first_pass = passed and req.level not in completed_levels
+        update = {"updatedAt": firestore.SERVER_TIMESTAMP}
+        keep_new_result = percentage > previous_percentage or previous_result is None
+        if keep_new_result:
+            update["levelQuizResults"] = {
+                req.level: {
+                    "score": req.score,
+                    "total": req.total,
+                    "percentage": percentage,
+                    "completedAt": firestore.SERVER_TIMESTAMP,
+                }
+            }
+        if passed:
+            update["completedLevelQuizzes"] = firestore.ArrayUnion([req.level])
+        transaction.set(user_ref, update, merge=True)
+        return first_pass, max(percentage, previous_percentage)
+
+    first_pass, best_percentage = persist_best_result(database.transaction())
 
     return {
         "passed": passed,
         "percentage": percentage,
-        "best_percentage": max(percentage, previous_percentage),
+        "best_percentage": best_percentage,
         "first_pass": first_pass,
         "threshold": 70,
         "attempt_id": attempt_ref.id,
