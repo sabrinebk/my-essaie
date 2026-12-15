@@ -21,6 +21,7 @@ class _BalloonGameScreenState extends State<BalloonGameScreen> with SingleTicker
   Timer? _timer;
   int _round = 0, _typed = 0, _hearts = 3;
   bool _peek = true;
+  bool _checking = false;
   String get _word => _rounds[_round];
 
   @override
