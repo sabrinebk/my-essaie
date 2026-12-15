@@ -50,7 +50,7 @@ class _GamesScreenState extends State<GamesScreen> {
     final selectedLevel = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Choisir un niveau'),
+        title: Text(AppStrings.of(context)('chooseLevel')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: _gameLevels.map((item) {
@@ -64,7 +64,7 @@ class _GamesScreenState extends State<GamesScreen> {
                 color: unlocked ? AppColors.success : AppColors.textSecondary,
               ),
               title: Text(levelName),
-              subtitle: Text(requiredXp == 0 ? 'Accessible dès le début' : '$requiredXp XP nécessaires'),
+              subtitle: Text(requiredXp == 0 ? AppStrings.of(context)('availableAtStart') : AppStrings.of(context)('xpRequired', args: {'xp': '$requiredXp'})),
               enabled: unlocked,
               onTap: unlocked ? () => Navigator.of(dialogContext).pop(levelName) : null,
             );
@@ -164,7 +164,7 @@ class _GamesScreenState extends State<GamesScreen> {
                       Text(s('games'), style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
                       Text('Niveau ${(profile.level ?? 'A1').toUpperCase()} • ${profile.xp} XP',
                         style: const TextStyle(color: Colors.white)),
-                      const Text('Apprends en jouant et gagne des XP !', style: TextStyle(color: Colors.white70)),
+                      const Text(s('gameIntro'), style: TextStyle(color: Colors.white70)),
                     ])),
                   ]),
                 ),
@@ -192,7 +192,7 @@ class _GamesScreenState extends State<GamesScreen> {
                   onTap: () => _chooseLevelAndOpen('card_match', profile.xp),
                 ),
                 const SizedBox(height: 8),
-                const Text('Scores et XP enregistrés dans ton compte.',
+                Text(s('scoreSaved'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
               ],
