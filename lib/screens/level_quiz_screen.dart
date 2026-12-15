@@ -126,6 +126,7 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
       return;
     }
 
+    final passed = _correct / _questions.length >= 0.7;
     final duration = DateTime.now().difference(_startedAt);
     try {
       final result = await ApiService.instance.recordLevelQuiz(
