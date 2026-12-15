@@ -162,9 +162,9 @@ class _GamesScreenState extends State<GamesScreen> {
                     const SizedBox(width: 14),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(s('games'), style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
-                      Text('Niveau ${(profile.level ?? 'A1').toUpperCase()} • ${profile.xp} XP',
+                      Text('${s('level')} ${(profile.level ?? 'A1').toUpperCase()} • ${profile.xp} XP',
                         style: const TextStyle(color: Colors.white)),
-                      const Text(s('gameIntro'), style: TextStyle(color: Colors.white70)),
+                      Text(s('gameIntro'), style: TextStyle(color: Colors.white70)),
                     ])),
                   ]),
                 ),
