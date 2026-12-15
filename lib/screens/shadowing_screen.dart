@@ -476,6 +476,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           duration: duration,
           xpEarned: xpEarned,
           passed: passed,
+          passThreshold: 50,
           corrections: _corrections,
           onRetry: () => Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (_) => ShadowingScreen(
