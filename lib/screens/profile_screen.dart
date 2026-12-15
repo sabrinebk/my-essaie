@@ -14,6 +14,7 @@ import '../theme/app_text_styles.dart';
 import 'account_details_screen.dart';
 import 'change_password_screen.dart';
 import 'privacy_data_screen.dart';
+import 'progress_history_screen.dart';
 import '../theme/app_theme.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -201,6 +202,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       style: AppTextStyles.label.copyWith(color: AppColors.primary)),
                   onTap: _pickReminderTime,
                 ),
+              const Divider(height: 40),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.insights_outlined),
+                title: Text(s('tracking')),
+                subtitle: Text(s('trackingSubtitle')),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _open(const ProgressHistoryScreen()),
+              ),
               const Divider(height: 40),
               // NOUVEAU : compte
               Text(s('account'), style: AppTextStyles.label.copyWith(color: c.textPrimary)),
