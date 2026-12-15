@@ -173,7 +173,11 @@ class FirestoreService {
     final progress = await _currentProgress();
     final completedModules = progress['completedModules'] as Set<String>;
     final completedUnitKeys =
-        await _completedUnitKeysFromModules(\n          previousLevel,\n          completedModules,\n          progress['completedUnits'] as Set<String>,\n        );
+        await _completedUnitKeysFromModules(
+          previousLevel,
+          completedModules,
+          progress['completedUnits'] as Set<String>,
+        );
     final snapshot = await _db.collection('levels')
         .doc(previousLevel).collection('units').get();
     if (snapshot.docs.isEmpty) return false;
@@ -196,7 +200,11 @@ class FirestoreService {
     final progress = await _currentProgress();
     final completedModules = progress['completedModules'] as Set<String>;
     final completedUnitKeys =
-        await _completedUnitKeysFromModules(\n          levelId,\n          completedModules,\n          progress['completedUnits'] as Set<String>,\n        );
+        await _completedUnitKeysFromModules(
+          levelId,
+          completedModules,
+          progress['completedUnits'] as Set<String>,
+        );
     final snapshot = await _db.collection('levels')
         .doc(levelId).collection('units').get();
     final allUnitsDone = snapshot.docs.isNotEmpty &&
@@ -600,7 +608,11 @@ class FirestoreService {
     final rank = _levelOrder[levelId.toUpperCase()] ?? 99;
     final completedModules = progress['completedModules'] as Set<String>;
     final completedUnitKeys =
-        await _completedUnitKeysFromModules(\n          levelId,\n          completedModules,\n          progress['completedUnits'] as Set<String>,\n        );
+        await _completedUnitKeysFromModules(
+          levelId,
+          completedModules,
+          progress['completedUnits'] as Set<String>,
+        );
 
     final snapshot = await _db.collection('levels')
         .doc(levelId).collection('units').get();
@@ -657,7 +669,11 @@ class FirestoreService {
     final rank = _levelOrder[levelId.toUpperCase()] ?? 99;
     final completedModules = progress['completedModules'] as Set<String>;
     final completedUnitKeys =
-        await _completedUnitKeysFromModules(\n          levelId,\n          completedModules,\n          progress['completedUnits'] as Set<String>,\n        );
+        await _completedUnitKeysFromModules(
+          levelId,
+          completedModules,
+          progress['completedUnits'] as Set<String>,
+        );
 
     final unitsSnapshot = await _db.collection('levels')
         .doc(levelId).collection('units').get();
