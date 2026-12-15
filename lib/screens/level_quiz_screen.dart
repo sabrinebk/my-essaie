@@ -135,10 +135,9 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
         total: _questions.length,
         duration: duration,
       );
-      final firstPass = result['first_pass'] == true;
-      final xp = firstPass ? 25 : 0;
+      // XP is credited atomically by the backend with the first successful pass.
+      final xp = (result['xp_earned'] as num?)?.toInt() ?? 0;
       if (xp > 0) {
-        await FirestoreService.instance.addXp(xp);
         await FirestoreService.instance.touchStreak();
       }
       _xpEarned = xp;
