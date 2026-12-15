@@ -201,7 +201,17 @@ class _MainNavigationState extends State<MainNavigation> {
   final GlobalKey<NavigatorState> _learnNavigatorKey =
   GlobalKey<NavigatorState>();
 
-  Future<void> _openCurrentLevel() async {
+  void _openCurrentLevel() {
+    final levelId = (widget.profile.level ?? 'A1').toUpperCase();
+    setState(() => _currentIndex = 1);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _learnNavigatorKey.currentState?.push(MaterialPageRoute(
+        builder: (_) => UnitListScreen(levelId: levelId, levelName: levelId),
+      ));
+    });
+  }
+
+  Future<void> _continueCurrentModule() async {
     final fallbackLevel = (widget.profile.level ?? 'A1').toUpperCase();
     Map<String, dynamic>? next;
     try {
@@ -247,6 +257,7 @@ class _MainNavigationState extends State<MainNavigation> {
     DashboardScreen(
       profile: widget.profile,
       onViewPath: _openCurrentLevel,
+      onContinueLearning: _continueCurrentModule,
     ),
 
     Navigator(
