@@ -122,7 +122,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(
-                  _onboardingData.length,
+                  onboardingData.length,
                   (index) => _buildDot(index),
                 ),
               ),
