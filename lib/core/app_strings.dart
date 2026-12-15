@@ -34,7 +34,7 @@ class AppStrings {
       'changePassword': 'Change password', 'privacyData': 'Privacy and data', 'rewards': 'Rewards', 'noBadges': 'Earn XP to unlock badges!',
       'matchInstructions': 'Match each English word with its picture.', 'pairsFound': 'Pairs found', 'moves': 'Moves',
       'xpWhenDone': 'XP when you find every pair.', 'congratulations': 'Well done!', 'allPairsFound': 'All pairs found.',
-      'return': 'Back', 'replay': 'Play again', 'gameIntro': 'Learn by playing and earn XP!', 'scoreSaved': 'Scores and XP are saved to your account.',
+      'return': 'Back', 'replay': 'Play again', 'gameIntro': 'Learn by playing and earn XP!', 'scoreSaved': 'Scores and XP are saved to your account.', 'chooseLevel': 'Choose a level', 'availableAtStart': 'Available from the start', 'xpRequired': '{xp} XP required', 'xpNotSaved': 'The game result could not be saved. XP was not credited.',
     };
     const frenchGameLabels = {
       'completed': 'Défi terminé !',
@@ -55,7 +55,7 @@ class AppStrings {
       'changePassword': 'Changer le mot de passe', 'privacyData': 'Confidentialité et données', 'rewards': 'Récompenses', 'noBadges': 'Gagne de l’XP pour débloquer des badges !',
       'matchInstructions': 'Associe chaque mot anglais à son image.', 'pairsFound': 'Paires trouvées', 'moves': 'Coups',
       'xpWhenDone': 'XP si tu retrouves toutes les paires.', 'congratulations': 'Bravo !', 'allPairsFound': 'Toutes les paires sont trouvées.',
-      'return': 'Retour', 'replay': 'Rejouer', 'gameIntro': 'Apprends en jouant et gagne des XP !', 'scoreSaved': 'Scores et XP enregistrés dans ton compte.',
+      'return': 'Retour', 'replay': 'Rejouer', 'gameIntro': 'Apprends en jouant et gagne des XP !', 'scoreSaved': 'Scores et XP enregistrés dans ton compte.', 'chooseLevel': 'Choisir un niveau', 'availableAtStart': 'Accessible dès le début', 'xpRequired': '{xp} XP nécessaires', 'xpNotSaved': 'Le résultat n’a pas pu être enregistré. Les XP n’ont pas été crédités.',
     };
     var value = (language[key] ?? extraLanguage[key] ??
         (_catalog['en'] as Map<String, dynamic>)[key] ??
@@ -66,7 +66,8 @@ class AppStrings {
         .replaceAll('{level}', args['level'] ?? '{level}')
         .replaceAll('{error}', args['error'] ?? '{error}')
         .replaceAll('{time}', args['time'] ?? '{time}')
-        .replaceAll('{size}', args['size'] ?? '{size}');
+        .replaceAll('{size}', args['size'] ?? '{size}')
+        .replaceAll('{xp}', args['xp'] ?? '{xp}');
     return value;
   }
 
