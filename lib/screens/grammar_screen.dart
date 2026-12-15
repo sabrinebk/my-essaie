@@ -160,7 +160,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
         ? 0
         : (_correctCount * 100 / _exercises.length).round();
     final duration = DateTime.now().difference(_startedAt);
-    final passed = percentage >= 50;
+    final passed = percentage >= 70;
     var xp = 0;
     _percentage = percentage;
     _elapsed = duration;
@@ -245,7 +245,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
         total: _exercises.length,
         duration: _elapsed,
         xpEarned: _xpEarned,
-        passed: _percentage >= 50,
+        passed: _percentage >= 70,
         corrections: _corrections,
         onRetry: () => Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => GrammarScreen(
