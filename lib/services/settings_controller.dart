@@ -21,6 +21,11 @@ class SettingsController extends ChangeNotifier {
   bool _remindersEnabled = false;
   int _reminderHour = 19;
   int _reminderMinute = 0;
+  String _localeCode = 'fr';
+
+  static const supportedLanguageCodes = <String>[
+    'en', 'fr', 'de', 'es', 'it', 'pt', 'ru', 'tr', 'zh', 'ja', 'ar',
+  ];
 
   static const String _themePreferenceKey = 'fluingua_theme_mode';
 
@@ -29,6 +34,7 @@ class SettingsController extends ChangeNotifier {
   bool get remindersEnabled => _remindersEnabled;
   int get reminderHour => _reminderHour;
   int get reminderMinute => _reminderMinute;
+  String get localeCode => _localeCode;
 
   String get reminderLabel {
     final h = _reminderHour % 12 == 0 ? 12 : _reminderHour % 12;
@@ -75,12 +81,15 @@ class SettingsController extends ChangeNotifier {
     final reminders = settings['remindersEnabled'] == true;
     final hour = (settings['reminderHour'] as num?)?.toInt() ?? 19;
     final minute = (settings['reminderMinute'] as num?)?.toInt() ?? 0;
+    final savedLocale = settings['locale']?.toString();
+    final locale = supportedLanguageCodes.contains(savedLocale) ? savedLocale! : 'fr';
 
     final changed = mode != _themeMode ||
         sound != _soundEnabled ||
         reminders != _remindersEnabled ||
         hour != _reminderHour ||
-        minute != _reminderMinute;
+        minute != _reminderMinute ||
+        locale != _localeCode;
 
     _themeMode = mode;
     if (savedMode == 'dark' || savedMode == 'light') {
@@ -90,6 +99,7 @@ class SettingsController extends ChangeNotifier {
     _remindersEnabled = reminders;
     _reminderHour = hour;
     _reminderMinute = minute;
+    _localeCode = locale;
 
     // Évite « setState pendant build » quand l'appel vient d'un initState.
     if (changed) scheduleMicrotask(notifyListeners);
@@ -98,6 +108,13 @@ class SettingsController extends ChangeNotifier {
   /// Remet les réglages par défaut (à la déconnexion).
   void reset() {
     applyFromProfile(const {});
+  }
+
+  Future<void> setLocale(String code) async {
+    if (!supportedLanguageCodes.contains(code) || code == _localeCode) return;
+    _localeCode = code;
+    notifyListeners();
+    await _save({'locale': code});
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
