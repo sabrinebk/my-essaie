@@ -23,6 +23,11 @@ class SettingsController extends ChangeNotifier {
   int _reminderMinute = 0;
   String _localeCode = 'fr';
 
+  static const supportedLocales = <Locale>[
+    Locale('en'), Locale('fr'), Locale('de'), Locale('es'), Locale('it'),
+    Locale('pt'), Locale('ru'), Locale('tr'), Locale('zh'), Locale('ja'), Locale('ar'),
+  ];
+
   static const supportedLanguageCodes = <String>[
     'en', 'fr', 'de', 'es', 'it', 'pt', 'ru', 'tr', 'zh', 'ja', 'ar',
   ];
