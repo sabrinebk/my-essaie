@@ -78,27 +78,12 @@ class _PlacementTestScreenState extends State<PlacementTestScreen> {
     }
   }
 
-  /// Recommence le test depuis la première question.
-  void _retake() {
-    setState(() {
-      _index = 0;
-      _selected = null;
-      _finalLevel = null;
-      _answers.clear();
-
-      for (final level in kLevels) {
-        _results[level]!.clear();
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     if (_finalLevel != null) {
       return PlacementResultView(
         level: _finalLevel!,
         answers: List<PlacementAnswer>.unmodifiable(_answers),
-        onRetake: _retake,
       );
     }
 
