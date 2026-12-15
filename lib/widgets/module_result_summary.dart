@@ -128,14 +128,33 @@ class _ResultStat extends StatelessWidget {
 }
 
 
-/// Page de résultat commune utilisée à la fin des entraînements.
-class ModuleResultScreen extends StatelessWidget {
+/// Une correction générique, partagée par tous les types de leçons.
+class ModuleCorrection {
+  final String question;
+  final String userAnswer;
+  final String correctAnswer;
+  final String explanation;
+  final bool isCorrect;
+
+  const ModuleCorrection({
+    required this.question,
+    required this.userAnswer,
+    required this.correctAnswer,
+    this.explanation = '',
+    required this.isCorrect,
+  });
+}
+
+/// Écran de résultat commun : score, durée, XP, corrections et actions.
+class ModuleResultScreen extends StatefulWidget {
   final String moduleTitle;
   final int correct;
   final int total;
   final Duration duration;
   final int xpEarned;
   final bool passed;
+  final List<ModuleCorrection> corrections;
+  final VoidCallback? onRetry;
 
   const ModuleResultScreen({
     super.key,
@@ -145,45 +164,213 @@ class ModuleResultScreen extends StatelessWidget {
     required this.duration,
     required this.xpEarned,
     required this.passed,
+    this.corrections = const [],
+    this.onRetry,
+  });
+
+  @override
+  State<ModuleResultScreen> createState() => _ModuleResultScreenState();
+}
+
+class _ModuleResultScreenState extends State<ModuleResultScreen> {
+  bool _onlyMistakes = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final mistakes = widget.corrections.where((item) => !item.isCorrect).length;
+    final visible = [
+      for (var i = 0; i < widget.corrections.length; i++)
+        if (!_onlyMistakes || !widget.corrections[i].isCorrect) i,
+    ];
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  ModuleResultSummary(
+                    moduleTitle: widget.moduleTitle,
+                    correct: widget.correct,
+                    total: widget.total,
+                    duration: widget.duration,
+                    xpEarned: widget.xpEarned,
+                    passed: widget.passed,
+                  ),
+                  if (widget.corrections.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Corrections', style: AppTextStyles.h2.copyWith(fontSize: 20)),
+                        Text(
+                          mistakes == 0 ? 'Aucune erreur' : '$mistakes à revoir',
+                          style: AppTextStyles.label.copyWith(
+                            color: mistakes == 0 ? AppColors.success : AppColors.error,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        _ResultFilterChip(
+                          label: 'Toutes',
+                          selected: !_onlyMistakes,
+                          onTap: () => setState(() => _onlyMistakes = false),
+                        ),
+                        const SizedBox(width: 8),
+                        _ResultFilterChip(
+                          label: 'À revoir',
+                          selected: _onlyMistakes,
+                          onTap: () => setState(() => _onlyMistakes = true),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    if (visible.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Center(child: Text('Parfait, rien à corriger !')),
+                      ),
+                    for (final index in visible)
+                      _CorrectionCard(index: index, correction: widget.corrections[index]),
+                  ],
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+              child: Column(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_forward),
+                      label: const Text('Retour aux modules'),
+                    ),
+                  ),
+                  if (widget.onRetry != null)
+                    TextButton(
+                      onPressed: widget.onRetry,
+                      child: const Text('Refaire les exercices'),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ResultFilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ResultFilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Résultat de la leçon'),
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        automaticallyImplyLeading: false,
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primary : AppColors.inputFill,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          label,
+          style: AppTextStyles.label.copyWith(
+            color: selected ? Colors.white : AppColors.textPrimary,
+          ),
+        ),
       ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: ModuleResultSummary(
-                moduleTitle: moduleTitle,
-                correct: correct,
-                total: total,
-                duration: duration,
-                xpEarned: xpEarned,
-                passed: passed,
+    );
+  }
+}
+
+class _CorrectionCard extends StatelessWidget {
+  final int index;
+  final ModuleCorrection correction;
+
+  const _CorrectionCard({required this.index, required this.correction});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = correction.isCorrect ? AppColors.success : AppColors.error;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                correction.isCorrect ? Icons.check_circle : Icons.cancel,
+                color: color,
+                size: 19,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Question ${index + 1}',
+                  style: AppTextStyles.label,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(correction.question, style: AppTextStyles.body),
+          const SizedBox(height: 8),
+          Text(
+            'Ta réponse : ${correction.userAnswer.isEmpty ? 'Aucune réponse' : correction.userAnswer}',
+            style: AppTextStyles.bodySecondary,
+          ),
+          if (!correction.isCorrect) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.inputFill,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Bonne réponse : ${correction.correctAnswer}',
+                      style: AppTextStyles.label.copyWith(color: AppColors.success)),
+                  if (correction.explanation.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(correction.explanation, style: AppTextStyles.bodySecondary),
+                  ],
+                ],
               ),
             ),
-          ),
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-        child: SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Retour à l’unité'),
-          ),
-        ),
+          ] else if (correction.explanation.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(correction.explanation, style: AppTextStyles.bodySecondary),
+          ],
+        ],
       ),
     );
   }
