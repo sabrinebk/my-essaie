@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import '../core/avatars.dart';
 import '../core/constants.dart';
+import '../core/app_strings.dart';
 import '../models/user_profile.dart';
 import '../services/audio_service.dart';
 import '../services/firestore_service.dart';
@@ -78,6 +79,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final c = AppPalette.of(context);
+    final s = AppStrings.of(context);
 
     return StreamBuilder<UserProfile?>(
       stream: _profileStream,
@@ -86,7 +88,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final p = snapshot.data ?? widget.profile;
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Profil')),
+          appBar: AppBar(title: Text(s('profile'))),
           body: ListenableBuilder(
             listenable: _settings,
             builder: (context, _) => ListView(padding: const EdgeInsets.all(AppDimensions.padding), children: [
@@ -106,7 +108,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: AppDimensions.spaceM),
               Center(
                 child: Text(
-                  p.displayName.isEmpty ? 'Apprenant' : p.displayName,
+                  p.displayName.isEmpty ? s('learner') : p.displayName,
                   style: AppTextStyles.h2.copyWith(color: c.textPrimary),
                 ),
               ),
@@ -149,6 +151,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 for (final b in p.badges)
                   Chip(avatar: const Icon(Icons.workspace_premium, size: 18), label: Text(b)),
               ]),
+              const Divider(height: 40),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.language),
+                title: Text(s('nativeLanguage')),
+                trailing: DropdownButton<String>(
+                  value: _settings.localeCode,
+                  items: const [
+                    DropdownMenuItem(value: 'en', child: Text('English')),
+                    DropdownMenuItem(value: 'fr', child: Text('Français')),
+                    DropdownMenuItem(value: 'de', child: Text('Deutsch')),
+                    DropdownMenuItem(value: 'es', child: Text('Español')),
+                    DropdownMenuItem(value: 'it', child: Text('Italiano')),
+                    DropdownMenuItem(value: 'pt', child: Text('Português')),
+                    DropdownMenuItem(value: 'ru', child: Text('Русский')),
+                    DropdownMenuItem(value: 'tr', child: Text('Türkçe')),
+                    DropdownMenuItem(value: 'zh', child: Text('中文')),
+                    DropdownMenuItem(value: 'ja', child: Text('日本語')),
+                    DropdownMenuItem(value: 'ar', child: Text('العربية')),
+                  ],
+                  onChanged: (code) {
+                    if (code != null) _settings.setLocale(code);
+                  },
+                ),
+              ),
               const Divider(height: 40),
               // NOUVEAU : mode d'affichage
               SwitchListTile(
