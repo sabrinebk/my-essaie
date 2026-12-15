@@ -23,6 +23,7 @@ import 'screens/profile_screen.dart';
 import 'screens/learn_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/unit_list_screen.dart';
+import 'screens/unit_details_screen.dart';
 import 'screens/games_screen.dart';
 
 // MAIN
@@ -200,12 +201,45 @@ class _MainNavigationState extends State<MainNavigation> {
   final GlobalKey<NavigatorState> _learnNavigatorKey =
   GlobalKey<NavigatorState>();
 
-  void _openCurrentLevel() {
-    final levelId = (widget.profile.level ?? 'A1').toUpperCase();
+  Future<void> _openCurrentLevel() async {
+    final fallbackLevel = (widget.profile.level ?? 'A1').toUpperCase();
+    Map<String, dynamic>? next;
+    try {
+      next = await FirestoreService.instance.getNextIncompleteUnit();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Impossible de retrouver ta prochaine leçon : $error')),
+      );
+    }
+
+    if (!mounted) return;
     setState(() => _currentIndex = 1);
-    _learnNavigatorKey.currentState?.push(MaterialPageRoute(
-      builder: (_) => UnitListScreen(levelId: levelId, levelName: levelId),
-    ));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final navigator = _learnNavigatorKey.currentState;
+      if (navigator == null) return;
+
+      if (next != null && next['moduleId'] != null) {
+        navigator.push(MaterialPageRoute(
+          builder: (_) => UnitDetailsScreen(
+            unitTitle: next!['title'] as String,
+            unitNumber: next['number'] as String,
+            unitId: next['unitId'] as String,
+            levelId: next['levelId'] as String,
+            levelName: next['levelName'] as String,
+            initialModuleId: next['moduleId'] as String,
+          ),
+        ));
+      } else {
+        navigator.push(MaterialPageRoute(
+          builder: (_) => UnitListScreen(
+            levelId: fallbackLevel,
+            levelName: fallbackLevel,
+          ),
+        ));
+      }
+    });
   }
 
   List<Widget> get _screens => [
