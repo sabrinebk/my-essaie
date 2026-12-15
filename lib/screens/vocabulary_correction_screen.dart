@@ -135,6 +135,7 @@ class _VocabularyCorrectionScreenState
                     duration: widget.duration,
                     xpEarned: widget.xpEarned,
                     passed: widget.passed,
+                    passThreshold: 70,
                   ),
                   const SizedBox(height: AppDimensions.spaceL),
                   Row(
@@ -272,7 +273,7 @@ class _VocabularyCorrectionScreenState
           Text(
             passed
                 ? 'Bravo ! Le module suivant est débloqué.'
-                : 'Il faut au moins 50 % pour débloquer la suite. Relis les '
+                : 'Il faut au moins 70 % pour débloquer la suite. Relis les '
                 'corrections puis réessaie.',
             textAlign: TextAlign.center,
             style: AppTextStyles.bodySecondary.copyWith(
