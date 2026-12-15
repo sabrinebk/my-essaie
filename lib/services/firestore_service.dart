@@ -551,10 +551,13 @@ class FirestoreService {
       for (final unit in units) {
         if (unit.isLocked || unit.isCompleted) continue;
         final modules = await getModules(level.id, unit.id);
-        final nextModule = modules.cast<module.ModuleModel?>().firstWhere(
-          (item) => item != null && !item.isCompleted && !item.isLocked,
-          orElse: () => null,
-        );
+        module.ModuleModel? nextModule;
+        for (final item in modules) {
+          if (!item.isCompleted && !item.isLocked) {
+            nextModule = item;
+            break;
+          }
+        }
         if (nextModule == null) continue;
         return {
           'levelId': level.id,
