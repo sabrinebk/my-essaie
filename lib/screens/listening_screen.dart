@@ -600,11 +600,6 @@ class _ListeningScreenState extends State<ListeningScreen> {
         ? 0
         : (100 * totalCorrect / totalItems).round();
 
-    final alreadyCompleted = await _firestore.isModuleCompleted(
-      levelId: widget.levelId,
-      unitId: widget.unitId,
-      moduleId: widget.moduleId,
-    );
     try {
       if (totalItems <= 0) {
         throw Exception('Aucun exercice n’a été proposé pour cette leçon.');
@@ -618,7 +613,7 @@ class _ListeningScreenState extends State<ListeningScreen> {
         duration: DateTime.now().difference(_start),
       );
       final passed = attempt['passed'] == true;
-      final xp = passed && !alreadyCompleted ? 5 + (totalCorrect * 2) : 0;
+      final xp = passed && attempt['first_completion'] == true ? 5 + (totalCorrect * 2) : 0;
 
       // Save additional statistics without blocking completion.
       try {
