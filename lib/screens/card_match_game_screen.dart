@@ -24,8 +24,7 @@ class _GameCard {
 
 class CardMatchGameScreen extends StatefulWidget {
   final String level;
-  final int xp;
-  const CardMatchGameScreen({super.key, required this.level, required this.xp});
+  const CardMatchGameScreen({super.key, required this.level});
   @override
   State<CardMatchGameScreen> createState() => _CardMatchGameScreenState();
 }
@@ -95,10 +94,11 @@ class _CardMatchGameScreenState extends State<CardMatchGameScreen> {
     if (_finished) return;
     _finished = true;
     final score = max(0, 120 - _moves * 5).toInt();
+    final earnedXp = 5 + _matchedPairs.length * 3;
     var rewardSaved = true;
     try {
       await FirestoreService.instance.recordGameResult(
-        gameId: 'card_match', score: score, xp: widget.xp,
+        gameId: 'card_match', score: score, xp: earnedXp,
       );
     } catch (error) {
       rewardSaved = false;
@@ -168,7 +168,7 @@ class _CardMatchGameScreenState extends State<CardMatchGameScreen> {
               );
             },
           )),
-          Text('+${widget.xp} XP · ${s('xpWhenDone')}',
+          Text('${s('xpWhenDone')} (+5 à +23 XP)',
             style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
         ]),
       ),
