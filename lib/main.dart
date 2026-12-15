@@ -214,21 +214,22 @@ class _MainNavigationState extends State<MainNavigation> {
     }
 
     if (!mounted) return;
+    final destination = next;
     setState(() => _currentIndex = 1);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final navigator = _learnNavigatorKey.currentState;
       if (navigator == null) return;
 
-      if (next != null && next['moduleId'] != null) {
+      if (destination != null && destination['moduleId'] != null) {
         navigator.push(MaterialPageRoute(
           builder: (_) => UnitDetailsScreen(
-            unitTitle: next!['title'] as String,
-            unitNumber: next['number'] as String,
-            unitId: next['unitId'] as String,
-            levelId: next['levelId'] as String,
-            levelName: next['levelName'] as String,
-            initialModuleId: next['moduleId'] as String,
+            unitTitle: destination['title'] as String,
+            unitNumber: destination['number'] as String,
+            unitId: destination['unitId'] as String,
+            levelId: destination['levelId'] as String,
+            levelName: destination['levelName'] as String,
+            initialModuleId: destination['moduleId'] as String,
           ),
         ));
       } else {
