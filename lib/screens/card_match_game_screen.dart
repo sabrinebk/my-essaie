@@ -1,12 +1,13 @@
 import 'dart:math';
+import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import '../services/firestore_service.dart';
 import '../theme/app_colors.dart';
 
 class _Pair {
   final String word;
-  final String emoji;
-  const _Pair(this.word, this.emoji);
+  final int imageIndex;
+  const _Pair(this.word, this.imageIndex);
 }
 
 class _GameCard {
@@ -14,9 +15,10 @@ class _GameCard {
   final int pairId;
   final String label;
   final bool isPicture;
+  final int? imageIndex;
   bool revealed = false;
   bool matched = false;
-  _GameCard({required this.id, required this.pairId, required this.label, required this.isPicture});
+  _GameCard({required this.id, required this.pairId, required this.label, required this.isPicture, this.imageIndex});
 }
 
 class CardMatchGameScreen extends StatefulWidget {
@@ -29,10 +31,10 @@ class CardMatchGameScreen extends StatefulWidget {
 
 class _CardMatchGameScreenState extends State<CardMatchGameScreen> {
   static const Map<String, List<_Pair>> _decks = {
-    'A1': [_Pair('boy', '👦'), _Pair('apple', '🍎'), _Pair('cat', '🐱'), _Pair('water', '💧'), _Pair('book', '📘'), _Pair('house', '🏠')],
-    'A2': [_Pair('train', '🚆'), _Pair('doctor', '🩺'), _Pair('weather', '🌦️'), _Pair('kitchen', '🍳'), _Pair('ticket', '🎟️'), _Pair('neighbor', '🏡')],
-    'B1': [_Pair('waterfall', '🏞️'), _Pair('campsite', '⛺'), _Pair('suitcase', '🧳'), _Pair('traffic', '🚦'), _Pair('harvest', '🌾'), _Pair('wildlife', '🦌')],
-    'B2': [_Pair('laboratory', '🧪'), _Pair('courtroom', '⚖️'), _Pair('sculpture', '🗿'), _Pair('wildfire', '🔥'), _Pair('construction', '🏗️'), _Pair('negotiation', '🤝')],
+    'A1': [_Pair('boy', 2), _Pair('apple', 0), _Pair('cat', 4), _Pair('water', 19), _Pair('book', 1), _Pair('house', 9)],
+    'A2': [_Pair('train', 18), _Pair('doctor', 7), _Pair('weather', 21), _Pair('kitchen', 10), _Pair('ticket', 16), _Pair('neighbor', 13)],
+    'B1': [_Pair('waterfall', 20), _Pair('campsite', 3), _Pair('suitcase', 15), _Pair('traffic', 17), _Pair('harvest', 8), _Pair('wildlife', 23)],
+    'B2': [_Pair('laboratory', 11), _Pair('courtroom', 6), _Pair('sculpture', 14), _Pair('wildfire', 22), _Pair('construction', 5), _Pair('negotiation', 12)],
   };
 
   late List<_GameCard> _cards;
@@ -51,7 +53,7 @@ class _CardMatchGameScreenState extends State<CardMatchGameScreen> {
     var id = 0;
     for (var i = 0; i < pairs.length; i++) {
       cards.add(_GameCard(id: id++, pairId: i, label: pairs[i].word, isPicture: false));
-      cards.add(_GameCard(id: id++, pairId: i, label: pairs[i].emoji, isPicture: true));
+      cards.add(_GameCard(id: id++, pairId: i, label: '', isPicture: true, imageIndex: pairs[i].imageIndex));
     }
     cards.shuffle(Random());
     setState(() {
@@ -151,11 +153,11 @@ class _CardMatchGameScreenState extends State<CardMatchGameScreen> {
                   alignment: Alignment.center,
                   padding: const EdgeInsets.all(8),
                   child: visible
-                    ? FittedBox(child: Text(card.label, style: TextStyle(
-                        fontSize: card.isPicture ? 38 : 17,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      )))
+                    ? (card.isPicture
+                        ? _AtlasImage(index: card.imageIndex!)
+                        : FittedBox(child: Text(card.label, style: const TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary,
+                          ))))
                     : const Icon(Icons.help_outline_rounded, size: 32, color: AppColors.textHint),
                 ),
               );
@@ -167,4 +169,66 @@ class _CardMatchGameScreenState extends State<CardMatchGameScreen> {
       ),
     );
   }
+}
+
+
+class _AtlasImage extends StatefulWidget {
+  final int index;
+  const _AtlasImage({required this.index});
+  @override
+  State<_AtlasImage> createState() => _AtlasImageState();
+}
+
+class _AtlasImageState extends State<_AtlasImage> {
+  ui.Image? _image;
+  ImageStream? _stream;
+  ImageStreamListener? _listener;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = const AssetImage('assets/games/cards_atlas.webp')
+        .resolve(createLocalImageConfiguration(context));
+    if (_stream?.key == next.key) return;
+    if (_stream != null && _listener != null) _stream!.removeListener(_listener!);
+    _stream = next;
+    _listener = ImageStreamListener((info, synchronousCall) {
+      if (mounted) setState(() => _image = info.image);
+    });
+    next.addListener(_listener!);
+  }
+
+  @override
+  void dispose() {
+    if (_stream != null && _listener != null) _stream!.removeListener(_listener!);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final image = _image;
+    if (image == null) return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: SizedBox.expand(
+        child: CustomPaint(painter: _AtlasPainter(image, widget.index)),
+      ),
+    );
+  }
+}
+
+class _AtlasPainter extends CustomPainter {
+  final ui.Image image;
+  final int index;
+  const _AtlasPainter(this.image, this.index);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final source = Rect.fromLTWH((index % 6) * 96.0, (index ~/ 6) * 96.0, 96, 96);
+    canvas.drawImageRect(image, source, Offset.zero & size, Paint()..filterQuality = FilterQuality.medium);
+  }
+
+  @override
+  bool shouldRepaint(covariant _AtlasPainter oldDelegate) =>
+      oldDelegate.image != image || oldDelegate.index != index;
 }
