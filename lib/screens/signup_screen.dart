@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../theme/app_colors.dart';
+import '../core/app_strings.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_dimensions.dart';
 import '../services/firestore_service.dart';
@@ -98,6 +99,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -137,42 +139,42 @@ class _SignupScreenState extends State<SignupScreen> {
 
                 const SizedBox(height: AppDimensions.spaceM),
 
-                const Text(
-                  'Rejoignez-nous',
+                Text(
+                  s('signupBadge'),
                   textAlign: TextAlign.center,
                   style: AppTextStyles.badge,
                 ),
 
                 const SizedBox(height: AppDimensions.spaceM),
 
-                const Text(
-                  'Crée ton compte',
+                Text(
+                  s('signupTitle'),
                   textAlign: TextAlign.center,
                   style: AppTextStyles.h1,
                 ),
 
                 const SizedBox(height: AppDimensions.spaceS),
 
-                const Text(
-                  'Ton aventure en anglais commence ici.',
+                Text(
+                  s('signupSubtitle'),
                   textAlign: TextAlign.center,
                   style: AppTextStyles.bodySecondary,
                 ),
 
                 const SizedBox(height: AppDimensions.spaceXL),
 
-                _fieldLabel('Nom complet'),
+                _fieldLabel(s('fullName')),
                 TextFormField(
                   controller: fullNameController,
                   keyboardType: TextInputType.name,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    hintText: 'Ex : Sarah Benali',
+                  decoration: InputDecoration(
+                    hintText: s('fullNameHint'),
                     prefixIcon: Icon(Icons.person_outline),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().length < 3) {
-                      return 'Saisis ton nom complet.';
+                      return s('fullNameError');
                     }
                     return null;
                   },
@@ -180,19 +182,19 @@ class _SignupScreenState extends State<SignupScreen> {
 
                 const SizedBox(height: AppDimensions.spaceM),
 
-                _fieldLabel('Adresse e-mail'),
+                _fieldLabel(s('emailLabel')),
                 TextFormField(
                   controller: emailController,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    hintText: 'example@gmail.com',
+                  decoration: InputDecoration(
+                    hintText: s('emailHint'),
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
                   validator: (value) {
                     if (value == null ||
                         !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                             .hasMatch(value.trim())) {
-                      return 'Adresse e-mail invalide.';
+                      return s('invalidEmail');
                     }
                     return null;
                   },
@@ -200,13 +202,13 @@ class _SignupScreenState extends State<SignupScreen> {
 
                 const SizedBox(height: AppDimensions.spaceM),
 
-                _fieldLabel('Mot de passe'),
+                _fieldLabel(s('passwordLabel')),
                 TextFormField(
                   controller: passwordController,
                   obscureText: obscurePassword,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
-                    hintText: 'Créer un mot de passe fort',
+                    hintText: s('createStrongPassword'),
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -221,31 +223,31 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                   validator: (_) => isStrongPassword
                       ? null
-                      : 'Le mot de passe ne respecte pas les critères.',
+                      : s('passwordCriteriaError'),
                 ),
 
                 const SizedBox(height: AppDimensions.spaceS),
 
-                _passwordRule('8 caractères minimum',
+                _passwordRule(s('passwordMin'),
                     passwordController.text.length >= 8),
-                _passwordRule('Une majuscule (A-Z)',
+                _passwordRule(s('passwordUpper'),
                     RegExp(r'[A-Z]').hasMatch(passwordController.text)),
-                _passwordRule('Une minuscule (a-z)',
+                _passwordRule(s('passwordLower'),
                     RegExp(r'[a-z]').hasMatch(passwordController.text)),
-                _passwordRule('Un chiffre (0-9)',
+                _passwordRule(s('passwordNumber'),
                     RegExp(r'[0-9]').hasMatch(passwordController.text)),
-                _passwordRule('Un caractère spécial',
+                _passwordRule(s('passwordSpecial'),
                     RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=/\\[\];]')
                         .hasMatch(passwordController.text)),
 
                 const SizedBox(height: AppDimensions.spaceM),
 
-                _fieldLabel('Confirmer le mot de passe'),
+                _fieldLabel(s('confirmPassword')),
                 TextFormField(
                   controller: confirmPasswordController,
                   obscureText: obscureConfirmPassword,
                   decoration: InputDecoration(
-                    hintText: 'Retape ton mot de passe',
+                    hintText: s('repeatPassword'),
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -261,10 +263,10 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Confirme ton mot de passe.';
+                      return s('confirmPasswordError');
                     }
                     if (value != passwordController.text) {
-                      return 'Les mots de passe ne correspondent pas.';
+                      return s('passwordMismatch');
                     }
                     return null;
                   },
@@ -280,7 +282,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         ? const CircularProgressIndicator(
                             color: Colors.white,
                           )
-                        : const Text('Créer mon compte'),
+                        : Text(s('createAccount')),
                   ),
                 ),
 
@@ -289,8 +291,8 @@ class _SignupScreenState extends State<SignupScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Vous avez déjà un compte ? ',
+                    Text(
+                      s('alreadyHaveAccount') + ' ',
                       style: AppTextStyles.bodySecondary,
                     ),
                     GestureDetector(
@@ -303,7 +305,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         );
                       },
                       child: Text(
-                        'Se connecter',
+                        s('loginButton'),
                         style: AppTextStyles.label.copyWith(
                           color: AppColors.primary,
                         ),
