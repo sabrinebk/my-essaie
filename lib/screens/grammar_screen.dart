@@ -29,6 +29,7 @@ class _GrammarScreenState extends State<GrammarScreen> {
   String? _error;
   Map<String, dynamic>? _content;
   List<Map<String, dynamic>> _exercises = [];
+  final List<ModuleCorrection> _corrections = [];
   int _exerciseIndex = 0;
   String? _selected;
   bool _checked = false;
@@ -131,8 +132,17 @@ class _GrammarScreenState extends State<GrammarScreen> {
 
   void _checkAnswer() {
     if (_selected == null || _checked || _exercises.isEmpty) return;
-    final correct = _selected == _exercises[_exerciseIndex]['answer'];
+    final exercise = _exercises[_exerciseIndex];
+    final answer = exercise['answer']?.toString() ?? '';
+    final correct = _selected == answer;
     if (correct) _correctCount++;
+    _corrections.add(ModuleCorrection(
+      question: exercise['question']?.toString() ?? '',
+      userAnswer: _selected ?? '',
+      correctAnswer: answer,
+      explanation: exercise['explanation']?.toString() ?? '',
+      isCorrect: correct,
+    ));
     setState(() => _checked = true);
   }
 
@@ -226,6 +236,16 @@ class _GrammarScreenState extends State<GrammarScreen> {
         duration: _elapsed,
         xpEarned: _xpEarned,
         passed: _percentage >= 50,
+        corrections: _corrections,
+        onRetry: () => Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => GrammarScreen(
+            levelId: widget.levelId,
+            unitId: widget.unitId,
+            moduleId: widget.moduleId,
+            moduleTitle: widget.moduleTitle,
+            topic: widget.topic,
+          )),
+        ),
       );
     }
 
