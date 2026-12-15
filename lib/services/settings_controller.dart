@@ -33,6 +33,7 @@ class SettingsController extends ChangeNotifier {
   ];
 
   static const String _themePreferenceKey = 'fluingua_theme_mode';
+  static const String _localePreferenceKey = 'fluingua_locale';
 
   ThemeMode get themeMode => _themeMode;
   bool get soundEnabled => _soundEnabled;
@@ -53,12 +54,18 @@ class SettingsController extends ChangeNotifier {
     try {
       final preferences = await SharedPreferences.getInstance();
       final savedMode = preferences.getString(_themePreferenceKey);
+      final savedLocale = preferences.getString(_localePreferenceKey);
+      if (savedLocale != null && supportedLanguageCodes.contains(savedLocale)) {
+        _localeCode = savedLocale;
+      }
       if (savedMode == 'dark' || savedMode == 'light') {
         _themeMode = savedMode == 'dark' ? ThemeMode.dark : ThemeMode.light;
         notifyListeners();
+      } else if (savedLocale != null && supportedLanguageCodes.contains(savedLocale)) {
+        notifyListeners();
       }
     } catch (error) {
-      debugPrint('THÈME : lecture locale impossible ($error)');
+      debugPrint('RÉGLAGES : lecture locale impossible ($error)');
     }
   }
 
@@ -71,6 +78,15 @@ class SettingsController extends ChangeNotifier {
       );
     } catch (error) {
       debugPrint('THÈME : sauvegarde locale impossible ($error)');
+    }
+  }
+
+  Future<void> _persistLocaleLocally(String code) async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString(_localePreferenceKey, code);
+    } catch (error) {
+      debugPrint('LANGUE : sauvegarde locale impossible ($error)');
     }
   }
 
@@ -87,7 +103,7 @@ class SettingsController extends ChangeNotifier {
     final hour = (settings['reminderHour'] as num?)?.toInt() ?? 19;
     final minute = (settings['reminderMinute'] as num?)?.toInt() ?? 0;
     final savedLocale = settings['locale']?.toString();
-    final locale = supportedLanguageCodes.contains(savedLocale) ? savedLocale! : 'fr';
+    final locale = supportedLanguageCodes.contains(savedLocale) ? savedLocale! : _localeCode;
 
     final changed = mode != _themeMode ||
         sound != _soundEnabled ||
@@ -119,6 +135,7 @@ class SettingsController extends ChangeNotifier {
     if (!supportedLanguageCodes.contains(code) || code == _localeCode) return;
     _localeCode = code;
     notifyListeners();
+    await _persistLocaleLocally(code);
     await _save({'locale': code});
   }
 
