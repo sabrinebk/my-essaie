@@ -95,13 +95,21 @@ class _PlacementResultViewState extends State<PlacementResultView> {
           'correct': answer.isCorrect,
         }).toList(),
       );
-      if (saved['level']?.toString().toUpperCase() != widget.level.toUpperCase()) {
-        throw Exception('Le niveau calculé par le serveur ne correspond pas au résultat affiché.');
+      // Le backend est la source de vérité pour le placement.
+      // Il peut retourner le niveau déjà enregistré si le test a été validé
+      // précédemment (requête rejouée, délai réseau ou double soumission).
+      // Dans ce cas, ne pas bloquer la navigation sur une différence avec
+      // le niveau recalculé localement : synchroniser le profil avec le niveau
+      // confirmé par le serveur.
+      final serverLevel = saved['level']?.toString().trim().toUpperCase();
+      if (serverLevel == null || !kLevels.contains(serverLevel)) {
+        throw Exception('Le serveur a retourné un niveau invalide : ${saved['level']}');
       }
-      // Synchronise aussi le document Firestore écouté par AuthGate.
-      // Dès que placementCompleted passe à true, AuthGate affiche MainNavigation
-      // (dashboard, apprentissage, jeux et profil) pour cet utilisateur.
-      await firestore.saveLevel(widget.level);
+
+      // /progress/placement a déjà enregistré level et placementCompleted
+      // dans le profil Firestore côté serveur. AuthGate écoute ce document
+      // et ouvre automatiquement MainNavigation (dashboard).
+      // Ne pas réécrire le niveau côté client : le serveur reste la référence.
       await firestore.touchStreak();
 
       if (!mounted) return;
