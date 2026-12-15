@@ -75,9 +75,12 @@ class _BalloonGameScreenState extends State<BalloonGameScreen> with SingleTicker
           xp: earnedXp,
         );
       } catch (error) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Récompense non enregistrée : $error')),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Récompense non enregistrée : $error')),
+          );
+          _end(false);
+        }
         return;
       }
       if (mounted) _end(true, xp: earnedXp);
