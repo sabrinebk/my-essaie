@@ -211,53 +211,11 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
-  Future<void> _continueCurrentModule() async {
-    final fallbackLevel = (widget.profile.level ?? 'A1').toUpperCase();
-    Map<String, dynamic>? next;
-    try {
-      next = await FirestoreService.instance.getNextIncompleteUnit();
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Impossible de retrouver ta prochaine leçon : $error')),
-      );
-    }
-
-    if (!mounted) return;
-    final destination = next;
-    setState(() => _currentIndex = 1);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final navigator = _learnNavigatorKey.currentState;
-      if (navigator == null) return;
-
-      if (destination != null && destination['moduleId'] != null) {
-        navigator.push(MaterialPageRoute(
-          builder: (_) => UnitDetailsScreen(
-            unitTitle: destination['title'] as String,
-            unitNumber: destination['number'] as String,
-            unitId: destination['unitId'] as String,
-            levelId: destination['levelId'] as String,
-            levelName: destination['levelName'] as String,
-            initialModuleId: destination['moduleId'] as String,
-          ),
-        ));
-      } else {
-        navigator.push(MaterialPageRoute(
-          builder: (_) => UnitListScreen(
-            levelId: fallbackLevel,
-            levelName: fallbackLevel,
-          ),
-        ));
-      }
-    });
-  }
-
   List<Widget> get _screens => [
     DashboardScreen(
       profile: widget.profile,
       onViewPath: _openCurrentLevel,
-      onContinueLearning: _continueCurrentModule,
+      onContinueLearning: _openCurrentLevel,
     ),
 
     Navigator(
