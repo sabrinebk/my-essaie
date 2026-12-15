@@ -23,7 +23,6 @@ import 'screens/profile_screen.dart';
 import 'screens/learn_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/unit_list_screen.dart';
-import 'screens/unit_details_screen.dart';
 import 'screens/games_screen.dart';
 
 // MAIN
