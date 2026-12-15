@@ -186,6 +186,8 @@ class MainNavigation extends StatefulWidget {
       _MainNavigationState();
 }
 
+enum _AppMenuAction { profile, toggleTheme, logout }
+
 class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
 
@@ -236,8 +238,53 @@ class _MainNavigationState extends State<MainNavigation> {
     ),
   ];
 
+  Future<void> _confirmLogout() async {
+    final s = AppStrings.of(context);
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(s('logout')),
+        content: const Text('Voulez-vous vraiment vous déconnecter ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(s('logout')),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldLogout != true || !mounted) return;
+    SettingsController.instance.reset();
+    await FirebaseAuth.instance.signOut();
+  }
+
+  Future<void> _handleMenuAction(_AppMenuAction action) async {
+    switch (action) {
+      case _AppMenuAction.profile:
+        setState(() => _currentIndex = 3);
+        break;
+      case _AppMenuAction.toggleTheme:
+        final settings = SettingsController.instance;
+        await settings.setThemeMode(
+          settings.themeMode == ThemeMode.dark
+              ? ThemeMode.light
+              : ThemeMode.dark,
+        );
+        break;
+      case _AppMenuAction.logout:
+        await _confirmLogout();
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -257,6 +304,59 @@ class _MainNavigationState extends State<MainNavigation> {
         }
       },
       child: Scaffold(
+        appBar: AppBar(
+          title: const Text('FluIngUA'),
+          actions: [
+            PopupMenuButton<_AppMenuAction>(
+              tooltip: 'Menu',
+              onSelected: _handleMenuAction,
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: _AppMenuAction.profile,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.person_outline),
+                      const SizedBox(width: 12),
+                      Text(s('profile')),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: _AppMenuAction.toggleTheme,
+                  child: Row(
+                    children: [
+                      Icon(
+                        SettingsController.instance.themeMode == ThemeMode.dark
+                            ? Icons.light_mode_outlined
+                            : Icons.dark_mode_outlined,
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        SettingsController.instance.themeMode == ThemeMode.dark
+                            ? 'Mode clair'
+                            : 'Mode sombre',
+                      ),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(),
+                PopupMenuItem(
+                  value: _AppMenuAction.logout,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.logout, color: AppColors.error),
+                      const SizedBox(width: 12),
+                      Text(
+                        s('logout'),
+                        style: const TextStyle(color: AppColors.error),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
         body: IndexedStack(
           index: _currentIndex,
           children: _screens,
