@@ -128,7 +128,9 @@ def record_module_attempt(req: ModuleAttemptRequest, user=Depends(current_user))
             }, merge=True)
         return first_completion
 
-    first_completion = persist_completion(database.transaction())
+    first_completion = (
+        persist_completion(database.transaction()) if passed else False
+    )
 
     if passed:
         unit_ref = (
