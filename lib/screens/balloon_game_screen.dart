@@ -29,7 +29,7 @@ class _BalloonGameScreenState extends State<BalloonGameScreen> with SingleTicker
 
   void _restart() {
     _rounds = (List.of(widget.words)..shuffle()).take(3).map((w) => w.toUpperCase()).toList();
-    _round = 0; _hearts = 3; _load();
+    _round = 0; _hearts = 3; _checking = false; _load();
   }
 
   void _load() {
