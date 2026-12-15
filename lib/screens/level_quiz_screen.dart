@@ -29,6 +29,7 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
   bool _checked = false;
   int _index = 0;
   int _correct = 0;
+  int _xpEarned = 0;
   String? _error;
 
   @override
@@ -128,16 +129,19 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
     final passed = _correct / _questions.length >= 0.7;
     final duration = DateTime.now().difference(_startedAt);
     try {
-      await ApiService.instance.recordLevelQuiz(
+      final result = await ApiService.instance.recordLevelQuiz(
         level: widget.levelId,
         score: _correct,
         total: _questions.length,
         duration: duration,
       );
-      if (passed) {
-        await FirestoreService.instance.addXp(10);
+      final firstPass = result['first_pass'] == true;
+      final xp = firstPass ? 25 : 0;
+      if (xp > 0) {
+        await FirestoreService.instance.addXp(xp);
         await FirestoreService.instance.touchStreak();
       }
+      _xpEarned = xp;
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -156,6 +160,7 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
       _checked = false;
       _index = 0;
       _correct = 0;
+      _xpEarned = 0;
       _error = null;
     });
   }
@@ -205,7 +210,7 @@ class _LevelQuizScreenState extends State<LevelQuizScreen> {
               Text('Durée : ${_duration(DateTime.now().difference(_startedAt))}'),
               const SizedBox(height: 12),
               Text(passed
-                  ? 'Le niveau suivant est maintenant débloqué. +25 XP'
+                  ? 'Le niveau suivant est maintenant débloqué. +$_xpEarned XP'
                   : 'Il faut obtenir au moins 70 % pour valider ce niveau. Tu peux refaire le quiz.'),
               const SizedBox(height: 24),
               if (passed)
