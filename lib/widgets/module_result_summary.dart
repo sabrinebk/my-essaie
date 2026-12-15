@@ -88,7 +88,7 @@ class ModuleResultSummary extends StatelessWidget {
           Text(
             passed
                 ? 'Ta progression a été enregistrée.'
-                : 'Il faut obtenir au moins 60 % pour valider ce module. Tu peux le refaire.',
+                : 'Il faut obtenir au moins 50 % pour valider ce module. Tu peux le refaire.',
             textAlign: TextAlign.center,
             style: AppTextStyles.bodySecondary,
           ),
