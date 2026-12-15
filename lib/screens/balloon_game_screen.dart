@@ -44,7 +44,7 @@ class _BalloonGameScreenState extends State<BalloonGameScreen> with SingleTicker
   @override
   void dispose() { _timer?.cancel(); _fly.dispose(); super.dispose(); }
 
-  void _pop(int i) {
+  Future<void> _pop(int i) async {
     if (_peek || _popped.contains(i) || _checking) return;
     if (_letters[i] != _word[_typed]) {
       setState(() => _hearts--);
@@ -62,20 +62,24 @@ class _BalloonGameScreenState extends State<BalloonGameScreen> with SingleTicker
         _load();
       } else {
         completed = true;
+        _checking = true;
       }
     });
 
     if (completed) {
-      FirestoreService.instance.recordGameResult(
-        gameId: 'balloon',
-        score: _rounds.length * 10,
-        xp: widget.xp,
-      ).catchError((Object error) {
+      try {
+        await FirestoreService.instance.recordGameResult(
+          gameId: 'balloon',
+          score: _rounds.length * 10,
+          xp: widget.xp,
+        );
+      } catch (error) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Récompense non enregistrée : $error')),
         );
-      });
-      _end(true);
+        return;
+      }
+      if (mounted) _end(true);
     }
   }
 
@@ -141,7 +145,7 @@ class _BalloonGameScreenState extends State<BalloonGameScreen> with SingleTicker
   Widget _balloon(int i) {
     const colors = [AppColors.primary, Color(0xFFFF8A50), Color(0xFFFFB300), Color(0xFFE64A19)];
     return GestureDetector(
-      onTapDown: (_) => _pop(i),
+      onTapDown: (_) { _pop(i); },
       child: Column(children: [
         Container(
           width: 70, height: 84, alignment: Alignment.center,
