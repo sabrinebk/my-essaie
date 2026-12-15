@@ -115,9 +115,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Center(child: Text(p.email, style: AppTextStyles.bodySecondary.copyWith(color: c.textSecondary))),
               const SizedBox(height: AppDimensions.spaceL),
               Row(children: [
-                _Stat('Niveau', p.level ?? '—'),
+                _Stat(s('level'), p.level ?? '—'),
                 _Stat('XP', '${p.xp}'),
-                _Stat('Série', '${p.streak} 🔥'),
+                _Stat(s('streak'), '${p.streak} 🔥'),
               ]),
               const SizedBox(height: AppDimensions.spaceS),
               StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
@@ -135,14 +135,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       (data['completedModules'] as List?)?.length ?? 0;
 
                   return Row(children: [
-                    _Stat('Unités terminées', completedUnits.toString()),
-                    _Stat('Mots maîtrisés', p.wordsMastered.toString()),
-                    _Stat('Modules validés', completedModules.toString()),
+                    _Stat(s('completedUnits'), completedUnits.toString()),
+                    _Stat(s('wordsMastered'), p.wordsMastered.toString()),
+                    _Stat(s('completedModules'), completedModules.toString()),
                   ]);
                 },
               ),
               const SizedBox(height: AppDimensions.spaceL),
-              Text('Récompenses', style: AppTextStyles.label.copyWith(color: c.textPrimary)),
+              Text(s('rewards'), style: AppTextStyles.label.copyWith(color: c.textPrimary)),
               const SizedBox(height: AppDimensions.spaceS),
               p.badges.isEmpty
                   ? Text('Gagne de l\'XP pour débloquer des badges !',
@@ -181,7 +181,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeThumbColor: AppColors.primary,
-                title: const Text('Mode sombre (bêta)'),
+                title: Text(s('darkMode')),
                 value: _settings.themeMode == ThemeMode.dark,
                 onChanged: (v) => _settings.setThemeMode(v ? ThemeMode.dark : ThemeMode.light),
               ),
@@ -189,8 +189,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeThumbColor: AppColors.primary,
-                title: const Text('Son et prononciation'),
-                subtitle: const Text('Lecture audio automatique des mots'),
+                title: Text(s('soundTitle')),
+                subtitle: Text(s('soundSubtitle')),
                 value: _settings.soundEnabled,
                 onChanged: _settings.setSoundEnabled,
               ),
@@ -198,55 +198,55 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeThumbColor: AppColors.primary,
-                title: Text('Rappel quotidien (${_settings.reminderLabel})'),
+                title: Text(s('dailyReminder').replaceAll('{time}', _settings.reminderLabel)),
                 value: _settings.remindersEnabled,
                 onChanged: _toggleReminders,
               ),
               if (_settings.remindersEnabled)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Heure du rappel'),
+                  title: Text(s('reminderTime')),
                   trailing: Text(_settings.reminderLabel,
                       style: AppTextStyles.label.copyWith(color: AppColors.primary)),
                   onTap: _pickReminderTime,
                 ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Audios téléchargés'),
+                title: Text(s('downloadedAudio')),
                 subtitle: Text('${(_cacheBytes / 1024).toStringAsFixed(0)} Ko sur l\'appareil'),
                 trailing: TextButton(
                   onPressed: () async { await AudioService.instance.clearCache(); _refreshCache(); },
-                  child: const Text('Vider'),
+                  child: Text(s('clear')),
                 ),
               ),
               const Divider(height: 40),
               // NOUVEAU : compte
-              Text('Compte', style: AppTextStyles.label.copyWith(color: c.textPrimary)),
+              Text(s('account'), style: AppTextStyles.label.copyWith(color: c.textPrimary)),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.badge_outlined),
-                title: const Text('Détails du compte'),
+                title: Text(s('accountDetails')),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _open(AccountDetailsScreen(profile: p)),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.lock_outline_rounded),
-                title: const Text('Changer le mot de passe'),
+                title: Text(s('changePassword')),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _open(const ChangePasswordScreen()),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.shield_outlined),
-                title: const Text('Confidentialité et données'),
+                title: Text(s('privacyData')),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _open(const PrivacyDataScreen()),
               ),
               const SizedBox(height: AppDimensions.spaceL),
               OutlinedButton.icon(
                 icon: const Icon(Icons.logout),
-                label: const Text('Se déconnecter'),
+                label: Text(s('logout')),
                 onPressed: () async {
                   Navigator.popUntil(context, (r) => r.isFirst); // revient à AuthGate
                   _settings.reset();
