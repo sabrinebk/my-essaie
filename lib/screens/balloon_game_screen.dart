@@ -8,8 +8,7 @@ import '../theme/app_colors.dart';
 class BalloonGameScreen extends StatefulWidget {
   final String level;
   final List<String> words;
-  final int xp;
-  const BalloonGameScreen({super.key, required this.level, required this.words, required this.xp});
+  const BalloonGameScreen({super.key, required this.level, required this.words});
   @override
   State<BalloonGameScreen> createState() => _BalloonGameScreenState();
 }
@@ -67,11 +66,12 @@ class _BalloonGameScreenState extends State<BalloonGameScreen> with SingleTicker
     });
 
     if (completed) {
+      final earnedXp = 3 + _rounds.length * 3;
       try {
         await FirestoreService.instance.recordGameResult(
           gameId: 'balloon',
           score: _rounds.length * 10,
-          xp: widget.xp,
+          xp: earnedXp,
         );
       } catch (error) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
@@ -79,18 +79,18 @@ class _BalloonGameScreenState extends State<BalloonGameScreen> with SingleTicker
         );
         return;
       }
-      if (mounted) _end(true);
+      if (mounted) _end(true, xp: earnedXp);
     }
   }
 
-  void _end(bool won) {
+  void _end(bool won, {int xp = 0}) {
     final s = AppStrings.of(context);
     showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (dialog) => AlertDialog(
         title: Text(won ? '🎉 ${s('completed')}' : '💥 ${s('tryAgain')}', textAlign: TextAlign.center),
-        content: won ? Text('+${widget.xp} XP', textAlign: TextAlign.center,
+        content: won ? Text('+$xp XP', textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: AppColors.primary)) : null,
         actions: [
           TextButton(onPressed: () { Navigator.pop(dialog); Navigator.pop(context); }, child: Text(s('back'))),
