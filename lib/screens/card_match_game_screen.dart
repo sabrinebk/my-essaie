@@ -114,7 +114,7 @@ class _CardMatchGameScreenState extends State<CardMatchGameScreen> {
       builder: (dialog) => AlertDialog(
         icon: const Icon(Icons.emoji_events_rounded, color: AppColors.warning, size: 58),
         title: Text(s('congratulations'), textAlign: TextAlign.center),
-        content: Text(rewardSaved ? '${s('allPairsFound')}\\n+${widget.xp} XP' : s('xpNotSaved'),
+        content: Text(rewardSaved ? '${s('allPairsFound')}\\n+${earnedXp} XP' : s('xpNotSaved'),
           textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
         actions: [
           TextButton(onPressed: () { Navigator.pop(dialog); Navigator.pop(context); }, child: Text(s('return'))),
