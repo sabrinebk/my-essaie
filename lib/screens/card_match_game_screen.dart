@@ -134,7 +134,7 @@ class _CardMatchGameScreenState extends State<CardMatchGameScreen> {
         child: Column(children: [
           Text(s('matchInstructions'), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          Text('Paires trouvées : ${_matchedPairs.length}/6  ·  Coups : ${_moves}',
+          Text('${s('pairsFound')} : ${_matchedPairs.length}/6  ·  ${s('moves')} : ${_moves}',
             style: const TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 14),
           Expanded(child: GridView.builder(
