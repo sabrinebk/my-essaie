@@ -29,7 +29,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
 
   void _newGame() {
     final words = (List.of(widget.words)..shuffle()).take(5).map((w) => w.toUpperCase()).toList();
-    _size = max(8, words.map((w) => w.length).reduce(max));
+    _size = max(8, words.map((w) => w.length).reduce(max)).toInt();
     _grid = List.filled(_size * _size, '');
     _targets.clear(); _found.clear();
     final dirs = [const Point(1, 0), const Point(0, 1),
@@ -57,8 +57,8 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
   }
 
   Point<int> _cell(Offset p, double side) => Point(
-    (p.dx / side * _size).floor().clamp(0, _size - 1),
-    (p.dy / side * _size).floor().clamp(0, _size - 1),
+    (p.dx / side * _size).floor().clamp(0, _size - 1).toInt(),
+    (p.dy / side * _size).floor().clamp(0, _size - 1).toInt(),
   );
 
   void _drag(Offset position, double side) {
