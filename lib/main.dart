@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -13,6 +14,7 @@ import 'models/user_profile.dart';
 
 import 'services/firestore_service.dart';
 import 'services/settings_controller.dart';
+import 'core/app_strings.dart';
 
 import 'screens/welcome_screen.dart';
 import 'screens/profile_setup_screen.dart';
@@ -57,6 +59,13 @@ class MyApp extends StatelessWidget {
       builder: (context, _) => MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'FluIngUA',
+        locale: Locale(SettingsController.instance.localeCode),
+        supportedLocales: SettingsController.supportedLocales,
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: SettingsController.instance.themeMode,
@@ -282,22 +291,22 @@ class _MainNavigationState extends State<MainNavigation> {
             BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
               activeIcon: Icon(Icons.home),
-              label: 'Accueil',
+              label: AppStrings.of(context)('home'),
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.school_outlined),
               activeIcon: Icon(Icons.school),
-              label: 'Apprendre',
+              label: AppStrings.of(context)('learn'),
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.sports_esports_outlined),
               activeIcon: Icon(Icons.sports_esports),
-              label: 'Jeux',
+              label: AppStrings.of(context)('games'),
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.person_outline),
               activeIcon: Icon(Icons.person),
-              label: 'Profil',
+              label: AppStrings.of(context)('profile'),
             ),
           ],
         ),
