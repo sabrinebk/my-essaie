@@ -250,12 +250,6 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
     final total = lesson.exercises.length;
     final correct = _attempts.where((attempt) => attempt.isCorrect).length;
     final percentage = total == 0 ? 0 : (correct * 100 / total).round();
-    final alreadyCompleted = await VocabularyService.instance.isModuleCompleted(
-      levelId: widget.levelId,
-      unitId: widget.unitId,
-      moduleId: widget.moduleId,
-    );
-
     Map<String, dynamic> serverAttempt;
     try {
       serverAttempt = await ApiService.instance.recordModuleAttempt(
@@ -277,7 +271,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
     final passed = serverAttempt['passed'] == true;
 
     // XP seulement la première fois que le serveur valide le module.
-    final xpEarned = passed && !alreadyCompleted ? correct * kXpPerCorrect : 0;
+    final xpEarned = passed && serverAttempt['first_completion'] == true ? correct * kXpPerCorrect : 0;
 
     // Mots maîtrisés = mots des exercices réussis.
     final mastered = <String>{};
