@@ -283,6 +283,7 @@ class ApiService {
     required int score,
     required int total,
     required Duration duration,
+    String? moduleType,
   }) async {
     await _ensureOnline();
     final now = DateTime.now();
@@ -296,6 +297,7 @@ class ApiService {
         'level': level.toUpperCase(),
         'unit_id': unitId,
         'module_id': moduleId,
+        if (moduleType != null) 'module_type': moduleType,
         'score': score,
         'total': total,
         'duration_seconds': duration.inSeconds,
