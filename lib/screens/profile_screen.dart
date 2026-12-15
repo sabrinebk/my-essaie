@@ -79,7 +79,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final p = snapshot.data ?? widget.profile;
 
         return Scaffold(
-          appBar: AppBar(title: Text(s('profile'))),
           body: ListenableBuilder(
             listenable: _settings,
             builder: (context, _) => ListView(padding: const EdgeInsets.all(AppDimensions.padding), children: [
