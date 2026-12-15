@@ -106,9 +106,10 @@ class _BalloonGameScreenState extends State<BalloonGameScreen> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return Scaffold(
       backgroundColor: AppColors.warmBackground,
-      appBar: AppBar(title: Text('Balloon Pop 🎈 ${widget.level}')),
+      appBar: AppBar(title: Text('${s('balloonPop')} 🎈 ${widget.level}')),
       body: SafeArea(child: Directionality(
         textDirection: TextDirection.ltr,
         child: Column(children: [
