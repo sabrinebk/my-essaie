@@ -69,7 +69,7 @@ class AppStrings {
       'passwordMin': '8 caractères minimum', 'passwordUpper': 'Une majuscule (A-Z)', 'passwordLower': 'Une minuscule (a-z)',
       'passwordNumber': 'Un chiffre (0-9)', 'passwordSpecial': 'Un caractère spécial', 'confirmPassword': 'Confirmer le mot de passe',
       'repeatPassword': 'Retape ton mot de passe', 'confirmPasswordError': 'Confirme ton mot de passe.', 'passwordMismatch': 'Les mots de passe ne correspondent pas.',
-      'createAccount': 'Créer mon compte', 'alreadyHaveAccount': 'Vous avez déjà un compte ?';
+      'createAccount': 'Créer mon compte', 'alreadyHaveAccount': 'Vous avez déjà un compte ?',
     };
     var value = (language[key] ?? extraLanguage[key] ??
         (_catalog['en'] as Map<String, dynamic>)[key] ??
