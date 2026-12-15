@@ -11,6 +11,7 @@ import '../theme/app_text_styles.dart';
 import '../theme/app_dimensions.dart';
 import '../services/firestore_service.dart';
 import 'unit_list_screen.dart';
+import 'personal_vocabulary_screen.dart';
 
 class LearnScreen extends StatelessWidget {
   const LearnScreen({super.key});
@@ -61,6 +62,27 @@ class LearnScreen extends StatelessWidget {
               Text(
                 s('learnSubtitle'),
                 style: AppTextStyles.bodySecondary,
+              ),
+
+              const SizedBox(height: AppDimensions.spaceM),
+
+              // Personal vocabulary notebook (local SQLite, scoped per account).
+              Card(
+                color: AppColors.surface,
+                child: ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: AppColors.primaryLight,
+                    child: Icon(Icons.menu_book_rounded, color: AppColors.primary),
+                  ),
+                  title: const Text('Mon vocabulaire'),
+                  subtitle: const Text('Enregistre tes propres mots et traductions.'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const PersonalVocabularyScreen(),
+                    ),
+                  ),
+                ),
               ),
 
               const SizedBox(height: AppDimensions.spaceM),
