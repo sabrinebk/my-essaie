@@ -51,6 +51,7 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
   final DateTime _start = DateTime.now();
   final List<int> _scores = [];
   final Map<String, int> _bestScores = {};
+  final List<ModuleCorrection> _corrections = [];
   List<ShadowText> _texts = [];
   String _lessonExplanation = '';
   List<Map<String, dynamic>> _lessonExamples = [];
@@ -379,6 +380,13 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
       _phase = _Phase.result;
     });
     _scores.add(r.score);
+    _corrections.add(ModuleCorrection(
+      question: 'Répète : ${_t.text}',
+      userAnswer: transcript,
+      correctAnswer: _t.text,
+      explanation: 'Score de prononciation : ${r.score} %.',
+      isCorrect: r.score >= 50,
+    ));
     final previousBest = _bestScores[_t.id] ?? 0;
     if (r.score > previousBest) _bestScores[_t.id] = r.score;
     final fs = FirestoreService.instance;
@@ -473,6 +481,16 @@ class _ShadowingScreenState extends State<ShadowingScreen> {
           duration: duration,
           xpEarned: xpEarned,
           passed: passed,
+          corrections: _corrections,
+          onRetry: () => Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => ShadowingScreen(
+              title: widget.title,
+              levelId: widget.levelId,
+              unitId: widget.unitId,
+              moduleId: widget.moduleId,
+              topic: widget.topic,
+            )),
+          ),
         ),
       ),
     );
