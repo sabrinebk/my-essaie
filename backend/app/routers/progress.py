@@ -90,8 +90,8 @@ def record_module_attempt(req: ModuleAttemptRequest, user=Depends(current_user))
     module_type = str(module_data.get("type") or "").lower()
     if req.score > req.total:
         raise HTTPException(status_code=400, detail="Score cannot exceed total questions.")
-    # A single validation rule applies to every lesson/module type.
-    threshold = 50
+    # Shadowing/speaking is validated at 50%; every other module at 70%.
+    threshold = 50 if module_type in {"speaking", "shadowing"} else 70
     percentage = round(req.score * 100 / req.total)
     passed = (req.score / req.total * 100) >= threshold
 
