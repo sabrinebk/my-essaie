@@ -9,11 +9,13 @@ import '../theme/app_text_styles.dart';
 class DashboardScreen extends StatelessWidget {
   final UserProfile profile;
   final VoidCallback onViewPath;
+  final VoidCallback onContinueLearning;
 
   const DashboardScreen({
     super.key,
     required this.profile,
     required this.onViewPath,
+    required this.onContinueLearning,
   });
 
   @override
@@ -187,7 +189,7 @@ class DashboardScreen extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: onViewPath,
+                        onPressed: onContinueLearning,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
