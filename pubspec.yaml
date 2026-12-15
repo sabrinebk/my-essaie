@@ -47,5 +47,6 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/games/
     - lib/assets/data/
     - assets/avatars/
