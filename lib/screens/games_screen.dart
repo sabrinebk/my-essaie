@@ -185,7 +185,7 @@ class _GamesScreenState extends State<GamesScreen> {
                 _gameTile(
                   icon: Icons.style_rounded, color: AppColors.purple,
                   title: s('cardMatch'), subtitle: s('cardMatchDesc'),
-                  score: scores['card_match'] ?? 0, xp: gameXp((profile.level ?? 'A1').toUpperCase()),
+                  score: scores['card_match'] ?? 0,
                   onTap: () => _chooseLevelAndOpen('card_match', profile.xp),
                 ),
                 const SizedBox(height: 8),
