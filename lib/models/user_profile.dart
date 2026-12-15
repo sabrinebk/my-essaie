@@ -68,6 +68,15 @@ class UserProfile {
         : <String>[];
 
     final dailySeconds = (data['dailySeconds'] as num?)?.toInt() ?? 0;
+    final now = DateTime.now();
+    final todayKey = '${now.year.toString().padLeft(4, '0')}-'
+        '${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+    final recordedDate = data['todayDate']?.toString();
+    final isToday = recordedDate == todayKey;
+    final todayMinutes = isToday
+        ? ((data['todayMinutes'] as num?)?.toInt() ?? (dailySeconds ~/ 60))
+        : 0;
 
     return UserProfile(
       id: id,
@@ -79,8 +88,7 @@ class UserProfile {
       level: data['level'] as String?,
       streak: (data['streak'] as num?)?.toInt() ?? 0,
       xp: (data['xp'] as num?)?.toInt() ?? 0,
-      todayMinutes: (data['todayMinutes'] as num?)?.toInt() ??
-          (dailySeconds ~/ 60),
+      todayMinutes: todayMinutes,
       badges: data['badges'] is List
           ? List<String>.from(data['badges'])
           : <String>[],
