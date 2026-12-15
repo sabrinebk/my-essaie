@@ -287,7 +287,7 @@ class _MainNavigationState extends State<MainNavigation> {
             });
           },
 
-          items: const [
+          items: [
             BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
               activeIcon: Icon(Icons.home),
