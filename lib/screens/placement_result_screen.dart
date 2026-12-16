@@ -6,7 +6,6 @@ import '../core/constants.dart';
 import '../models/placement_result.dart';
 import '../services/ai_feedback_service.dart';
 import '../services/api_service.dart';
-import '../services/firestore_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimensions.dart';
 import '../theme/app_palette.dart';
