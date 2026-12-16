@@ -57,44 +57,133 @@ Fluiinga/
 │   └── .env.example
 └── firestore.rules
 
-1. Lancer le backend (FastAPI)
+## Démarrage du projet en local (Windows / PowerShell)
+
+Ouvre **deux terminaux** dans VS Code : un pour le backend FastAPI et un pour l'application Flutter. Les commandes ci-dessous sont à exécuter depuis la racine du dépôt, sauf indication contraire.
+
+### 1. Configuration Firebase (à faire une seule fois)
+
+Dans la console Firebase du projet :
+
+1. Active **Authentication → E-mail / Mot de passe**.
+2. Crée/active **Cloud Firestore** et publie les règles du dépôt avec `firestore.rules`.
+3. Télécharge une clé de compte de service Firebase Admin depuis **Paramètres du projet → Comptes de service**.
+4. Place le fichier téléchargé dans `backend/serviceAccountKey.json`. Ne le publie jamais sur GitHub.
+5. Vérifie que `lib/firebase_options.dart` correspond au projet Firebase utilisé.
+
+### 2. Préparer et démarrer le backend FastAPI
+
+Dans le premier terminal PowerShell :
+
+```powershell
+cd backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+Ouvre ensuite `backend/.env` et renseigne les valeurs nécessaires :
+
+- `GOOGLE_APPLICATION_CREDENTIALS=./serviceAccountKey.json` (clé Firebase Admin placée dans `backend/`).
+- `GEMINI_API_KEY=...` pour utiliser Gemini, ou configure `LLM_PROVIDER=groq` et `GROQ_API_KEY=...` pour Groq.
+- Les clés Azure Speech sont facultatives si tu n'utilises pas les fonctions Azure correspondantes.
+- `DISABLE_AUTH=true` est réservé au développement local. En production, utilise `false`.
+
+Démarre l'API depuis le dossier `backend/` :
+
+```powershell
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Vérifie le backend dans le navigateur :
+
+- Santé de l'API : http://localhost:8000/health
+- Documentation interactive : http://localhost:8000/docs
+
+Laisse ce terminal ouvert pendant l'utilisation de l'application.
+
+### 3. Installer les dépendances Flutter
+
+Dans un **deuxième terminal**, retourne à la racine du dépôt (le dossier qui contient `pubspec.yaml`) :
+
+```powershell
+cd ..
+flutter doctor
+flutter pub get
+```
+
+### 4. Préparer SQLite pour Flutter Web (une seule fois, puis après une mise à jour du paquet)
+
+Cette étape génère les fichiers Web nécessaires à SQLite : `web/sqlite3.wasm` et `web/sqflite_sw.js`.
+
 Depuis la racine du projet :
 
-cd backend
-python -m venv .venv
+```powershell
+dart run sqflite_common_ffi_web:setup
+```
 
-Windows (PowerShell) :
+**Important :** cette commande est nécessaire pour lancer la version Web avec le carnet personnel de vocabulaire SQLite. Si le paquet SQLite Web est mis à jour, relance-la. Garde le même port Web entre les lancements pour retrouver la même base locale dans le navigateur.
 
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-copy .env.example .env
+### 5. Lancer l'application Flutter
 
+Affiche d'abord les appareils disponibles :
 
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-
-
-2. Configurer Firebase
-Dans la console Firebase :
-
-Activer Authentication (méthode E-mail / Mot de passe).
-
-Créer une base Cloud Firestore et publier firestore.rules.
-
-Placer serviceAccountKey.json dans backend/ (ou pointer GOOGLE_APPLICATION_CREDENTIALS vers son chemin) et vérifier lib/firebase_options.dart.
-
-
-3. Lancer l'application Flutter
-flutter clean
-flutter pub get
+```powershell
 flutter devices
+```
 
-Émulateur Android
+**Sur Chrome (Web)** — utilise un port fixe :
 
-flutter run -d emulator-5554 
+```powershell
+flutter run -d chrome --web-port 8080
+```
 
-Navigateur Chrome (web)
+**Sur un émulateur Android** — démarre l'émulateur depuis Android Studio, puis remplace l'identifiant par celui affiché par `flutter devices` :
 
-flutter run -d chrome
+```powershell
+flutter run -d emulator-5554
+```
+
+L'émulateur Android utilise automatiquement `http://10.0.2.2:8000` pour joindre le backend exécuté sur le PC.
+
+**Sur un téléphone Android physique** — le téléphone et le PC doivent être sur le même réseau Wi-Fi. Remplace l'adresse IP ci-dessous par l'adresse locale du PC :
+
+```powershell
+flutter run -d <device_id> --dart-define=API_URL=http://192.168.1.10:8000
+```
+
+Pour Chrome ou un environnement bureau, l'URL par défaut du backend est `http://localhost:8000`. Si nécessaire, tu peux aussi la préciser avec `--dart-define=API_URL=http://localhost:8000`.
+
+### 6. Relancer le projet les fois suivantes
+
+Une fois les installations et configurations initiales effectuées :
+
+- **Terminal 1 — backend :**
+
+```powershell
+cd backend
+.\.venv\Scripts\Activate.ps1
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+- **Terminal 2 — Flutter, depuis la racine :**
+
+```powershell
+flutter pub get
+flutter run -d chrome --web-port 8080
+```
+
+Pour Android, remplace la dernière commande par `flutter run -d <device_id>`.
+
+### Dépannage rapide
+
+- `flutter doctor` : vérifie l'installation Flutter et les outils de compilation.
+- `flutter devices` : vérifie que Chrome ou l'émulateur est détecté.
+- Erreur SQLite dans Chrome / worker introuvable : relance `dart run sqflite_common_ffi_web:setup` depuis la racine, puis redémarre Flutter.
+- Erreur de connexion à l'API : vérifie que FastAPI tourne sur le port `8000` et que `API_URL` correspond à la plateforme utilisée.
+- Erreur Firebase Admin : vérifie la présence de `backend/serviceAccountKey.json` et la valeur `GOOGLE_APPLICATION_CREDENTIALS` dans `backend/.env`.
 
 ---
 
