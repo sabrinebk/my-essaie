@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../core/constants.dart';
 import '../models/placement_result.dart';
@@ -10,6 +12,7 @@ import '../theme/app_dimensions.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/app_button.dart';
+import '../main.dart' show AuthGate;
 
 const Map<String, String> _levelNames = {
   'A1': 'Les bases',
@@ -81,68 +84,81 @@ class _PlacementResultViewState extends State<PlacementResultView> {
   Future<void> _saveAndContinue() async {
     if (_isSaving) return;
 
-    setState(() {
-      _isSaving = true;
-    });
-
-    final firestore = FirestoreService.instance;
+    setState(() => _isSaving = true);
 
     try {
-      final saved = await ApiService.instance.recordPlacement(
-        answers: widget.answers.map((answer) => {
-          'question_id': answer.question.id,
-          'level': answer.question.level,
-          'correct': answer.isCorrect,
-        }).toList(),
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        throw Exception('Utilisateur non connecté.');
+      }
+
+      final profileRef = FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid);
+
+      // IMPORTANT : le clic sur « Voir mon parcours » n'est pas une nouvelle
+      // soumission du test. On vérifie d'abord si le placement est déjà validé.
+      // Si oui, on réutilise le résultat sauvegardé et on ne rappelle PAS l'API.
+      var profileSnapshot = await profileRef.get(
+        const GetOptions(source: Source.server),
       );
-      // Le backend est la source de vérité pour le placement.
-      // Il peut retourner le niveau déjà enregistré si le test a été validé
-      // précédemment (requête rejouée, délai réseau ou double soumission).
-      // Dans ce cas, ne pas bloquer la navigation sur une différence avec
-      // le niveau recalculé localement : synchroniser le profil avec le niveau
-      // confirmé par le serveur.
-      final serverLevel = saved['level']?.toString().trim().toUpperCase();
-      if (serverLevel == null || !kLevels.contains(serverLevel)) {
-        throw Exception('Le serveur a retourné un niveau invalide : ${saved['level']}');
+      var profileData = profileSnapshot.data() ?? <String, dynamic>{};
+      var placementCompleted = profileData['placementCompleted'] == true;
+
+      if (!placementCompleted) {
+        final saved = await ApiService.instance.recordPlacement(
+          answers: widget.answers.map((answer) => {
+            'question_id': answer.question.id,
+            'level': answer.question.level,
+            'correct': answer.isCorrect,
+          }).toList(),
+        );
+
+        final serverLevel = saved['level']?.toString().trim().toUpperCase();
+        if (serverLevel == null || !kLevels.contains(serverLevel)) {
+          throw Exception(
+            'Le serveur a retourné un niveau invalide : ${saved['level']}',
+          );
+        }
+
+        // L'API enregistre déjà le résultat, le niveau, placementCompleted
+        // et les XP dans Firestore. On attend cette écriture serveur ;
+        // surtout, on ne réenregistre pas un second résultat côté Flutter.
+        profileSnapshot = await profileRef.get(
+          const GetOptions(source: Source.server),
+        );
+        profileData = profileSnapshot.data() ?? <String, dynamic>{};
+        placementCompleted = profileData['placementCompleted'] == true;
+
+        if (!placementCompleted) {
+          throw Exception(
+            'Le résultat a été envoyé, mais le profil n’est pas encore validé. '
+            'Vérifie la connexion au backend et à Firestore.',
+          );
+        }
       }
 
-      // Le backend reste la source de vérité pour le niveau calculé.
-      // On synchronise aussi le profil depuis le client afin de déclencher
-      // immédiatement le flux Firestore observé par AuthGate. Cette écriture
-      // est idempotente : elle reprend exactement le niveau confirmé par l'API.
-      await firestore.saveLevel(serverLevel);
-
-      // La mise à jour du profil déclenche AuthGate : placementCompleted=true
-      // et AuthGate remplace alors le test par MainNavigation (dashboard).
+      // Le test est déjà enregistré : le bouton sert uniquement à ouvrir
+      // de nouveau la porte d'authentification, qui affiche le dashboard.
       if (!mounted) return;
-
-      // Le streak est secondaire : son échec ne doit jamais empêcher l'accès
-      // au dashboard après un placement correctement enregistré.
-      try {
-        await firestore.touchStreak();
-      } catch (streakError) {
-        debugPrint('MISE À JOUR STREAK IGNORÉE: $streakError');
-      }
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => const AuthGate(),
+        ),
+      );
     } catch (error, stackTrace) {
-      debugPrint('ERREUR ENREGISTREMENT PLACEMENT: $error');
+      debugPrint('ERREUR OUVERTURE DU PARCOURS: $error');
       debugPrintStack(stackTrace: stackTrace);
 
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Impossible d’enregistrer ton niveau : $error',
-          ),
+          content: Text('Impossible d’ouvrir ton parcours : $error'),
           duration: const Duration(seconds: 6),
         ),
       );
     } finally {
-      if (mounted) {
-        setState(() {
-          _isSaving = false;
-        });
-      }
+      if (mounted) setState(() => _isSaving = false);
     }
   }
 
