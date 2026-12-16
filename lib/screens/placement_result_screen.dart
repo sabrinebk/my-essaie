@@ -106,13 +106,23 @@ class _PlacementResultViewState extends State<PlacementResultView> {
         throw Exception('Le serveur a retourné un niveau invalide : ${saved['level']}');
       }
 
-      // /progress/placement a déjà enregistré level et placementCompleted
-      // dans le profil Firestore côté serveur. AuthGate écoute ce document
-      // et ouvre automatiquement MainNavigation (dashboard).
-      // Ne pas réécrire le niveau côté client : le serveur reste la référence.
-      await firestore.touchStreak();
+      // Le backend reste la source de vérité pour le niveau calculé.
+      // On synchronise aussi le profil depuis le client afin de déclencher
+      // immédiatement le flux Firestore observé par AuthGate. Cette écriture
+      // est idempotente : elle reprend exactement le niveau confirmé par l'API.
+      await firestore.saveLevel(serverLevel);
 
+      // La mise à jour du profil déclenche AuthGate : placementCompleted=true
+      // et AuthGate remplace alors le test par MainNavigation (dashboard).
       if (!mounted) return;
+
+      // Le streak est secondaire : son échec ne doit jamais empêcher l'accès
+      // au dashboard après un placement correctement enregistré.
+      try {
+        await firestore.touchStreak();
+      } catch (streakError) {
+        debugPrint('MISE À JOUR STREAK IGNORÉE: $streakError');
+      }
     } catch (error, stackTrace) {
       debugPrint('ERREUR ENREGISTREMENT PLACEMENT: $error');
       debugPrintStack(stackTrace: stackTrace);
