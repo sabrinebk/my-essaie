@@ -1,6 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
 import '../core/constants.dart';
 import '../models/placement_result.dart';
@@ -86,74 +84,42 @@ class _PlacementResultViewState extends State<PlacementResultView> {
     setState(() => _isSaving = true);
 
     try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) {
-        throw Exception('Utilisateur non connecté.');
-      }
-
-      final profileRef = FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid);
-
-      // IMPORTANT : le clic sur « Voir mon parcours » n'est pas une nouvelle
-      // soumission du test. On vérifie d'abord si le placement est déjà validé.
-      // Si oui, on réutilise le résultat sauvegardé et on ne rappelle PAS l'API.
-      var profileSnapshot = await profileRef.get(
-        const GetOptions(source: Source.server),
+      // Cet endpoint est volontairement appelé à chaque clic : il est
+      // idempotent côté serveur. La première requête enregistre le résultat,
+      // le niveau, placementCompleted et les XP. Les suivantes renvoient
+      // le résultat déjà enregistré sans recréer de tentative ni ajouter d'XP.
+      final saved = await ApiService.instance.recordPlacement(
+        answers: widget.answers.map((answer) => {
+          'question_id': answer.question.id,
+          'level': answer.question.level,
+          'correct': answer.isCorrect,
+        }).toList(),
       );
-      var profileData = profileSnapshot.data() ?? <String, dynamic>{};
-      var placementCompleted = profileData['placementCompleted'] == true;
 
-      if (!placementCompleted) {
-        final saved = await ApiService.instance.recordPlacement(
-          answers: widget.answers.map((answer) => {
-            'question_id': answer.question.id,
-            'level': answer.question.level,
-            'correct': answer.isCorrect,
-          }).toList(),
+      final serverLevel = saved['level']?.toString().trim().toUpperCase();
+      if (serverLevel == null || !kLevels.contains(serverLevel)) {
+        throw Exception(
+          'Le serveur a retourné un niveau invalide : ${saved['level']}',
         );
-
-        final serverLevel = saved['level']?.toString().trim().toUpperCase();
-        if (serverLevel == null || !kLevels.contains(serverLevel)) {
-          throw Exception(
-            'Le serveur a retourné un niveau invalide : ${saved['level']}',
-          );
-        }
-
-        // L'API enregistre déjà le résultat, le niveau, placementCompleted
-        // et les XP dans Firestore. On attend cette écriture serveur ;
-        // surtout, on ne réenregistre pas un second résultat côté Flutter.
-        profileSnapshot = await profileRef.get(
-          const GetOptions(source: Source.server),
-        );
-        profileData = profileSnapshot.data() ?? <String, dynamic>{};
-        placementCompleted = profileData['placementCompleted'] == true;
-
-        if (!placementCompleted) {
-          throw Exception(
-            'Le résultat a été envoyé, mais le profil n’est pas encore validé. '
-            'Vérifie la connexion au backend et à Firestore.',
-          );
-        }
       }
 
-      // Le test est déjà enregistré : le bouton sert uniquement à ouvrir
-      // de nouveau la porte d'authentification, qui affiche le dashboard.
+      // Aucune écriture Firestore depuis Flutter : les règles interdisent
+      // volontairement au client de modifier level/placementCompleted.
+      // AuthGate relit le profil mis à jour par Firebase Admin côté backend.
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) => const AuthGate(),
-        ),
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const AuthGate()),
+        (route) => false,
       );
     } catch (error, stackTrace) {
-      debugPrint('ERREUR OUVERTURE DU PARCOURS: $error');
+      debugPrint('ERREUR ENREGISTREMENT PLACEMENT: $error');
       debugPrintStack(stackTrace: stackTrace);
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Impossible d’ouvrir ton parcours : $error'),
-          duration: const Duration(seconds: 6),
+          content: Text('Impossible d’enregistrer ton placement : $error'),
+          duration: const Duration(seconds: 7),
         ),
       );
     } finally {
